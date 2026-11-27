@@ -95,11 +95,11 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			{ return m_xwindow; }
 
 		#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
-		virtual Ptr<OpenGL::Surface>
+		Ptr<OpenGL::Surface>
 			create_opengl_surface(Ptr<OpenGL::Instance> instance) override
 			{ return make_shared<OpenGL::Surface>(instance, xwindow()); }
 
-		virtual Ptr<OpenGL::SurfaceContext>
+		Ptr<OpenGL::SurfaceContext>
 			create_opengl_surface_context(Ptr<OpenGL::Instance> instance,
 										  OpenGL::Context::Profile profile,
 										  vec2<u8> version) override
@@ -110,7 +110,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		#endif
 
 		#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
-		NYAAN_ND virtual vk::SurfaceKHR
+		NYAAN_ND vk::SurfaceKHR
 			create_vulkan_surface(
 				vk::Instance instance,
 				vk::Optional<vk::AllocationCallbacks const> allocator = nullptr) override;
@@ -120,7 +120,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		void title_impl(const Str& title) override;
 
 		#ifdef NYAANWORK_ASSET_IMAGE
-		virtual void icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon) override;
+		void icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon) override;
 		#endif
 
 		void position_impl(Position position) override;

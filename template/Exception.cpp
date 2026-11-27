@@ -23,7 +23,7 @@ struct std::is_error_code_enum<Nyaanwork::Module::Error::Code>
 
 export namespace Nyaanwork::Module::Error;
 {
-	struct Category : Nyaanwork::BaseCategory<Code>
+	struct Category final : Nyaanwork::BaseCategory<Code>
 	{
 		static constexpr std::array errors = {
 			ErrorInfo{Code::no_error, Condition::no_error, "No error"},
@@ -38,10 +38,10 @@ export namespace Nyaanwork::Module::Error;
 			return message_helper(errors, errc);
 		}
 
-		bool equivalent(int i, const error_condition& c) const noexcept override
+		bool equivalent(int i, const error_condition& c) NYAAN_CNOEX override
 			{ return equivalent_helper(errors, i, c); }
 
-		error_condition to_condition(int i) const noexcept override
+		error_condition to_condition(int i) NYAAN_CNOEX override
 			{ return to_condition_helper(errors, i); }
 	};
 
@@ -54,7 +54,7 @@ export namespace Nyaanwork::Module::Error;
 	std::error_code make_error_code(Code err) noexcept
 		{ return {static_cast<Nyaanwork::ErrorCodeMask>(err), get_category()}; }
 
-	struct Exception : Nyaanwork::BaseException
+	struct Exception final : Nyaanwork::BaseException
 	{
 		Exception(Code error, src_loc src = src_loc::current())
 			: BaseException(error, src) {}

@@ -90,7 +90,7 @@ export namespace Nyaanwork
 		specific,
 	};
 
-	struct ConditionCategory : std::error_category
+	struct ConditionCategory final : std::error_category
 	{
 		const char* name() NYAAN_CNOEX override
 			{ return "Nyaanwork::Condition"; }

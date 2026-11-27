@@ -77,7 +77,7 @@ export namespace Nyaanwork::Utils
 			return *this;
 		}
 
-		constexpr auto operator<=>(const Flags&) const noexcept = default;
+		constexpr auto operator<=>(const Flags&) NYAAN_CNOEX = default;
 		constexpr operator bool() NYAAN_CNOEX
 			{ return m_mask; }
 

@@ -27,7 +27,7 @@ struct std::is_error_code_enum<Nyaanwork::Asset::Error::Code>
 
 export namespace Nyaanwork::Asset::Error
 {
-	struct Category : Nyaanwork::BaseCategory<Code>
+	struct Category final : Nyaanwork::BaseCategory<Code>
 	{
 		static constexpr std::array errors = {
 			ErrorInfo{Code::no_error, Condition::no_error, "No error"},
@@ -69,7 +69,7 @@ export namespace Nyaanwork::Asset::Error
 	std::error_code make_error_code(Code err) noexcept
 		{ return {static_cast<Nyaanwork::ErrorCodeMask>(err), get_category()}; }
 
-	struct Exception : Nyaanwork::BaseException
+	struct Exception final : Nyaanwork::BaseException
 	{
 		Exception(Code error, src_loc src = src_loc::current())
 			: BaseException(error, src) {}

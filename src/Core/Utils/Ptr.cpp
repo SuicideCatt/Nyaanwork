@@ -36,7 +36,7 @@ namespace Nyaanwork::Utils::Debug::Error
 			ErrorInfo{Code::null_ptr, Condition::invalid, "NullPtr"},
 		};
 
-		const char* name() const noexcept override
+		const char* name() NYAAN_CNOEX override
 			{ return "Nyaanwork::Utils::Debug"; }
 
 		Str message(int errc) const override
@@ -45,10 +45,10 @@ namespace Nyaanwork::Utils::Debug::Error
 			return message_helper(errors, errc);
 		}
 
-		bool equivalent(int i, const error_condition& c) const noexcept override
+		bool equivalent(int i, const error_condition& c) NYAAN_CNOEX override
 			{ return equivalent_helper(errors, i, c); }
 
-		error_condition to_condition(int i) const noexcept override
+		error_condition to_condition(int i) NYAAN_CNOEX override
 			{ return to_condition_helper(errors, i); }
 	};
 
