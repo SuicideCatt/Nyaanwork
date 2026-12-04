@@ -21,17 +21,20 @@ namespace Nyaanwork
 	{
 		switch (key)
 		{
-		#define CASE(key, ImGui) \
-			case WindowSystem::Codes::Key::key: return ImGuiKey_##ImGui
-		#define CASE_ARROW(key, ImGui) CASE(key, ImGui##Arrow)
-		// LRB - Left/Right Button
-		#define CASE_LRB(key, ImGui) \
-			CASE(key##_left, Left##ImGui); CASE(key##_right, Right##ImGui)
-		#define CASE_FUNC(id) CASE(f##id, F##id)
-		#define CASE_NP(key, ImGui) CASE(np_##key, Keypad##ImGui)
-		// NPN - NumPad Number
-		#define CASE_NPN(id) CASE_NP(id, id)
+#define CASE(key, ImGui)                                                            \
+	case WindowSystem::Codes::Key::key:                                             \
+		return ImGuiKey_##ImGui
+#define CASE_ARROW(key, ImGui) CASE(key, ImGui##Arrow)
+// LRB - Left/Right Button
+#define CASE_LRB(key, ImGui)                                                        \
+	CASE(key##_left, Left##ImGui);                                                  \
+	CASE(key##_right, Right##ImGui)
+#define CASE_FUNC(id) CASE(f##id, F##id)
+#define CASE_NP(key, ImGui) CASE(np_##key, Keypad##ImGui)
+// NPN - NumPad Number
+#define CASE_NPN(id) CASE_NP(id, id)
 
+			// clang-format off
 		CASE(a, A); CASE(b, B); CASE(c, C); CASE(d, D); CASE(e, E); CASE(f, F);
 		CASE(g, G); CASE(h, H); CASE(i, I); CASE(j, J); CASE(k, K); CASE(l, L);
 		CASE(m, M); CASE(n, N); CASE(o, O); CASE(p, P); CASE(q, Q); CASE(r, R);
@@ -70,13 +73,14 @@ namespace Nyaanwork
 		CASE_NP(divide, Divide); CASE_NP(multiply, Multiply);
 		CASE_NP(minus, Subtract); CASE_NP(plus, Add);
 		CASE_NP(enter, Enter); CASE_NP(period, Decimal);
+			// clang-format on
 
-		#undef CASE
-		#undef CASE_ARROW
-		#undef CASE_LRB
-		#undef CASE_FUNC
-		#undef CASE_NP
-		#undef CASE_NPN
+#undef CASE
+#undef CASE_ARROW
+#undef CASE_LRB
+#undef CASE_FUNC
+#undef CASE_NP
+#undef CASE_NPN
 		}
 	}
 
@@ -106,20 +110,20 @@ export namespace Nyaanwork
 		using W = WindowSystem::Window;
 
 	public:
-		ImGUI()
-			: m_context(ImGui::CreateContext())
+		ImGUI() : m_context(ImGui::CreateContext())
 		{
 			IMGUI_CHECKVERSION();
 
 			auto& io = m_context->IO;
 
 			if (io.BackendPlatformUserData != nullptr) NYAAN_UNLIK
-				throw ImGUI_Error::Exception(ImGUI_Error::Code::already_use_other_backend);
+				throw ImGUI_Error::Exception(
+					ImGUI_Error::Code::already_use_other_backend);
 
 			io.BackendPlatformName = "Nyaanwork";
 			io.BackendPlatformUserData = this;
-			io.BackendFlags =
-				ImGuiBackendFlags_HasMouseCursors | ImGuiBackendFlags_HasSetMousePos;
+			io.BackendFlags = ImGuiBackendFlags_HasMouseCursors
+							  | ImGuiBackendFlags_HasSetMousePos;
 		}
 
 		ImGUI(const ImGUI&) = delete;
@@ -127,19 +131,19 @@ export namespace Nyaanwork
 
 		ImGUI(ImGUI&& oth) noexcept
 			: m_context(std::move(oth.m_context)),
-			  m_string_recording_owner(std::exchange(oth.m_string_recording_owner,
-													 false)),
+			  m_string_recording_owner(
+				  std::exchange(oth.m_string_recording_owner, false)),
 			  m_cursor_owner(std::exchange(oth.m_cursor_owner, false)),
 			  m_keyboard_focus(std::exchange(oth.m_keyboard_focus, false))
-			{ m_context->IO.BackendPlatformUserData = this; }
+		{ m_context->IO.BackendPlatformUserData = this; }
 
 		ImGUI& operator=(ImGUI&& oth) noexcept
 		{
 			if (this != &oth)
 			{
 				m_context = std::move(oth.m_context);
-				m_string_recording_owner = std::exchange(oth.m_string_recording_owner,
-														 false);
+				m_string_recording_owner
+					= std::exchange(oth.m_string_recording_owner, false);
 				m_cursor_owner = std::exchange(oth.m_cursor_owner, false);
 				m_keyboard_focus = std::exchange(oth.m_keyboard_focus, false);
 
@@ -165,10 +169,9 @@ export namespace Nyaanwork
 			ImGui::DestroyContext(m_context.ptr());
 		}
 
-		ImGuiContext* context() NYAAN_CNOEX
-			{ return m_context.get(); }
+		ImGuiContext* context() NYAAN_CNOEX { return m_context.get(); }
 		bool is_current() NYAAN_CNOEX
-			{ return m_context && ImGui::GetCurrentContext() == m_context.ptr(); }
+		{ return m_context && ImGui::GetCurrentContext() == m_context.ptr(); }
 		void make_current() noexcept
 		{
 			if (m_context)
@@ -260,11 +263,12 @@ export namespace Nyaanwork
 
 				switch (imgui_cursor)
 				{
-				#define CASE(cur, ImGui) \
-					case ImGuiMouseCursor_##ImGui: \
-						cursor = W::Cursor::cur; \
-						break \
+#define CASE(cur, ImGui)                                                            \
+	case ImGuiMouseCursor_##ImGui:                                                  \
+		cursor = W::Cursor::cur;                                                    \
+		break
 
+					// clang-format off
 				CASE(text, TextInput);
 
 				CASE(all_scroll, ResizeAll);
@@ -281,8 +285,9 @@ export namespace Nyaanwork
 
 				default:
 					break;
+					// clang-format on
 
-				#undef CASE
+#undef CASE
 				}
 
 				m_cursor_owner = true;
@@ -321,7 +326,8 @@ export namespace Nyaanwork
 			{
 				auto button = BET::cast(i);
 				io.AddMouseSourceEvent(source);
-				io.AddMouseButtonEvent(button_to_imgui(button), input.button(button));
+				io.AddMouseButtonEvent(button_to_imgui(button),
+									   input.button(button));
 			}
 
 			io.PenPressure = input.pen_pressure();

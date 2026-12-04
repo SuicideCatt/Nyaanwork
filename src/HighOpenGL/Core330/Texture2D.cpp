@@ -25,11 +25,12 @@ export namespace Nyaanwork::HighOpenGL::Core330
 	{
 		enum class Type : u8
 		{
-			linear, nearest
+			linear,
+			nearest
 		};
 
 		Type mag = Type::linear;
-		Opt<Type> min = nullopt; // nullopt: use mag
+		Opt<Type> min = nullopt;	   // nullopt: use mag
 		Opt<Type> mipmaping = nullopt; // nullopt: no mipmaping
 	};
 
@@ -37,8 +38,10 @@ export namespace Nyaanwork::HighOpenGL::Core330
 	{
 		enum class Wrap : u8
 		{
-			repeat, mirrored_repeat,
-			clamp_to_edge, clamp_to_border,
+			repeat,
+			mirrored_repeat,
+			clamp_to_edge,
+			clamp_to_border,
 		};
 
 		Wrap x = Wrap::repeat;
@@ -47,7 +50,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 	enum class TextureTarget : u8
 	{
-		image, framebuffer
+		image,
+		framebuffer
 	};
 }
 
@@ -58,8 +62,7 @@ namespace Nyaanwork::HighOpenGL::Core330
 		PairOf<GLenum> res;
 		auto& [mag, min] = res;
 
-		auto type = [](Filter::Type type,
-					   GLenum linear = GL_LINEAR,
+		auto type = [](Filter::Type type, GLenum linear = GL_LINEAR,
 					   GLenum nearest = GL_NEAREST) -> GLenum
 		{
 			switch (type)
@@ -73,20 +76,18 @@ namespace Nyaanwork::HighOpenGL::Core330
 
 		mag = type(filter.mag);
 
-		auto mipmap_types =
-			[type](const Opt<Filter::Type>& mipmaping_type) -> PairOf<GLenum>
-			{
-				#define TYPE(mode) \
-					type(*mipmaping_type, \
-						GL_##mode##_MIPMAP_LINEAR, GL_##mode##_MIPMAP_NEAREST)
+		auto mipmap_types
+			= [type](const Opt<Filter::Type>& mipmaping_type) -> PairOf<GLenum>
+		{
+#define TYPE(mode)                                                                  \
+	type(*mipmaping_type, GL_##mode##_MIPMAP_LINEAR, GL_##mode##_MIPMAP_NEAREST)
+			if (!mipmaping_type)
+				return {GL_LINEAR, GL_NEAREST};
 
-				if (!mipmaping_type)
-					return {GL_LINEAR, GL_NEAREST};
+			return {TYPE(LINEAR), TYPE(NEAREST)};
 
-				return {TYPE(LINEAR), TYPE(NEAREST)};
-
-				#undef TYPE
-			};
+#undef TYPE
+		};
 
 		auto [min_linear, min_nearest] = mipmap_types(filter.mipmaping);
 		min = type(filter.min.value_or(filter.mag), min_linear, min_nearest);
@@ -119,28 +120,24 @@ namespace Nyaanwork::HighOpenGL::Core330
 	template<Asset::Pixels::is_pixel Pixel>
 	constexpr GLenum to_gl()
 	{
-		static constexpr std::array formats = {
-			GL_RED, GL_RG, GL_RGB, GL_RGBA
-		};
+		static constexpr std::array formats = {GL_RED, GL_RG, GL_RGB, GL_RGBA};
 		return formats[static_cast<u8>(Pixel::channels)];
 	}
 
 	template<typename Vec>
-	requires (std::same_as<Vec, vec2<f32>> || std::same_as<Vec, vec3<f32>>
-			  || std::same_as<Vec, vec4<f32>>)
+		requires(std::same_as<Vec, vec2<f32>> || std::same_as<Vec, vec3<f32>>
+				 || std::same_as<Vec, vec4<f32>>)
 	constexpr PairOf<GLenum> to_gl()
 	{
-		static constexpr std::array formats = {
-			PairOf<GLenum>(GL_RG32F, GL_RG),
-			PairOf<GLenum>(GL_RGB32F, GL_RGB),
-			PairOf<GLenum>(GL_RGBA32F, GL_RGBA)
-		};
-		return formats[Vec::length()-2];
+		static constexpr std::array formats
+			= {PairOf<GLenum>(GL_RG32F, GL_RG), PairOf<GLenum>(GL_RGB32F, GL_RGB),
+			   PairOf<GLenum>(GL_RGBA32F, GL_RGBA)};
+		return formats[Vec::length() - 2];
 	}
 
 	template<typename T>
-	requires (std::same_as<T, f32> || std::same_as<T, vec2<f32>>
-			  || std::same_as<T, vec3<f32>> || std::same_as<T, vec4<f32>>)
+		requires(std::same_as<T, f32> || std::same_as<T, vec2<f32>>
+				 || std::same_as<T, vec3<f32>> || std::same_as<T, vec4<f32>>)
 	constexpr PairOf<GLenum> to_gl()
 	{
 		if constexpr (std::same_as<f32, T>)
@@ -165,7 +162,8 @@ namespace Nyaanwork::HighOpenGL::Core330
 
 			GLenum format;
 
-			struct {
+			struct
+			{
 				GLenum format;
 				GLenum type;
 				const void* data;
@@ -192,12 +190,12 @@ namespace Nyaanwork::HighOpenGL::Core330
 		Texture2D_Impl& operator=(const Texture2D_Impl&) = delete;
 
 		Texture2D_Impl(Texture2D_Impl&& oth) noexcept
-			: p_context(std::move(oth.p_context)),
-			  p_gl(std::move(oth.p_gl)),
+			: p_context(std::move(oth.p_context)), p_gl(std::move(oth.p_gl)),
 			  p_id(std::exchange(oth.p_id, 0)),
 			  p_resolution(std::exchange(oth.p_resolution, {})),
 			  p_filter(std::exchange(oth.p_filter, {})),
-			  p_wrap(std::exchange(oth.p_wrap, {})) {}
+			  p_wrap(std::exchange(oth.p_wrap, {}))
+		{}
 
 		Texture2D_Impl& operator=(Texture2D_Impl&& oth) noexcept
 		{
@@ -216,14 +214,12 @@ namespace Nyaanwork::HighOpenGL::Core330
 			return *this;
 		}
 
-		~Texture2D_Impl()
-			{ destroy(); }
+		~Texture2D_Impl() { destroy(); }
 
-		PtrContainer<Context> context() NYAAN_CNOEX
-			{ return p_context; }
+		PtrContainer<Context> context() NYAAN_CNOEX { return p_context; }
 
 		bool valid() NYAAN_CNOEX
-			{ return p_id != 0 && p_id != static_cast<GLuint>(-1); }
+		{ return p_id != 0 && p_id != static_cast<GLuint>(-1); }
 
 		GLuint get() NYAAN_CNOEX(!is_debug)
 		{
@@ -234,8 +230,7 @@ namespace Nyaanwork::HighOpenGL::Core330
 			return p_id;
 		}
 
-		Filter filter() NYAAN_CNOEX
-			{ return p_filter; }
+		Filter filter() NYAAN_CNOEX { return p_filter; }
 		template<bool bind = true, bool unbind = true>
 		void filter(Filter filter) noexcept(!is_debug)
 		{
@@ -252,8 +247,7 @@ namespace Nyaanwork::HighOpenGL::Core330
 				p_gl->BindTexture(GL_TEXTURE_2D, 0);
 		}
 
-		Wraping wraping() NYAAN_CNOEX
-			{ return p_wrap; }
+		Wraping wraping() NYAAN_CNOEX { return p_wrap; }
 		template<bool bind = true, bool unbind = true>
 		void wraping(Wraping wraping) noexcept(!is_debug)
 		{
@@ -270,8 +264,7 @@ namespace Nyaanwork::HighOpenGL::Core330
 				p_gl->BindTexture(GL_TEXTURE_2D, 0);
 		}
 
-		TextureTarget target() NYAAN_CNOEX
-			{ return p_target; }
+		TextureTarget target() NYAAN_CNOEX { return p_target; }
 
 		template<bool bind = true, bool unbind = true>
 		void update(const DataInfo& info)
@@ -286,20 +279,21 @@ namespace Nyaanwork::HighOpenGL::Core330
 			{
 				if (!(resolution.x <= limit) || !(resolution.y <= limit)) NYAAN_UNLIK
 				{
-					auto msg = std::format("texture_size: !({} <= {})",
-										   resolution, vec2<u16>(limit));
+					auto msg = std::format("texture_size: !({} <= {})", resolution,
+										   vec2<u16>(limit));
 					throw Error::Exception(msg, Error::Code::limit_exceeded, src);
 				}
 			};
 
 			if (p_target == TextureTarget::framebuffer)
 			{
-				auto limit = [this]{
-					#ifdef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
-						return p_context->limits().texture_size;
-					#else
-						return p_context->dynamic_limits().texture_size;
-					#endif
+				auto limit = [this]
+				{
+#ifdef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
+					return p_context->limits().texture_size;
+#else
+					return p_context->dynamic_limits().texture_size;
+#endif
 				}();
 
 				check(limit);
@@ -308,19 +302,17 @@ namespace Nyaanwork::HighOpenGL::Core330
 			{
 				check(p_context->limits().texture_size);
 			}
-			#ifndef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
+#ifndef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
 			else if constexpr (is_debug)
 			{
 				check(Context::limits().texture_size);
 			}
-			#endif
+#endif
 
 			auto& gl = p_context->gl();
 			auto& [w, h] = resolution;
-			gl.TexImage2D(
-				GL_TEXTURE_2D, 0, format,
-				w, h, 0, memory.format, memory.type, memory.data
-			);
+			gl.TexImage2D(GL_TEXTURE_2D, 0, format, w, h, 0, memory.format,
+						  memory.type, memory.data);
 
 			if (p_filter.mipmaping)
 				gl.GenerateMipmap(GL_TEXTURE_2D);
@@ -378,7 +370,8 @@ namespace Nyaanwork::HighOpenGL::Core330
 
 export namespace Nyaanwork::HighOpenGL::Core330
 {
-	struct DepthStencil {};
+	struct DepthStencil
+	{};
 
 	template<typename>
 	class Texture2D;
@@ -402,7 +395,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 						.type = GL_FLOAT,
 						.data = memory.data(),
 					},
-				}) {}
+				})
+		{}
 
 		Texture2D(const Texture2D&) = delete;
 		Texture2D& operator=(const Texture2D&) = delete;
@@ -414,14 +408,15 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		using Texture2D_Impl::context;
 
-		using Texture2D_Impl::valid;
 		using Texture2D_Impl::get;
+		using Texture2D_Impl::valid;
 
 		using Texture2D_Impl::filter;
 		using Texture2D_Impl::wraping;
 
 		template<bool bind = true, bool unbind = true>
-		void update(vec2<u16> resolution, std::span<f32 const> memory) noexcept(!is_debug)
+		void update(vec2<u16> resolution,
+					std::span<f32 const> memory) noexcept(!is_debug)
 		{
 			Texture2D_Impl::update<bind, unbind>({
 				.resolution = resolution,
@@ -441,9 +436,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		{
 			std::vector<f32> image(p_resolution.x * p_resolution.y);
 
-			Texture2D_Impl::read<bind, unbind>(
-				GL_DEPTH_COMPONENT, GL_FLOAT, image.data()
-			);
+			Texture2D_Impl::read<bind, unbind>(GL_DEPTH_COMPONENT, GL_FLOAT,
+											   image.data());
 
 			return image;
 		}
@@ -453,9 +447,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		{
 			Asset::Image<Asset::Pixels::R> image(p_resolution);
 
-			Texture2D_Impl::read<bind, unbind>(
-				GL_STENCIL_INDEX, GL_UNSIGNED_BYTE, image.data()
-			);
+			Texture2D_Impl::read<bind, unbind>(GL_STENCIL_INDEX, GL_UNSIGNED_BYTE,
+											   image.data());
 
 			return image;
 		}
@@ -463,8 +456,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 	// HDR
 	template<typename Type>
-	requires (std::same_as<Type, f32> || std::same_as<Type, vec2<f32>>
-			  || std::same_as<Type, vec3<f32>> || std::same_as<Type, vec4<f32>>)
+		requires(std::same_as<Type, f32> || std::same_as<Type, vec2<f32>>
+				 || std::same_as<Type, vec3<f32>> || std::same_as<Type, vec4<f32>>)
 	class Texture2D<Type> final : private Texture2D_Impl
 	{
 	private:
@@ -485,7 +478,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 						.type = GL_FLOAT,
 						.data = memory.data(),
 					},
-				}) {}
+				})
+		{}
 
 		Texture2D(const Texture2D&) = delete;
 		Texture2D& operator=(const Texture2D&) = delete;
@@ -497,14 +491,15 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		using Texture2D_Impl::context;
 
-		using Texture2D_Impl::valid;
 		using Texture2D_Impl::get;
+		using Texture2D_Impl::valid;
 
 		using Texture2D_Impl::filter;
 		using Texture2D_Impl::wraping;
 
 		template<bool bind = true, bool unbind = true>
-		void update(vec2<u16> resolution, std::span<f32 const> memory) noexcept(!is_debug)
+		void update(vec2<u16> resolution,
+					std::span<f32 const> memory) noexcept(!is_debug)
 		{
 			Texture2D_Impl::update<bind, unbind>({
 				.resolution = resolution,
@@ -524,9 +519,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		{
 			std::vector<Type> image(p_resolution.x * p_resolution.y);
 
-			Texture2D_Impl::read<bind, unbind>(
-				format.second, GL_FLOAT, image.data()
-			);
+			Texture2D_Impl::read<bind, unbind>(format.second, GL_FLOAT,
+											   image.data());
 
 			return image;
 		}
@@ -558,11 +552,13 @@ export namespace Nyaanwork::HighOpenGL::Core330
 						.type = GL_UNSIGNED_BYTE,
 						.data = memory.data(),
 					},
-				}) {}
+				})
+		{}
 
 		Texture2D(PtrContainer<Context> context, const Info& info,
 				  Asset::ImageView<const Pixel> image)
-			: Texture2D(context, info, image.resolution(), image) {}
+			: Texture2D(context, info, image.resolution(), image)
+		{}
 
 		Texture2D(const Texture2D&) = delete;
 		Texture2D& operator=(const Texture2D&) = delete;
@@ -574,14 +570,15 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		using Texture2D_Impl::context;
 
-		using Texture2D_Impl::valid;
 		using Texture2D_Impl::get;
+		using Texture2D_Impl::valid;
 
 		using Texture2D_Impl::filter;
 		using Texture2D_Impl::wraping;
 
 		template<bool bind = true, bool unbind = true>
-		void update(vec2<u16> resolution, std::span<Pixel const> memory) noexcept(!is_debug)
+		void update(vec2<u16> resolution,
+					std::span<Pixel const> memory) noexcept(!is_debug)
 		{
 			Texture2D_Impl::update<bind, unbind>({
 				.resolution = resolution,
@@ -596,7 +593,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		template<bool bind = true, bool unbind = true>
 		void update(Asset::ImageView<const Pixel> image) noexcept(!is_debug)
-			{ update<bind, unbind>(image.resolution(), image); }
+		{ update<bind, unbind>(image.resolution(), image); }
 
 		using Texture2D_Impl::bind;
 
@@ -605,9 +602,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		{
 			Asset::Image<Pixel> image(p_resolution);
 
-			Texture2D_Impl::read<bind, unbind>(
-				format, GL_UNSIGNED_BYTE, image.data()
-			);
+			Texture2D_Impl::read<bind, unbind>(format, GL_UNSIGNED_BYTE,
+											   image.data());
 
 			return image;
 		}

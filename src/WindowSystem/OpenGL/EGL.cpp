@@ -26,10 +26,10 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 
 	auto make_fields(usize fields_count)
 	{
-		std::vector<EGLint> config((sizeof(Field)/4)*fields_count + 1);
+		std::vector<EGLint> config((sizeof(Field) / 4) * fields_count + 1);
 		config.back() = EGL_NONE;
 		std::span fields(reinterpret_cast<Field*>(config.data()),
-						 config.size()/(sizeof(Field)/4));
+						 config.size() / (sizeof(Field) / 4));
 
 		return Pair{std::move(config), fields};
 	}
@@ -40,8 +40,7 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 		using API = OpenGL::API;
 
 		template<typename N>
-		Instance(API api, N native_display)
-			: m_api(api), m_swap_interval(0)
+		Instance(API api, N native_display) : m_api(api), m_swap_interval(0)
 		{
 			m_display.reset(eglGetDisplay(native_display));
 			auto d = m_display.get();
@@ -77,9 +76,7 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 		Instance(Instance&&) = delete;
 		Instance& operator=(Instance&&) = delete;
 
-		API api() NYAAN_CNOEX
-			{ return m_api; }
-
+		API api() NYAAN_CNOEX { return m_api; }
 		void bind_api()
 		{
 			auto get_api = [this]()
@@ -95,20 +92,16 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 				throw Error::Exception(Error::Code::cannot_bind_api);
 		}
 
-		void wait()
-			{ eglWaitClient(); }
+		void wait() { eglWaitClient(); }
 
-		EGLDisplay display() NYAAN_CNOEX
-			{ return m_display.get(); }
+		EGLDisplay display() NYAAN_CNOEX { return m_display.get(); }
 
-		EGLConfig config() NYAAN_CNOEX
-			{ return m_config; }
+		EGLConfig config() NYAAN_CNOEX { return m_config; }
 
-		u8 swap_interval() NYAAN_CNOEX
-			{ return m_swap_interval; }
+		u8 swap_interval() NYAAN_CNOEX { return m_swap_interval; }
 
 		void swap_interval(u8 interval) noexcept
-			{ eglSwapInterval(display(), (m_swap_interval = interval)); }
+		{ eglSwapInterval(display(), (m_swap_interval = interval)); }
 
 	private:
 		GetUPtr<ClearType<EGLDisplay>, eglTerminate> m_display;
@@ -120,8 +113,7 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 	class Surface
 	{
 	public:
-		EGLSurface surface() NYAAN_CNOEX
-			{ return m_surface; }
+		EGLSurface surface() NYAAN_CNOEX { return m_surface; }
 
 	protected:
 		template<typename N>
@@ -140,7 +132,7 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 		}
 
 		void swap_buffers(Instance& instance) noexcept
-			{ eglSwapBuffers(instance.display(), m_surface); }
+		{ eglSwapBuffers(instance.display(), m_surface); }
 
 		template<bool check = true>
 		void destroy(Instance& instance)
@@ -152,7 +144,8 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 
 			if constexpr (check)
 				if (eglGetCurrentSurface(EGL_DRAW) == m_surface)
-					eglMakeCurrent(d, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+					eglMakeCurrent(d, EGL_NO_SURFACE, EGL_NO_SURFACE,
+								   EGL_NO_CONTEXT);
 
 			eglDestroySurface(d, m_surface);
 			m_surface = nullptr;
@@ -167,18 +160,15 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 	public:
 		using Profile = OpenGL::Profile;
 
-		EGLContext context() NYAAN_CNOEX
-			{ return m_context; }
+		EGLContext context() NYAAN_CNOEX { return m_context; }
 
-		bool is_current() NYAAN_CNOEX
-			{ return eglGetCurrentContext() == m_context; }
+		bool is_current() NYAAN_CNOEX { return eglGetCurrentContext() == m_context; }
 
-		u8 swap_interval() NYAAN_CNOEX
-			{ return m_swap_interval; }
+		u8 swap_interval() NYAAN_CNOEX { return m_swap_interval; }
 
 		using ProcType = __eglMustCastToProperFunctionPointerType;
 		static ProcType get_proc_address(const char* proc_name)
-			{ return eglGetProcAddress(proc_name); }
+		{ return eglGetProcAddress(proc_name); }
 
 	protected:
 		void init(Instance& instance, Profile profile, vec2<u8> min_version)
@@ -191,26 +181,28 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 			switch (instance.api())
 			{
 			case Instance::API::gl:
-				{
-					static constexpr u8 versions[] = {1, 3, 6};
+			{
+				static constexpr u8 versions[] = {1, 3, 6};
 
-					if (min_version.x < 2 || min_version.x > 4) NYAAN_UNLIK
-						throw Error::Exception("Major version", Error::Code::wrong_version);
+				if (min_version.x < 2 || min_version.x > 4) NYAAN_UNLIK
+					throw Error::Exception("Major version",
+										   Error::Code::wrong_version);
 
-					if (min_version.y > versions[min_version.x-2]) NYAAN_UNLIK
-						throw Error::Exception("Minor version", Error::Code::wrong_version);
+				if (min_version.y > versions[min_version.x - 2]) NYAAN_UNLIK
+					throw Error::Exception("Minor version",
+										   Error::Code::wrong_version);
 
-					auto [nconfig, fields] = make_fields(3);
-					fields[0] = {EGL_CONTEXT_MAJOR_VERSION, min_version.x};
-					fields[1] = {EGL_CONTEXT_MINOR_VERSION, min_version.y};
-					fields[2].name = EGL_CONTEXT_OPENGL_PROFILE_MASK;
-					if (profile == Profile::core)
-						fields[2].value = EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT;
-					else
-						fields[2].value = EGL_CONTEXT_OPENGL_COMPATIBILITY_PROFILE_BIT;
-					config = std::move(nconfig);
-				}
-				break;
+				auto [nconfig, fields] = make_fields(3);
+				fields[0] = {EGL_CONTEXT_MAJOR_VERSION, min_version.x};
+				fields[1] = {EGL_CONTEXT_MINOR_VERSION, min_version.y};
+				fields[2].name = EGL_CONTEXT_OPENGL_PROFILE_MASK;
+				if (profile == Profile::core)
+					fields[2].value = EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT;
+				else
+					fields[2].value = EGL_CONTEXT_OPENGL_COMPATIBILITY_PROFILE_BIT;
+				config = std::move(nconfig);
+			}
+			break;
 			}
 
 			auto d = instance.display();
@@ -256,7 +248,8 @@ namespace Nyaanwork::WindowSystem::OpenGL::EGL
 
 			if constexpr (check)
 				if (is_current())
-					eglMakeCurrent(d, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+					eglMakeCurrent(d, EGL_NO_SURFACE, EGL_NO_SURFACE,
+								   EGL_NO_CONTEXT);
 
 			eglDestroyContext(d, m_context);
 			m_context = nullptr;

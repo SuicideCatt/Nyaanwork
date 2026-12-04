@@ -15,11 +15,12 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 {
 	Window::Window(Ptr<Instance> instance, const Info& info)
 		: m_instance(instance),
-		  m_xwindow([this]
-			{
-				return static_cast<InstanceWindowInterface&>(*m_instance)
-					.register_window_begin();
-			}())
+		  m_xwindow(
+			  [this]
+			  {
+				  return static_cast<InstanceWindowInterface&>(*m_instance)
+					  .register_window_begin();
+			  }())
 	{
 		auto& i = *m_instance;
 		auto [c, s] = i.xdata();
@@ -36,20 +37,18 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		}
 
 		const auto& pos = p_position = info.bounds.position;
-		const auto& res = p_resolution.value =
-			clamp(info.bounds.resolution.value, p_resolution.min, p_resolution.max);
+		const auto& res = p_resolution.value = clamp(
+			info.bounds.resolution.value, p_resolution.min, p_resolution.max);
 
 		namespace W = ::XCB::Window;
 		using CW = W::CW;
 		using E = ::XCB::Events::Flags;
-		W::create(c, ::XCB::copy_from_parent, m_xwindow, s->root,
-				  pos, res, 0, W::Class::copy_from_parent,
-				  s->root_visual, CW::back_pixel | CW::event_mask,
-				  {
-				     .background_pixel = s->black_pixel,
-				     .event_mask = E::structure_notify | FlagTraits<E>::focus
-									| E::property_change
-				  });
+		W::create(c, ::XCB::copy_from_parent, m_xwindow, s->root, pos, res, 0,
+				  W::Class::copy_from_parent, s->root_visual,
+				  CW::back_pixel | CW::event_mask,
+				  {.background_pixel = s->black_pixel,
+				   .event_mask = E::structure_notify | FlagTraits<E>::focus
+								 | E::property_change});
 
 		{
 			auto [min, max, _] = info.bounds.resolution;
@@ -68,8 +67,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		{
 			std::array protocols = {atoms.delete_window, atoms.net_wm.ping};
 			W::change_property<::XCB::Atom>(c, m_xwindow, PCM::replace,
-											atoms.protocols, Atoms::atom,
-											protocols);
+											atoms.protocols, Atoms::atom, protocols);
 		}
 
 		{
@@ -80,11 +78,11 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			if (!inst)
 				inst = cls;
 
-			auto change_prop = [&c, w=xwindow()](const Str& str)
+			auto change_prop = [&c, w = xwindow()](const Str& str)
 			{
-				W::change_property<char>(c, w, PCM::append,
-										 Atoms::wm_class, Atoms::string,
-										 {str.data(), str.size()+1});
+				W::change_property<char>(c, w, PCM::append, Atoms::wm_class,
+										 Atoms::string,
+										 {str.data(), str.size() + 1});
 			};
 
 			change_prop(*inst);
@@ -93,9 +91,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 
 		{
 			static constexpr u32 version = 5;
-			W::change_property<u32>(c, m_xwindow, PCM::replace,
-									atoms.dnd.aware, Atoms::atom,
-									{&version, 1});
+			W::change_property<u32>(c, m_xwindow, PCM::replace, atoms.dnd.aware,
+									Atoms::atom, {&version, 1});
 		}
 
 		title(info.title);

@@ -11,7 +11,7 @@ int main(int argc, char** argv)
 	auto& display = displays[primary];
 
 	vec2<u16> res = {640, 640};
-	auto pos = vec2<i16>((display.resolution-res)/2_u16) + display.position;
+	auto pos = vec2<i16>((display.resolution - res) / 2_u16) + display.position;
 
 	auto window = instance->create_window({
 		.title = "Test",

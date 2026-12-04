@@ -10,16 +10,16 @@ void test(vec<l, f32> vec)
 {
 	std::println("vec{}<f32> vec = {}", l, vec);
 
-	#define FMT(fmt) std::println("{} -> " fmt, fmt, vec)
+#define FMT(fmt) std::println("{} -> " fmt, fmt, vec)
 
 	FMT("{}");
 
 	FMT("{:x}");
 	FMT("{:y}");
 
-	if constexpr(l >= 3)
+	if constexpr (l >= 3)
 		FMT("{:z}");
-	if constexpr(l >= 4)
+	if constexpr (l >= 4)
 		FMT("{:w}");
 
 	FMT("{:xy}");
@@ -27,14 +27,14 @@ void test(vec<l, f32> vec)
 	FMT("{:xx}");
 	FMT("{:yy}");
 
-	if constexpr(l >= 3)
+	if constexpr (l >= 3)
 	{
 		FMT("{:xz}");
 		FMT("{:zz}");
 		FMT("{:zy}");
 	}
 
-	if constexpr(l >= 4)
+	if constexpr (l >= 4)
 	{
 		FMT("{:xw}");
 		FMT("{:wz}");
@@ -46,7 +46,7 @@ void test(vec<l, f32> vec)
 	FMT("{:xxyy}");
 	FMT("{:yyxx}");
 
-	if constexpr(l >= 3)
+	if constexpr (l >= 3)
 	{
 		FMT("{:xyz}");
 		FMT("{:xyzz}");
@@ -55,7 +55,7 @@ void test(vec<l, f32> vec)
 		FMT("{:yzxz}");
 	}
 
-	if constexpr(l >= 4)
+	if constexpr (l >= 4)
 	{
 		FMT("{:xyzw}");
 		FMT("{:wyzz}");
@@ -68,41 +68,41 @@ void test(vec<l, f32> vec)
 	FMT("{:!x}");
 	FMT("{:!y}");
 
-	if constexpr(l >= 3)
+	if constexpr (l >= 3)
 		FMT("{:!zx}");
-	if constexpr(l >= 4)
+	if constexpr (l >= 4)
 		FMT("{:!yw}");
 
 	FMT("{:! xx}");
 	FMT("{:! yy}");
 
-	if constexpr(l >= 3)
+	if constexpr (l >= 3)
 		FMT("{:! zx}");
-	if constexpr(l >= 4)
+	if constexpr (l >= 4)
 		FMT("{:! zw}");
 
 	FMT("{:!,xx}");
 	FMT("{:!,yy}");
 
-	if constexpr(l >= 3)
+	if constexpr (l >= 3)
 		FMT("{:!,zx}");
-	if constexpr(l >= 4)
+	if constexpr (l >= 4)
 		FMT("{:!,zw}");
 
 	FMT("{:,xx}");
 	FMT("{:,yy}");
 
-	if constexpr(l >= 3)
+	if constexpr (l >= 3)
 		FMT("{:,zx}");
-	if constexpr(l >= 4)
+	if constexpr (l >= 4)
 		FMT("{:,zw}");
 
 	FMT("{: xx}");
 	FMT("{: yy}");
 
-	if constexpr(l >= 3)
+	if constexpr (l >= 3)
 		FMT("{: zx}");
-	if constexpr(l >= 4)
+	if constexpr (l >= 4)
 		FMT("{: zw}");
 
 	std::println();

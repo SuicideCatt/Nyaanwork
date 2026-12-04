@@ -29,7 +29,7 @@ namespace XCB::Helper
 	// my GetUPtr not work with std::free
 	template<typename Who>
 	void free(Who* ptr)
-		{ return std::free(ptr); }
+	{ return std::free(ptr); }
 
 	template<typename Who>
 	struct ViewOrT
@@ -38,7 +38,7 @@ namespace XCB::Helper
 	};
 
 	template<typename Who>
-	requires (!std::is_void_v<typename View<Who>::Type>)
+		requires(!std::is_void_v<typename View<Who>::Type>)
 	struct ViewOrT<Who>
 	{
 		using Type = View<Who>;
@@ -61,11 +61,9 @@ namespace XCB::Helper
 		using reference = std::conditional_t<viewed, value_type, value_type&>;
 		using pointer = std::conditional_t<viewed, value_type, value_type*>;
 
-		Iterator()
-			: m_itr{} {}
+		Iterator() : m_itr{} {}
 
-		Iterator(Itr itr) noexcept
-			: m_itr(itr) {}
+		Iterator(Itr itr) noexcept : m_itr(itr) {}
 
 		Iterator(const Iterator&) = default;
 		Iterator& operator=(const Iterator&) = default;
@@ -83,8 +81,7 @@ namespace XCB::Helper
 			return itr;
 		}
 
-		reference operator*() NYAAN_CNOEX
-			{ return *m_itr.data; }
+		reference operator*() NYAAN_CNOEX { return *m_itr.data; }
 
 		pointer operator->() NYAAN_CNOEX
 		{
@@ -95,7 +92,7 @@ namespace XCB::Helper
 		}
 
 		bool operator==(const Iterator& oth) NYAAN_CNOEX
-			{ return oth.m_itr.rem == m_itr.rem; }
+		{ return oth.m_itr.rem == m_itr.rem; }
 
 	private:
 		Itr m_itr;
@@ -107,32 +104,25 @@ export namespace XCB::Helper
 	template<typename Who>
 	using GetUPtr = Nyaanwork::GetUPtr<Who, &free<Who>>;
 
-	template<auto init, auto next,
-			 typename InitSignature = decltype(init),
+	template<auto init, auto next, typename InitSignature = decltype(init),
 			 typename NextSignature = decltype(next)>
 	struct Range;
 
-	template<auto init, auto next,
-			 typename Itr,
-			 typename... InitArgs>
-	struct Range<init, next, Itr(*)(InitArgs...), void(*)(Itr*)>
+	template<auto init, auto next, typename Itr, typename... InitArgs>
+	struct Range<init, next, Itr (*)(InitArgs...), void (*)(Itr*)>
 	{
 		using iterator = Iterator<Itr, next>;
 
 		using xvalue_type = iterator::xvalue_type;
 		using value_type = iterator::value_type;
 
-		Range() noexcept
-			: itr{} {}
+		Range() noexcept : itr{} {}
 
-		Range(InitArgs... args) noexcept
-			: itr(init(args...)) {}
+		Range(InitArgs... args) noexcept : itr(init(args...)) {}
 
-		iterator begin() NYAAN_CNOEX
-			{ return iterator(itr); }
+		iterator begin() NYAAN_CNOEX { return iterator(itr); }
 
-		iterator end() NYAAN_CNOEX
-			{ return iterator(Itr{}); }
+		iterator end() NYAAN_CNOEX { return iterator(Itr{}); }
 
 		Itr itr;
 	};
@@ -142,12 +132,10 @@ export namespace XCB::Helper
 			 typename ReplySignature = decltype(_reply)>
 	struct Request;
 
-	template<auto _request, auto _reply,
-			 typename _Cookie, typename _Reply,
+	template<auto _request, auto _reply, typename _Cookie, typename _Reply,
 			 typename... RequestArgs>
-	struct Request<_request, _reply,
-				   _Cookie(*)(xcb_connection_t*, RequestArgs...),
-				   _Reply*(*)(xcb_connection_t*, _Cookie, xcb_generic_error_t**)>
+	struct Request<_request, _reply, _Cookie (*)(xcb_connection_t*, RequestArgs...),
+				   _Reply* (*)(xcb_connection_t*, _Cookie, xcb_generic_error_t**)>
 	{
 		using Cookie = _Cookie;
 
@@ -156,23 +144,23 @@ export namespace XCB::Helper
 		using Reply = ViewOr<ReplyPtr>;
 
 		static Cookie request(xcb_connection_t* c, RequestArgs... args) noexcept
-			{ return _request(c, args...); }
+		{ return _request(c, args...); }
 
 		static Reply reply(xcb_connection_t* c, Cookie cookie) noexcept
-			{ return ReplyPtr(_reply(c, cookie, nullptr)); }
+		{ return ReplyPtr(_reply(c, cookie, nullptr)); }
 
 		static Reply request_reply(xcb_connection_t* c, RequestArgs... args) noexcept
-			{ return reply(c, request(c, args...)); }
+		{ return reply(c, request(c, args...)); }
 
 		struct Package
 		{
 			using Request = Helper::Request<_request, _reply>;
 
-			Package()
-				: connection(nullptr), cookie{} {}
+			Package() : connection(nullptr), cookie{} {}
 
 			Package(xcb_connection_t* connection, RequestArgs... args)
-				: connection(connection), cookie(request(connection, args...)) {}
+				: connection(connection), cookie(request(connection, args...))
+			{}
 
 			Package(const Package&) = delete;
 			Package& operator=(const Package&) = delete;

@@ -21,7 +21,7 @@ export namespace XCB
 	using Atom = xcb_atom_t;
 	enum class Atoms : Atom
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_ATOM, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_ATOM, X)
 
 		XCB_FLAG(none, NONE),
 		XCB_FLAG(any, ANY),
@@ -94,7 +94,7 @@ export namespace XCB
 		XCB_FLAG(wm_class, WM_CLASS),
 		XCB_FLAG(wm_transient_for, WM_TRANSIENT_FOR),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 	template<typename _Atom>
 	concept is_atom = (std::same_as<_Atom, Atom> || std::same_as<_Atom, Atoms>);
@@ -119,21 +119,19 @@ export namespace XCB
 	}
 
 	Screen* root_screen(Connection* c) noexcept
-		{ return xcb_setup_roots_iterator(xcb_get_setup(c)).data; }
+	{ return xcb_setup_roots_iterator(xcb_get_setup(c)).data; }
 
-	int flush(Connection* c) noexcept
-		{ return xcb_flush(c); }
+	int flush(Connection* c) noexcept { return xcb_flush(c); }
 
 	enum class PropertyChangeMode : Nyaanwork::u8
 	{
-		#define XCB_FLAG(name, X_name) \
-			name = XCB_PROP_MODE_##X_name
+#define XCB_FLAG(name, X_name) name = XCB_PROP_MODE_##X_name
 
 		XCB_FLAG(replace, REPLACE),
 		XCB_FLAG(prepend, PREPEND),
 		XCB_FLAG(append, APPEND),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 }
 

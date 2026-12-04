@@ -35,8 +35,8 @@ export namespace Nyaanwork::Utils
 	protected:
 		SignalsSender() = default;
 
-		using BaseSender::signal_send;
 		using BaseSender::signal_disconnect_all;
+		using BaseSender::signal_send;
 	};
 
 	template<is_scoped_enum _Slots, typename... Infos>
@@ -60,8 +60,8 @@ export namespace Nyaanwork::Utils
 	protected:
 		SyncedSignalsSender() = default;
 
-		using BaseSender::signal_send;
 		using BaseSender::signal_disconnect_all;
+		using BaseSender::signal_send;
 	};
 }
 

@@ -19,6 +19,6 @@ namespace Nyaanwork::Utils
 	using RemoveReference = std::remove_reference_t<Type>;
 
 	export template<typename Type>
-	using ClearType =
-		RemoveCV<RemoveAllExtents<RemovePointer<RemoveReference<Type>>>>;
+	using ClearType
+		= RemoveCV<RemoveAllExtents<RemovePointer<RemoveReference<Type>>>>;
 }

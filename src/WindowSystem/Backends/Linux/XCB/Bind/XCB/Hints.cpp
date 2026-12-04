@@ -39,12 +39,10 @@ struct Nyaanwork::FlagTraits<XCB::SizeHintsFlags>
 	: Nyaanwork::FlagInfo<XCB::SizeHintsFlags>
 {
 	static constexpr bool is_bit_type = true;
-	static constexpr Flags all =
-		Type::us_position | Type::us_size
-		| Type::p_position | Type::p_size
-		| Type::p_min_size | Type::p_max_size
-		| Type::p_resize_inc | Type::p_aspect
-		| Type::base_size | Type::p_win_gravity;
+	static constexpr Flags all = Type::us_position | Type::us_size | Type::p_position
+								 | Type::p_size | Type::p_min_size | Type::p_max_size
+								 | Type::p_resize_inc | Type::p_aspect
+								 | Type::base_size | Type::p_win_gravity;
 };
 
 export template<>
@@ -52,8 +50,8 @@ struct Nyaanwork::FlagTraits<XCB::MotifHintsFlags>
 	: Nyaanwork::FlagInfo<XCB::MotifHintsFlags>
 {
 	static constexpr bool is_bit_type = true;
-	static constexpr Flags all =
-		Type::functions | Type::decorations | Type::input_mode | Type::status;
+	static constexpr Flags all
+		= Type::functions | Type::decorations | Type::input_mode | Type::status;
 };
 
 export namespace XCB
@@ -74,9 +72,8 @@ export namespace XCB
 			static constexpr auto size = sizeof(SizeHints) / sizeof(u32);
 
 			namespace W = Window;
-			W::change_property<u32>(c, window, replace,
-									Atoms::wm_normal_hints, Atoms::wm_size_hints,
-									{ptr, size});
+			W::change_property<u32>(c, window, replace, Atoms::wm_normal_hints,
+									Atoms::wm_size_hints, {ptr, size});
 		}
 
 		Nyaanwork::Flags<Hints> flags;
@@ -85,9 +82,8 @@ export namespace XCB
 		vec2 min_resolution = {};
 		vec2 max_resolution = {};
 		vec2 resolution_inc = {};
-		struct {
-			i32  num = 0, den = 0;
-		} min_aspect, max_aspect;
+		struct
+		{ i32 num = 0, den = 0; } min_aspect, max_aspect;
 		vec2 base_resolution = {};
 		u32 win_gravity = 0;
 	};
@@ -100,8 +96,8 @@ export namespace XCB
 
 		using Hints = MotifHintsFlags;
 
-		void change(Connection* c, Window::ID window,
-					Atom motif_wm_hints) NYAAN_CNOEX
+		void change(Connection* c, Window::ID window, Atom motif_wm_hints)
+			NYAAN_CNOEX
 		{
 			using enum PropertyChangeMode;
 
@@ -109,9 +105,8 @@ export namespace XCB
 			static constexpr auto size = sizeof(MotifHints) / sizeof(u32);
 
 			namespace W = Window;
-			W::change_property<u32>(c, window, replace,
-									motif_wm_hints, motif_wm_hints,
-									{ptr, size});
+			W::change_property<u32>(c, window, replace, motif_wm_hints,
+									motif_wm_hints, {ptr, size});
 		}
 
 		Nyaanwork::Flags<Hints> flags;

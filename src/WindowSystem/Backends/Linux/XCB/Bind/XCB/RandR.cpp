@@ -21,10 +21,9 @@ export namespace XCB::RandR
 
 export namespace XCB::RandR::Events
 {
-	enum class Event
-		: Nyaanwork::EnumTraits<xcb_randr_notify_t>::MaskType
+	enum class Event : Nyaanwork::EnumTraits<xcb_randr_notify_t>::MaskType
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_RANDR_NOTIFY, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_RANDR_NOTIFY, X)
 
 		XCB_FLAG(crtc_change, CRTC_CHANGE),
 		XCB_FLAG(output_change, OUTPUT_CHANGE),
@@ -34,15 +33,12 @@ export namespace XCB::RandR::Events
 		XCB_FLAG(resource_change, RESOURCE_CHANGE),
 		XCB_FLAG(lease, LEASE),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 	using enum Event;
 
-	void select(Connection *c, Window::ID window, Event event) noexcept
-	{
-		xcb_randr_select_input(c, window,
-							   Nyaanwork::EnumTraits<Event>::cast(event));
-	}
+	void select(Connection* c, Window::ID window, Event event) noexcept
+	{ xcb_randr_select_input(c, window, Nyaanwork::EnumTraits<Event>::cast(event)); }
 
 	constexpr Nyaanwork::u8 screen_change_notify = XCB_RANDR_SCREEN_CHANGE_NOTIFY;
 }
@@ -67,8 +63,7 @@ export namespace XCB::Helper
 
 		using Type = element_type;
 
-		View(unique_ptr reply = nullptr)
-			: unique_ptr(std::move(reply)) {}
+		View(unique_ptr reply = nullptr) : unique_ptr(std::move(reply)) {}
 
 		View(const View&) = delete;
 		View& operator=(const View&) = delete;
@@ -93,10 +88,8 @@ export namespace XCB::Helper
 			if (!*this) NYAAN_UNLIK
 				return {};
 
-			return std::span(
-				xcb_randr_get_screen_resources_modes(get()),
-				xcb_randr_get_screen_resources_modes_length(get())
-			);
+			return std::span(xcb_randr_get_screen_resources_modes(get()),
+							 xcb_randr_get_screen_resources_modes_length(get()));
 		}
 
 		std::span<RandR::OutputID> outputs() NYAAN_CNOEX
@@ -104,10 +97,8 @@ export namespace XCB::Helper
 			if (!*this) NYAAN_UNLIK
 				return {};
 
-			return std::span(
-				xcb_randr_get_screen_resources_outputs(get()),
-				xcb_randr_get_screen_resources_outputs_length(get())
-			);
+			return std::span(xcb_randr_get_screen_resources_outputs(get()),
+							 xcb_randr_get_screen_resources_outputs_length(get()));
 		}
 	};
 
@@ -120,8 +111,7 @@ export namespace XCB::Helper
 
 		using Type = element_type;
 
-		View(unique_ptr reply = nullptr)
-			: unique_ptr(std::move(reply)) {}
+		View(unique_ptr reply = nullptr) : unique_ptr(std::move(reply)) {}
 
 		View(const View&) = delete;
 		View& operator=(const View&) = delete;
@@ -145,7 +135,7 @@ export namespace XCB::Helper
 		{
 			auto& ref = *operator->();
 			return *this && ref.crtc != XCB_NONE
-				&& ref.connection == XCB_RANDR_CONNECTION_CONNECTED;
+				   && ref.connection == XCB_RANDR_CONNECTION_CONNECTED;
 		}
 
 		Nyaanwork::Str name() NYAAN_CNOEX
@@ -155,8 +145,7 @@ export namespace XCB::Helper
 
 			return Nyaanwork::Str(
 				reinterpret_cast<const char*>(xcb_randr_get_output_info_name(get())),
-				xcb_randr_get_output_info_name_length(get())
-			);
+				xcb_randr_get_output_info_name_length(get()));
 		}
 	};
 }

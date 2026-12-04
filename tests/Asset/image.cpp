@@ -57,31 +57,39 @@ void print_const_image_view(std::string_view name, ImageView<const Pixel> image)
 
 int main(int argc, char** argv)
 {
-	#define print_image(var) print_image(#var, var)
-	#define print_image_view(var) print_image_view(#var, var)
-	#define print_const_image_view(var) print_const_image_view(#var, var)
+#define print_image(var) print_image(#var, var)
+#define print_image_view(var) print_image_view(#var, var)
+#define print_const_image_view(var) print_const_image_view(#var, var)
 
+	// clang-format off
 	Image<R> r({2, 2}, {
 		R(255), R(255),
 		R(255), R(0)
 	});
+	// clang-format on
 
+	// clang-format off
 	Image<RA> ra({2, 2}, std::vector({
 		RA(255, 255), RA(255, 168),
 		RA(255, 84), RA(0, 0)
 	}));
+	// clang-format on
 
+	// clang-format off
 	Image<RGB> rgb({2, 3}, {
 		RGB(0xFF0000), RGB(0x00FF00),
 		RGB(0x0000FF), RGB(0xFFFFFF),
 		RGB(0xF0F1F2), RGB(0x000000),
 	});
+	// clang-format on
 
+	// clang-format off
 	Image<RGBA> rgba({2, 3}, {
 		RGBA(0xFF0000FF), RGBA(0x00FF00FF),
 		RGBA(0x0000FFFF), RGBA(0xFFFFFFFF),
 		RGBA(0xF0F1F2AA), RGBA(0x00000000),
 	});
+	// clang-format on
 
 	print_image(r);
 	print_image(ra);
@@ -93,7 +101,7 @@ int main(int argc, char** argv)
 	print_image(r_from_rgba);
 	print_image(ra_from_rgba);
 
-	Image<RGB>rgb_from_ra = ra;
+	Image<RGB> rgb_from_ra = ra;
 	Image<RGBA> rgba_from_r = r;
 	print_image(rgb_from_ra);
 	print_image(rgba_from_r);

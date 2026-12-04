@@ -21,6 +21,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 {
 	enum class PrimitiveTopology : u8
 	{
+		// clang-format off
 		points,
 
 		lines, line_strip,
@@ -28,6 +29,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		triangles, triangle_strip, triangle_fan,
 		triangles_adjacency, triangle_strip_adjacency,
+		// clang-format on
 	};
 }
 
@@ -37,29 +39,30 @@ namespace Nyaanwork::HighOpenGL::Core330
 	{
 		switch (topology)
 		{
-		#define CASE(name, gl) \
-			case PrimitiveTopology::name: \
-				return GL_##gl
+#define CASE(name, gl)                                                              \
+	case PrimitiveTopology::name:                                                   \
+		return GL_##gl
 
-		CASE(points, POINTS);
+			CASE(points, POINTS);
 
-		CASE(lines, LINES);
-		CASE(line_strip, LINE_STRIP);
-		CASE(lines_adjacency, LINES_ADJACENCY);
-		CASE(line_strip_adjacency, LINE_STRIP_ADJACENCY);
+			CASE(lines, LINES);
+			CASE(line_strip, LINE_STRIP);
+			CASE(lines_adjacency, LINES_ADJACENCY);
+			CASE(line_strip_adjacency, LINE_STRIP_ADJACENCY);
 
-		CASE(triangles, TRIANGLES);
-		CASE(triangle_strip, TRIANGLE_STRIP);
-		CASE(triangle_fan, TRIANGLE_FAN);
-		CASE(triangles_adjacency, TRIANGLES_ADJACENCY);
-		CASE(triangle_strip_adjacency, TRIANGLE_STRIP_ADJACENCY);
+			CASE(triangles, TRIANGLES);
+			CASE(triangle_strip, TRIANGLE_STRIP);
+			CASE(triangle_fan, TRIANGLE_FAN);
+			CASE(triangles_adjacency, TRIANGLES_ADJACENCY);
+			CASE(triangle_strip_adjacency, TRIANGLE_STRIP_ADJACENCY);
 
-		#undef CASE
+#undef CASE
 		}
 	}
 
 	template<typename Index>
-	requires (std::same_as<Index, u32> || std::same_as<Index, u16> || std::same_as<Index, u8>)
+		requires(std::same_as<Index, u32> || std::same_as<Index, u16>
+				 || std::same_as<Index, u8>)
 	constexpr GLenum to_gl() noexcept
 	{
 		static_assert(std::same_as<u32, GLuint>, "u32 != GLuint");
@@ -88,8 +91,8 @@ namespace Nyaanwork::HighOpenGL::Core330
 		BufferContainer& operator=(const BufferContainer&) = delete;
 
 		BufferContainer(BufferContainer&& oth) noexcept
-			: id(std::exchange(oth.id, 0)),
-			  size(std::exchange(oth.size, 0)) {}
+			: id(std::exchange(oth.id, 0)), size(std::exchange(oth.size, 0))
+		{}
 
 		BufferContainer& operator=(BufferContainer&& oth) noexcept
 		{
@@ -115,9 +118,9 @@ namespace Nyaanwork::HighOpenGL::Core330
 		BufferContainer& operator=(const BufferContainer&) = delete;
 
 		BufferContainer(BufferContainer&& oth) noexcept
-			: id(std::exchange(oth.id, 0)),
-			  size(std::exchange(oth.size, 0)),
-			  capacity(std::exchange(oth.capacity, 0)) {}
+			: id(std::exchange(oth.id, 0)), size(std::exchange(oth.size, 0)),
+			  capacity(std::exchange(oth.capacity, 0))
+		{}
 
 		BufferContainer& operator=(BufferContainer&& oth) noexcept
 		{
@@ -145,8 +148,7 @@ namespace Nyaanwork::HighOpenGL::Core330
 	public:
 		Buffer() = default;
 
-		void bind(const GladGLContext& gl)
-			{ gl.BindBuffer(target, id); }
+		void bind(const GladGLContext& gl) { gl.BindBuffer(target, id); }
 
 		template<typename Type>
 		void update(const GladGLContext& gl, std::span<Type const> buffer)
@@ -157,14 +159,16 @@ namespace Nyaanwork::HighOpenGL::Core330
 				auto new_cap = cap;
 
 				if (buffer.size() > cap)
-					new_cap = static_cast<usize>(static_cast<f64>(buffer.size()) * 1.5);
+					new_cap
+						= static_cast<usize>(static_cast<f64>(buffer.size()) * 1.5);
 				else if (buffer.size() < (cap / 2))
 					new_cap = buffer.size();
 
 				if (new_cap != cap)
 				{
 					cap = new_cap;
-					gl.BufferData(target, cap*sizeof(Type), nullptr, GL_DYNAMIC_DRAW);
+					gl.BufferData(target, cap * sizeof(Type), nullptr,
+								  GL_DYNAMIC_DRAW);
 				}
 
 				gl.BufferSubData(target, 0, buffer.size_bytes(), buffer.data());
@@ -175,7 +179,8 @@ namespace Nyaanwork::HighOpenGL::Core330
 				if (size == buffer.size())
 					gl.BufferSubData(target, 0, buffer.size_bytes(), buffer.data());
 				else
-					gl.BufferData(target, buffer.size_bytes(), buffer.data(), GL_STATIC_DRAW);
+					gl.BufferData(target, buffer.size_bytes(), buffer.data(),
+								  GL_STATIC_DRAW);
 				size = buffer.size();
 			}
 		}
@@ -191,41 +196,42 @@ namespace Nyaanwork::HighOpenGL::Core330
 		if (sizeof(Vertex) != vertex_descriptor.type_size)
 		{
 			throw Error::Exception(
-				std::format("sizeof({}) != {}", sizeof(Vertex), vertex_descriptor.type_size),
-				Error::Code::vertex_descriptor_type_size_not_equal_real_type_size
-			);
+				std::format("sizeof({}) != {}", sizeof(Vertex),
+							vertex_descriptor.type_size),
+				Error::Code::vertex_descriptor_type_size_not_equal_real_type_size);
 		}
 
 		for (usize i = 0; i < vertex_descriptor.attributes.size(); ++i)
 		{
-			auto& [u16_offset, count, type, normalized] = vertex_descriptor.attributes[i];
+			auto& [u16_offset, count, type, normalized]
+				= vertex_descriptor.attributes[i];
 			usize offset = u16_offset;
 
 			using T = VertexDescriptor::AttributeDescriptor::Type;
 			GLenum gl_type;
 			switch (type)
 			{
-			#define CASE(type, name) \
-				case T::type: \
-					gl_type = GL_##name; \
-					break
+#define CASE(type, name)                                                            \
+	case T::type:                                                                   \
+		gl_type = GL_##name;                                                        \
+		break
 
-			#define CASE_INT(bits, name) \
-				CASE(i##bits, name); CASE(u##bits, UNSIGNED_##name)
+#define CASE_INT(bits, name)                                                        \
+	CASE(i##bits, name);                                                            \
+	CASE(u##bits, UNSIGNED_##name)
 
-			#define CASE_FLOAT(bits, name) \
-				CASE(f##bits, name)
+#define CASE_FLOAT(bits, name) CASE(f##bits, name)
 
-			CASE_INT(8, BYTE);
-			CASE_INT(16, SHORT);
-			CASE_INT(32, INT);
+				CASE_INT(8, BYTE);
+				CASE_INT(16, SHORT);
+				CASE_INT(32, INT);
 
-			CASE_FLOAT(32, FLOAT);
-			CASE_FLOAT(64, DOUBLE);
+				CASE_FLOAT(32, FLOAT);
+				CASE_FLOAT(64, DOUBLE);
 
-			#undef CASE_FLOAT
-			#undef CASE_INT
-			#undef CASE
+#undef CASE_FLOAT
+#undef CASE_INT
+#undef CASE
 			}
 
 			gl.EnableVertexAttribArray(i);
@@ -239,17 +245,19 @@ namespace Nyaanwork::HighOpenGL::Core330
 export namespace Nyaanwork::HighOpenGL::Core330
 {
 	template<typename Vertex, typename Index, bool dynamic>
-	requires (std::same_as<Index, u32> || std::same_as<Index, u16> || std::same_as<Index, u8>)
+		requires(std::same_as<Index, u32> || std::same_as<Index, u16>
+				 || std::same_as<Index, u8>)
 	class MeshWithIndex
 	{
 	public:
 		MeshWithIndex() = default;
 
-		MeshWithIndex(PtrContainer<Context> context, const VertexDescriptor& vertex_descriptor,
-					  PrimitiveTopology topology,
-					  std::span<Vertex const> vertices, std::span<Index const> indices)
-			: m_context(context), m_gl(context->gl()),
-			  m_topology(topology), m_vertex_descriptor(vertex_descriptor)
+		MeshWithIndex(PtrContainer<Context> context,
+					  const VertexDescriptor& vertex_descriptor,
+					  PrimitiveTopology topology, std::span<Vertex const> vertices,
+					  std::span<Index const> indices)
+			: m_context(context), m_gl(context->gl()), m_topology(topology),
+			  m_vertex_descriptor(vertex_descriptor)
 		{
 			auto& gl = context->gl();
 
@@ -276,28 +284,29 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		template<typename MeshContainer>
-		requires requires(const MeshContainer& mesh)
-		{
-			std::span<Vertex const>(mesh.vertices);
-			std::span<Index const>(mesh.indices);
-		}
+			requires requires(const MeshContainer& mesh) {
+				std::span<Vertex const>(mesh.vertices);
+				std::span<Index const>(mesh.indices);
+			}
 		MeshWithIndex(PtrContainer<Context> context,
 					  const VertexDescriptor& vertex_descriptor,
 					  PrimitiveTopology topology, const MeshContainer& mesh)
-			: MeshWithIndex(context, vertex_descriptor, topology,
-							mesh.vertices, mesh.indices) {}
+			: MeshWithIndex(context, vertex_descriptor, topology, mesh.vertices,
+							mesh.indices)
+		{}
 
 		MeshWithIndex(const MeshWithIndex&) = delete;
 		MeshWithIndex& operator=(const MeshWithIndex&) = delete;
 
 		MeshWithIndex(MeshWithIndex&& oth) noexcept
-			: m_context(std::move(oth.m_context)),
-			  m_gl(std::move(oth.m_gl)),
+			: m_context(std::move(oth.m_context)), m_gl(std::move(oth.m_gl)),
 			  m_id(std::exchange(oth.m_id, 0)),
 			  m_vertices(std::move(oth.m_vertices)),
 			  m_indices(std::move(oth.m_indices)),
-			  m_topology(std::exchange(oth.m_topology, PrimitiveTopology::triangles)),
-			  m_vertex_descriptor(std::move(oth.m_vertex_descriptor)) {}
+			  m_topology(
+				  std::exchange(oth.m_topology, PrimitiveTopology::triangles)),
+			  m_vertex_descriptor(std::move(oth.m_vertex_descriptor))
+		{}
 
 		MeshWithIndex& operator=(MeshWithIndex&& oth) noexcept
 		{
@@ -310,21 +319,20 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				m_id = std::exchange(oth.m_id, 0);
 				m_vertices = std::move(oth.m_vertices);
 				m_indices = std::move(oth.m_indices);
-				m_topology = std::exchange(oth.m_topology, PrimitiveTopology::triangles);
+				m_topology
+					= std::exchange(oth.m_topology, PrimitiveTopology::triangles);
 				m_vertex_descriptor = std::move(oth.m_vertex_descriptor);
 			}
 
 			return *this;
 		}
 
-		~MeshWithIndex()
-			{ destroy(); }
+		~MeshWithIndex() { destroy(); }
 
-		PtrContainer<Context> context() NYAAN_CNOEX
-			{ return m_context; }
+		PtrContainer<Context> context() NYAAN_CNOEX { return m_context; }
 
 		bool valid() NYAAN_CNOEX
-			{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
+		{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
 
 		GLuint get() NYAAN_CNOEX(!is_debug)
 		{
@@ -336,16 +344,15 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		Pair<GLuint, usize> vertices() NYAAN_CNOEX
-			{ return {m_vertices.id, m_vertices.size}; }
+		{ return {m_vertices.id, m_vertices.size}; }
 
 		Pair<GLuint, usize> indices() NYAAN_CNOEX
-			{ return {m_indices.id, m_indices.size}; }
+		{ return {m_indices.id, m_indices.size}; }
 
-		PrimitiveTopology topology() NYAAN_CNOEX
-			{ return m_topology; }
+		PrimitiveTopology topology() NYAAN_CNOEX { return m_topology; }
 
 		VertexDescriptor vertex_descriptor() NYAAN_CNOEX
-			{ return m_vertex_descriptor; }
+		{ return m_vertex_descriptor; }
 
 		void update_indices(std::span<Index const> buffer) noexcept(!is_debug)
 		{
@@ -359,8 +366,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			gl.BindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 		}
 
-		void update(PrimitiveTopology topology,
-					std::span<Vertex const> vertices,
+		void update(PrimitiveTopology topology, std::span<Vertex const> vertices,
 					std::span<Index const> indices) noexcept(!is_debug)
 		{
 			if constexpr (is_debug)
@@ -378,16 +384,14 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		template<typename MeshContainer>
-		requires requires(const MeshContainer& mesh)
-		{
-			std::span<Vertex const>(mesh.vertices);
-			std::span<Index const>(mesh.indices);
-		}
+			requires requires(const MeshContainer& mesh) {
+				std::span<Vertex const>(mesh.vertices);
+				std::span<Index const>(mesh.indices);
+			}
 		void update(PrimitiveTopology topology, const MeshContainer& mesh)
-			{ update(topology, mesh.vertices, mesh.indices); }
+		{ update(topology, mesh.vertices, mesh.indices); }
 
-		void bind() noexcept(!is_debug)
-			{ m_gl->BindVertexArray(get()); }
+		void bind() noexcept(!is_debug) { m_gl->BindVertexArray(get()); }
 
 		void draw(u32 instances = 1,
 				  Opt<usize> indices_count = nullopt) noexcept(!is_debug)
@@ -396,11 +400,9 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				if (!valid()) NYAAN_UNLIK
 					throw Error::Exception(Error::Code::not_valid);
 
-			m_gl->DrawElementsInstanced(
-				to_gl(m_topology),
-				indices_count.value_or(m_indices.size), get_index_type<Index>(),
-				nullptr, instances
-			);
+			m_gl->DrawElementsInstanced(to_gl(m_topology),
+										indices_count.value_or(m_indices.size),
+										get_index_type<Index>(), nullptr, instances);
 		}
 
 	private:
@@ -437,9 +439,10 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		MeshWithoutIndex(PtrContainer<Context> context,
 						 const VertexDescriptor& vertex_descriptor,
-						 PrimitiveTopology topology, std::span<Vertex const> vertices)
-			: m_context(context), m_gl(context->gl()),
-			  m_topology(topology), m_vertex_descriptor(vertex_descriptor)
+						 PrimitiveTopology topology,
+						 std::span<Vertex const> vertices)
+			: m_context(context), m_gl(context->gl()), m_topology(topology),
+			  m_vertex_descriptor(vertex_descriptor)
 		{
 			auto& gl = context->gl();
 
@@ -461,12 +464,13 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		MeshWithoutIndex& operator=(const MeshWithoutIndex&) = delete;
 
 		MeshWithoutIndex(MeshWithoutIndex&& oth) noexcept
-			: m_context(std::move(oth.m_context)),
-			  m_gl(std::move(oth.m_gl)),
+			: m_context(std::move(oth.m_context)), m_gl(std::move(oth.m_gl)),
 			  m_id(std::exchange(oth.m_id, 0)),
 			  m_vertices(std::move(oth.m_vertices)),
-			  m_topology(std::exchange(oth.m_topology, PrimitiveTopology::triangles)),
-			  m_vertex_descriptor(std::move(oth.m_vertex_descriptor)) {}
+			  m_topology(
+				  std::exchange(oth.m_topology, PrimitiveTopology::triangles)),
+			  m_vertex_descriptor(std::move(oth.m_vertex_descriptor))
+		{}
 
 		MeshWithoutIndex& operator=(MeshWithoutIndex&& oth) noexcept
 		{
@@ -478,21 +482,20 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				m_gl = std::move(oth.m_gl);
 				m_id = std::exchange(oth.m_id, 0);
 				m_vertices = std::move(oth.m_vertices);
-				m_topology = std::exchange(oth.m_topology, PrimitiveTopology::triangles);
+				m_topology
+					= std::exchange(oth.m_topology, PrimitiveTopology::triangles);
 				m_vertex_descriptor = std::move(oth.m_vertex_descriptor);
 			}
 
 			return *this;
 		}
 
-		~MeshWithoutIndex()
-			{ destroy(); }
+		~MeshWithoutIndex() { destroy(); }
 
-		PtrContainer<Context> context() NYAAN_CNOEX
-			{ return m_context; }
+		PtrContainer<Context> context() NYAAN_CNOEX { return m_context; }
 
 		bool valid() NYAAN_CNOEX
-			{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
+		{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
 
 		GLuint get() NYAAN_CNOEX(!is_debug)
 		{
@@ -504,13 +507,12 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		Pair<GLuint, usize> vertices() NYAAN_CNOEX
-			{ return {m_vertices.id, m_vertices.size}; }
+		{ return {m_vertices.id, m_vertices.size}; }
 
-		PrimitiveTopology topology() NYAAN_CNOEX
-			{ return m_topology; }
+		PrimitiveTopology topology() NYAAN_CNOEX { return m_topology; }
 
 		VertexDescriptor vertex_descriptor() NYAAN_CNOEX
-			{ return m_vertex_descriptor; }
+		{ return m_vertex_descriptor; }
 
 		void update(PrimitiveTopology topology,
 					std::span<Vertex const> vertices) noexcept(!is_debug)
@@ -527,8 +529,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			gl.BindBuffer(GL_ARRAY_BUFFER, 0);
 		}
 
-		void bind() noexcept(!is_debug)
-			{ m_gl->BindVertexArray(get()); }
+		void bind() noexcept(!is_debug) { m_gl->BindVertexArray(get()); }
 
 		void draw(u32 instances = 1,
 				  Opt<usize> vertices_count = nullopt) noexcept(!is_debug)
@@ -537,10 +538,9 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				if (!valid()) NYAAN_UNLIK
 					throw Error::Exception(Error::Code::not_valid);
 
-			m_gl->DrawArraysInstanced(
-				to_gl(m_topology), 0,
-				vertices_count.value_or(m_vertices.size), instances
-			);
+			m_gl->DrawArraysInstanced(to_gl(m_topology), 0,
+									  vertices_count.value_or(m_vertices.size),
+									  instances);
 		}
 
 	private:

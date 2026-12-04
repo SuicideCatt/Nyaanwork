@@ -25,7 +25,8 @@ namespace Nyaanwork::Utils::Debug::Error
 
 template<>
 struct std::is_error_code_enum<Nyaanwork::Utils::Debug::Error::Code>
-	: public std::true_type {};
+	: public std::true_type
+{};
 
 namespace Nyaanwork::Utils::Debug::Error
 {
@@ -36,8 +37,7 @@ namespace Nyaanwork::Utils::Debug::Error
 			ErrorInfo{Code::null_ptr, Condition::invalid, "NullPtr"},
 		};
 
-		const char* name() NYAAN_CNOEX override
-			{ return "Nyaanwork::Utils::Debug"; }
+		const char* name() NYAAN_CNOEX override { return "Nyaanwork::Utils::Debug"; }
 
 		Str message(int errc) const override
 		{
@@ -46,10 +46,10 @@ namespace Nyaanwork::Utils::Debug::Error
 		}
 
 		bool equivalent(int i, const error_condition& c) NYAAN_CNOEX override
-			{ return equivalent_helper(errors, i, c); }
+		{ return equivalent_helper(errors, i, c); }
 
 		error_condition to_condition(int i) NYAAN_CNOEX override
-			{ return to_condition_helper(errors, i); }
+		{ return to_condition_helper(errors, i); }
 	};
 
 	const Category& get_category() noexcept
@@ -59,19 +59,20 @@ namespace Nyaanwork::Utils::Debug::Error
 	}
 
 	std::error_code make_error_code(Code err) noexcept
-		{ return {static_cast<ErrorCodeMask>(err), get_category()}; }
+	{ return {static_cast<ErrorCodeMask>(err), get_category()}; }
 
 	struct Exception : BaseException
 	{
 		Exception(Code error, src_loc src = src_loc::current())
-			: BaseException(error, src) {}
+			: BaseException(error, src)
+		{}
 	};
 
-	#define DEBUG_NULLPTR \
-		if constexpr (is_debug) \
-		{ \
-			if (!m_ptr) \
-				throw Debug::Error::Exception(Debug::Error::Code::null_ptr); \
+	#define DEBUG_NULLPTR                                                           \
+		if constexpr (is_debug)                                                     \
+		{                                                                           \
+			if (!m_ptr)                                                             \
+				throw Debug::Error::Exception(Debug::Error::Code::null_ptr);        \
 		}
 }
 #else
@@ -85,8 +86,7 @@ namespace Nyaanwork::Utils
 	{
 		using FunctionTraits = Utils::FunctionTraits<function>;
 
-		void operator()(Who* ptr)
-			{ function(ptr); }
+		void operator()(Who* ptr) { function(ptr); }
 	};
 }
 
@@ -103,8 +103,7 @@ export namespace Nyaanwork::Utils
 	public:
 		using Type = _Type;
 
-		PtrContainer(_Type& ref) noexcept
-			: m_ptr(&ref) {}
+		PtrContainer(_Type& ref) noexcept : m_ptr(&ref) {}
 
 		PtrContainer& operator=(Type& ref) noexcept
 		{
@@ -112,8 +111,7 @@ export namespace Nyaanwork::Utils
 			return *this;
 		}
 
-		PtrContainer(_Type* ptr = nullptr) noexcept
-			: m_ptr(ptr) {}
+		PtrContainer(_Type* ptr = nullptr) noexcept : m_ptr(ptr) {}
 
 		PtrContainer& operator=(Type* ptr) noexcept
 		{
@@ -125,7 +123,8 @@ export namespace Nyaanwork::Utils
 		PtrContainer& operator=(const PtrContainer&) = default;
 
 		PtrContainer(PtrContainer&& oth) noexcept
-			: m_ptr(std::exchange(oth.m_ptr, nullptr)) {}
+			: m_ptr(std::exchange(oth.m_ptr, nullptr))
+		{}
 
 		PtrContainer& operator=(PtrContainer&& oth) noexcept
 		{
@@ -135,11 +134,9 @@ export namespace Nyaanwork::Utils
 			return *this;
 		}
 
-		Type* get() NYAAN_CNOEX
-			{ return m_ptr; }
+		Type* get() NYAAN_CNOEX { return m_ptr; }
 
-		operator bool() NYAAN_CNOEX
-			{ return m_ptr; }
+		operator bool() NYAAN_CNOEX { return m_ptr; }
 
 		Type* operator->() noexcept(!is_debug)
 		{
@@ -182,12 +179,11 @@ export namespace Nyaanwork::Utils
 	};
 
 	template<typename Type>
-	requires std::is_void_v<Type>
+		requires std::is_void_v<Type>
 	class PtrContainer<Type>
 	{
 	public:
-		PtrContainer(Type* ptr = nullptr) noexcept
-			: m_ptr(ptr) {}
+		PtrContainer(Type* ptr = nullptr) noexcept : m_ptr(ptr) {}
 
 		PtrContainer& operator=(Type* ptr) noexcept
 		{
@@ -199,7 +195,8 @@ export namespace Nyaanwork::Utils
 		PtrContainer& operator=(const PtrContainer&) = default;
 
 		PtrContainer(PtrContainer&& oth) noexcept
-			: m_ptr(std::exchange(oth.m_ptr, nullptr)) {}
+			: m_ptr(std::exchange(oth.m_ptr, nullptr))
+		{}
 
 		PtrContainer& operator=(PtrContainer&& oth) noexcept
 		{
@@ -210,8 +207,8 @@ export namespace Nyaanwork::Utils
 		}
 
 		template<typename From>
-		PtrContainer(const PtrContainer<From>& oth) noexcept
-			: m_ptr(oth.get()) {}
+		PtrContainer(const PtrContainer<From>& oth) noexcept : m_ptr(oth.get())
+		{}
 
 		template<typename From>
 		PtrContainer& operator=(const PtrContainer<From>& oth) noexcept
@@ -222,7 +219,8 @@ export namespace Nyaanwork::Utils
 
 		template<typename From>
 		PtrContainer(PtrContainer<From>&& oth) noexcept
-			: m_ptr(std::exchange(oth, nullptr).get()) {}
+			: m_ptr(std::exchange(oth, nullptr).get())
+		{}
 
 		template<typename From>
 		PtrContainer& operator=(PtrContainer<From>&& oth) noexcept
@@ -231,11 +229,9 @@ export namespace Nyaanwork::Utils
 			return *this;
 		}
 
-		Type* get() NYAAN_CNOEX
-			{ return m_ptr; }
+		Type* get() NYAAN_CNOEX { return m_ptr; }
 
-		operator bool() NYAAN_CNOEX
-			{ return m_ptr; }
+		operator bool() NYAAN_CNOEX { return m_ptr; }
 
 		const Type* ptr() NYAAN_CNOEX(!is_debug)
 		{
@@ -259,11 +255,11 @@ export namespace Nyaanwork::Utils
 
 		template<typename To>
 		PtrContainer<To> reinterpret_container_cast() noexcept(!is_debug)
-			{ return PtrContainer<To>(reinterpret_ptr_cast<To>()); }
+		{ return PtrContainer<To>(reinterpret_ptr_cast<To>()); }
 
 		template<typename To>
 		PtrContainer<const To> reinterpret_container_cast() NYAAN_CNOEX(!is_debug)
-			{ return PtrContainer<To>(reinterpret_ptr_cast<To>()); }
+		{ return PtrContainer<To>(reinterpret_ptr_cast<To>()); }
 
 		template<typename To>
 		To* static_ptr_cast() noexcept(!is_debug)
@@ -281,11 +277,11 @@ export namespace Nyaanwork::Utils
 
 		template<typename To>
 		PtrContainer<To> static_container_cast() noexcept(!is_debug)
-			{ return PtrContainer<To>(static_ptr_cast<To>()); }
+		{ return PtrContainer<To>(static_ptr_cast<To>()); }
 
 		template<typename To>
 		PtrContainer<const To> static_container_cast() NYAAN_CNOEX(!is_debug)
-			{ return PtrContainer<const To>(static_ptr_cast<To>()); }
+		{ return PtrContainer<const To>(static_ptr_cast<To>()); }
 
 	private:
 		Type* m_ptr;

@@ -41,11 +41,9 @@ int main(int argc, char** argv)
 	{
 		auto get_str = [](StrV name, WindowSystem::Window& win)
 		{
-			return std::format(
-				"{}: {} {} {:1d}{:1d}", name,
-				win.position(), win.resolution(),
-				win.keyboard_focused(), win.mouse_focused()
-			);
+			return std::format("{}: {} {} {:1d}{:1d}", name, win.position(),
+							   win.resolution(), win.keyboard_focused(),
+							   win.mouse_focused());
 		};
 
 		auto win1_str = get_str("win1", win1);

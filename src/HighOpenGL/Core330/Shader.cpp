@@ -18,7 +18,8 @@ import Nyaanwork.Core.Types;
 import Nyaanwork.Core.Utils.Ptr;
 import Nyaanwork.HighOpenGL.Exception;
 
-namespace Nyaanwork::HighOpenGL::Core330::Shader::Meta // Nyaanwork.Core.Utils.Signals:List
+// Nyaanwork.Core.Utils.Signals:List
+namespace Nyaanwork::HighOpenGL::Core330::Shader::Meta
 {
 	template<typename _Front, typename _PopFront>
 	struct ListNode
@@ -28,18 +29,21 @@ namespace Nyaanwork::HighOpenGL::Core330::Shader::Meta // Nyaanwork.Core.Utils.S
 	};
 
 	template<typename Front, typename... Others>
-	struct List : ListNode<Front, List<Others...>> {};
+	struct List : ListNode<Front, List<Others...>>
+	{};
 
 	template<typename Front>
-	struct List<Front> : ListNode<Front, void> {};
+	struct List<Front> : ListNode<Front, void>
+	{};
 
 	// loop
 	template<bool error, typename Type, typename List>
-	struct Find : Find<error, Type, typename List::PopFront> {};
+	struct Find : Find<error, Type, typename List::PopFront>
+	{};
 
 	// if requires pass loop ends
 	template<bool error, typename _Type, typename List>
-	requires (std::same_as<typename List::Front::Type, _Type>)
+		requires(std::same_as<typename List::Front::Type, _Type>)
 	struct Find<error, _Type, List>
 	{
 		using Type = List::Front;
@@ -58,8 +62,7 @@ namespace Nyaanwork::HighOpenGL::Core330::Shader::Meta // Nyaanwork.Core.Utils.S
 	};
 
 	template<typename Type, typename List>
-	concept contain_type =
-		!std::is_void_v<typename Find<false, Type, List>::Type>;
+	concept contain_type = !std::is_void_v<typename Find<false, Type, List>::Type>;
 
 	template<typename _Type, auto _function, typename _UniformType = _Type>
 	struct UniformTableElement
@@ -88,47 +91,58 @@ namespace Nyaanwork::HighOpenGL::Core330::Shader
 		Meta::UniformTableElement<f32, &GladGLContext::Uniform1fv>,
 		Meta::UniformTableElement<vec2<f32>, &GladGLContext::Uniform2fv, f32>,
 		Meta::UniformTableElement<vec3<f32>, &GladGLContext::Uniform3fv, f32>,
-		Meta::UniformTableElement<vec4<f32>, &GladGLContext::Uniform4fv, f32>
-	>;
+		Meta::UniformTableElement<vec4<f32>, &GladGLContext::Uniform4fv, f32>>;
 
 	template<typename Type>
-	concept uniform_table_contain_type = Meta::contain_type<Type, UniformTable::List>;
+	concept uniform_table_contain_type
+		= Meta::contain_type<Type, UniformTable::List>;
 }
 
 export namespace Nyaanwork::HighOpenGL::Core330
 {
 	enum class FrontFace : u8
 	{
+		// clang-format off
 		counter_clockwise, clockwise,
+		// clang-format on
 	};
 
 	enum class PolygonMode : u8
 	{
+		// clang-format off
 		fill, line, point
+		// clang-format on
 	};
 
 	enum class CullMode : u8
 	{
+		// clang-format off
 		none, front, back, front_and_back
+		// clang-format on
 	};
 
 	enum class DepthStencilCompare : u8
 	{
+		// clang-format off
 		never, always,
 		less, greater, equal,
 		less_equal, greater_equal, not_equal
+		// clang-format on
 	};
 
 	enum class StencilOp : u8
 	{
+		// clang-format off
 		keep, zero, replace,
 		increment, increment_wrap,
 		decrement, decrement_wrap,
 		invert,
+		// clang-format on
 	};
 
 	enum class BlendFactor : u8
 	{
+		// clang-format off
 		zero, one,
 
 		src_color, one_minus_src_color,
@@ -142,13 +156,16 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		src1_color, one_minus_src1_color,
 		src1_alpha, one_minus_src1_alpha,
+		// clang-format on
 	};
 
 	enum class BlendOp : u8
 	{
+		// clang-format off
 		add,
 		subtract, reverse_subtract,
 		min, max
+		// clang-format on
 	};
 
 	struct Layout
@@ -157,7 +174,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		{
 			struct
 			{
-				struct {
+				struct
+				{
 					BlendFactor src = BlendFactor::one;
 					BlendFactor dst = BlendFactor::zero;
 				} factor;
@@ -264,7 +282,7 @@ namespace Nyaanwork::HighOpenGL::Core330
 		case DepthStencilCompare::not_equal:
 			return GL_NOTEQUAL;
 		}
-	};
+	}
 
 	constexpr GLenum to_gl(StencilOp op) noexcept
 	{
@@ -337,7 +355,7 @@ namespace Nyaanwork::HighOpenGL::Core330
 		case BlendFactor::one_minus_src1_alpha:
 			return GL_ONE_MINUS_SRC1_ALPHA;
 		}
-	};
+	}
 
 	constexpr GLenum to_gl(BlendOp op) noexcept
 	{
@@ -354,7 +372,7 @@ namespace Nyaanwork::HighOpenGL::Core330
 		case BlendOp::max:
 			return GL_MAX;
 		}
-	};
+	}
 }
 
 export namespace Nyaanwork::HighOpenGL::Core330::Shader
@@ -364,8 +382,10 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 	public:
 		enum class Type : u8
 		{
+			// clang-format off
 			vertex, fragment,
 			geometry
+			// clang-format on
 		};
 
 		struct Info
@@ -381,7 +401,7 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 		{
 			StrV type_str = "vertex";
 			GLenum type = GL_VERTEX_SHADER;
-			switch(m_type)
+			switch (m_type)
 			{
 			case Type::fragment:
 				type_str = "fragment";
@@ -416,11 +436,8 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 				str.resize(s);
 
 				destroy();
-				throw Error::Exception(
-					type_str,
-					Error::Code::fail_compile_shader_module,
-					str
-				);
+				throw Error::Exception(type_str,
+									   Error::Code::fail_compile_shader_module, str);
 			}
 		}
 
@@ -428,9 +445,9 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 		Module& operator=(const Module&) = delete;
 
 		Module(Module&& oth) noexcept
-			: m_context(std::move(oth.m_context)),
-			  m_id(std::exchange(oth.m_id, 0)),
-			  m_type(std::exchange(oth.m_type, Type::vertex)) {}
+			: m_context(std::move(oth.m_context)), m_id(std::exchange(oth.m_id, 0)),
+			  m_type(std::exchange(oth.m_type, Type::vertex))
+		{}
 
 		Module& operator=(Module&& oth) noexcept
 		{
@@ -446,14 +463,12 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 			return *this;
 		}
 
-		~Module()
-			{ destroy(); }
+		~Module() { destroy(); }
 
-		PtrContainer<Context> context() NYAAN_CNOEX
-			{ return m_context; }
+		PtrContainer<Context> context() NYAAN_CNOEX { return m_context; }
 
 		bool valid() NYAAN_CNOEX
-			{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
+		{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
 
 		GLuint get() NYAAN_CNOEX(!is_debug)
 		{
@@ -464,8 +479,7 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 			return m_id;
 		}
 
-		Type type() NYAAN_CNOEX
-			{ return m_type; }
+		Type type() NYAAN_CNOEX { return m_type; }
 
 	private:
 		void destroy() noexcept
@@ -487,7 +501,8 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 		{
 			std::vector<PtrContainer<Module>> modules;
 			Layout layout;
-			struct {
+			struct
+			{
 				std::vector<Str> preload_locations;
 				std::vector<Pair<Str, u8>> textures;
 				std::vector<Pair<Str, u8>> buffers;
@@ -544,11 +559,11 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 		Program& operator=(const Program&) = delete;
 
 		Program(Program&& oth) noexcept
-			: m_context(std::move(oth.m_context)),
-			  m_gl(std::move(oth.m_gl)),
+			: m_context(std::move(oth.m_context)), m_gl(std::move(oth.m_gl)),
 			  m_id(std::exchange(oth.m_id, 0)),
 			  m_locations(std::move(oth.m_locations)),
-			  m_layout(std::move(oth.m_layout)) {}
+			  m_layout(std::move(oth.m_layout))
+		{}
 
 		Program& operator=(Program&& oth) noexcept
 		{
@@ -566,14 +581,12 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 			return *this;
 		}
 
-		~Program()
-			{ destroy(); }
+		~Program() { destroy(); }
 
-		PtrContainer<Context> context() NYAAN_CNOEX
-			{ return m_context; }
+		PtrContainer<Context> context() NYAAN_CNOEX { return m_context; }
 
 		bool valid() NYAAN_CNOEX
-			{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
+		{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
 
 		GLuint get() NYAAN_CNOEX(!is_debug)
 		{
@@ -584,8 +597,7 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 			return m_id;
 		}
 
-		Layout layout() NYAAN_CNOEX
-			{ return m_layout; }
+		Layout layout() NYAAN_CNOEX { return m_layout; }
 
 		template<bool update_layout = true>
 		void bind() noexcept(!is_debug)
@@ -615,11 +627,9 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 
 					gl.BlendFuncSeparate(
 						to_gl(color.factor.src), to_gl(color.factor.dst),
-						to_gl(alpha.factor.src), to_gl(alpha.factor.dst)
-					);
-					gl.BlendEquationSeparate(
-						to_gl(color.operation), to_gl(alpha.operation)
-					);
+						to_gl(alpha.factor.src), to_gl(alpha.factor.dst));
+					gl.BlendEquationSeparate(to_gl(color.operation),
+											 to_gl(alpha.operation));
 				}
 
 				if (enable_disable(m_layout.depth, GL_DEPTH_TEST))
@@ -635,11 +645,9 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 
 					auto set_for_face = [&gl](GLenum face, const auto& operations)
 					{
-						gl.StencilOpSeparate(
-							face,
-							to_gl(operations.fail), to_gl(operations.depth_fail),
-							to_gl(operations.pass)
-						);
+						gl.StencilOpSeparate(face, to_gl(operations.fail),
+											 to_gl(operations.depth_fail),
+											 to_gl(operations.pass));
 					};
 
 					set_for_face(GL_FRONT, front);
@@ -686,19 +694,19 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 		}
 
 		void set(const Str& name, bool value) noexcept(!is_debug)
-			{ set(name, static_cast<i32>(value)); }
+		{ set(name, static_cast<i32>(value)); }
 
 		template<auto len>
-		requires (len == 3 || len == 4)
+			requires(len == 3 || len == 4)
 		void set(const Str& name, const Matrix<len, len, f32>& value,
 				 bool transpose = false) noexcept(!is_debug)
 		{
-			static constexpr auto proj =
-				len == 3? &GladGLContext::UniformMatrix3fv
-						: &GladGLContext::UniformMatrix4fv;
+			static constexpr auto proj = len == 3 ? &GladGLContext::UniformMatrix3fv
+												  : &GladGLContext::UniformMatrix4fv;
 
 			const auto& func = ((m_gl.ptr())->*proj);
-			func(get_location(name), 1, transpose, reinterpret_cast<const f32*>(&value));
+			func(get_location(name), 1, transpose,
+				 reinterpret_cast<const f32*>(&value));
 		}
 
 		template<uniform_table_contain_type Type>
@@ -708,17 +716,17 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 			using Ptr = const E::UniformType*;
 
 			const auto& func = ((m_gl.ptr())->*E::function);
-			func(get_location(name), values.size(), reinterpret_cast<Ptr>(values.data()));
+			func(get_location(name), values.size(),
+				 reinterpret_cast<Ptr>(values.data()));
 		}
 
 		template<auto len>
-		requires (len == 3 || len == 4)
+			requires(len == 3 || len == 4)
 		void set(const Str& name, std::span<Matrix<len, len, f32> const> values,
 				 bool transpose = false) noexcept(!is_debug)
 		{
-			static constexpr auto proj =
-				len == 3? &GladGLContext::UniformMatrix3fv
-						: &GladGLContext::UniformMatrix4fv;
+			static constexpr auto proj = len == 3 ? &GladGLContext::UniformMatrix3fv
+												  : &GladGLContext::UniformMatrix4fv;
 
 			const auto& func = ((m_gl.ptr())->*proj);
 			func(get_location(name), values.size(), transpose,
@@ -747,7 +755,8 @@ export namespace Nyaanwork::HighOpenGL::Core330::Shader
 
 				if constexpr (is_debug)
 					if (loc == -1) NYAAN_UNLIK
-						throw Error::Exception(name, Error::Code::no_uniform_location);
+						throw Error::Exception(name,
+											   Error::Code::no_uniform_location);
 
 				return m_locations[name] = loc;
 			}

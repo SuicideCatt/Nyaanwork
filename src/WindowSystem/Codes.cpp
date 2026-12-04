@@ -18,6 +18,7 @@ export namespace Nyaanwork::WindowSystem::Codes
 {
 	enum class Key : u8
 	{
+		// clang-format off
 		a, b, c, d, e, f, g, h, i, j, k, l, m,
 		n, o, p, q, r, s, t, u, v, w, x, y, z,
 
@@ -43,12 +44,15 @@ export namespace Nyaanwork::WindowSystem::Codes
 
 		np_0, np_1, np_2, np_3, np_4, np_5, np_6, np_7, np_8, np_9,
 		np_divide, np_multiply, np_minus, np_plus, np_enter, np_period,
+		// clang-format on
 	};
 
 	enum class Button : u8
 	{
+		// clang-format off
 		left, middle, right,
 		x1, x2,
+		// clang-format on
 	};
 
 	template<typename Type>
@@ -58,8 +62,8 @@ export namespace Nyaanwork::WindowSystem::Codes
 	struct Traits<Key> : BaseTraits<Key>
 	{
 		static constexpr bool is_key = true;
-		static constexpr Nyaanwork::usize count =
-			static_cast<Nyaanwork::u8>(Key::np_period) + 1;
+		static constexpr Nyaanwork::usize count
+			= static_cast<Nyaanwork::u8>(Key::np_period) + 1;
 
 		static bool is_printable(Key key)
 		{
@@ -126,7 +130,7 @@ export namespace Nyaanwork::WindowSystem::Codes
 	struct Traits<Button> : BaseTraits<Button>
 	{
 		static constexpr bool is_button = true;
-		static constexpr Nyaanwork::usize count =
-			static_cast<Nyaanwork::u8>(Button::x2) + 1;
+		static constexpr Nyaanwork::usize count
+			= static_cast<Nyaanwork::u8>(Button::x2) + 1;
 	};
 }

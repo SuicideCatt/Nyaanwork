@@ -24,15 +24,13 @@ namespace Nyaanwork::Asset
 		using reference = _Pixel&;
 		using pointer = _Pixel*;
 
-		Iterator()
-			: m_data(nullptr), m_end_x(0),
-			  m_res_x(0), m_full_x(0), m_x(0) {}
+		Iterator() : m_data(nullptr), m_end_x(0), m_res_x(0), m_full_x(0), m_x(0) {}
 
-		Iterator(ImageView image,
-				 i16 end_x, u16 res_x,
-				 u16 full_x, i16 curr_x) noexcept
-			: m_data(image.data()), m_end_x(end_x),
-			  m_res_x(res_x), m_full_x(full_x), m_x(curr_x) {}
+		Iterator(ImageView image, i16 end_x, u16 res_x, u16 full_x,
+				 i16 curr_x) noexcept
+			: m_data(image.data()), m_end_x(end_x), m_res_x(res_x), m_full_x(full_x),
+			  m_x(curr_x)
+		{}
 
 		Iterator(const Iterator&) = default;
 		Iterator& operator=(const Iterator&) = default;
@@ -105,14 +103,12 @@ namespace Nyaanwork::Asset
 			return itr;
 		}
 
-		reference operator*() NYAAN_CNOEX
-			{ return m_data[m_x]; }
+		reference operator*() NYAAN_CNOEX { return m_data[m_x]; }
 
 		bool operator==(const Iterator& oth) NYAAN_CNOEX
 		{
-			return m_full_x == oth.m_full_x
-				&& m_res_x == oth.m_res_x
-				&& m_x == oth.m_x;
+			return m_full_x == oth.m_full_x && m_res_x == oth.m_res_x
+				   && m_x == oth.m_x;
 		}
 
 	private:
@@ -201,10 +197,10 @@ export namespace Nyaanwork::Asset
 		using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
 		TileView(ImageView image, vec2<u16> offset, vec2<u16> resolution)
-			{ this->image(image, offset, resolution); }
+		{ this->image(image, offset, resolution); }
 
-		TileView(NullPtr = nullptr)
-			: m_image(nullptr), m_offset(0), m_resolution(0) {}
+		TileView(NullPtr = nullptr) : m_image(nullptr), m_offset(0), m_resolution(0)
+		{}
 		TileView& operator=(NullPtr)
 		{
 			m_image = nullptr;
@@ -220,7 +216,7 @@ export namespace Nyaanwork::Asset
 		TileView(TileView&& oth)
 			: m_image(oth.image()), m_offset(oth.offset()),
 			  m_resolution(oth.resolution())
-			{ oth = nullptr; }
+		{ oth = nullptr; }
 		TileView& operator=(TileView&& oth)
 		{
 			if (this != &oth)
@@ -235,35 +231,27 @@ export namespace Nyaanwork::Asset
 			return *this;
 		}
 
-		bool has_image() NYAAN_CNOEX
-			{ return m_image.has_image(); }
-		operator bool() NYAAN_CNOEX
-			{ return has_image(); }
+		bool has_image() NYAAN_CNOEX { return m_image.has_image(); }
+		operator bool() NYAAN_CNOEX { return has_image(); }
 
-		ImageView image() NYAAN_CNOEX
-			{ return m_image; }
+		ImageView image() NYAAN_CNOEX { return m_image; }
 		void image(ImageView image, vec2<u16> offset, vec2<u16> resolution)
 		{
 			m_image = image;
 			move_view(offset, resolution);
 		}
-		void image(ImageView image)
-			{ this->image(image, m_offset, m_resolution); }
+		void image(ImageView image) { this->image(image, m_offset, m_resolution); }
 
-		usize size() NYAAN_CNOEX
-			{ return m_resolution.x * m_resolution.y; }
+		usize size() NYAAN_CNOEX { return m_resolution.x * m_resolution.y; }
 
-		vec2<u16> offset() NYAAN_CNOEX
-			{ return m_offset; }
-		vec2<u16> resolution() NYAAN_CNOEX
-			{ return m_resolution; }
+		vec2<u16> offset() NYAAN_CNOEX { return m_offset; }
+		vec2<u16> resolution() NYAAN_CNOEX { return m_resolution; }
 
 		void move_view(vec2<u16> offset, vec2<u16> resolution)
 		{
 			vec2<u16> res = m_image.resolution();
 
-			auto check = [](u16 x, u16 rx, u16 o)
-				{ return x < rx || x < rx+o; };
+			auto check = [](u16 x, u16 rx, u16 o) { return x < rx || x < rx + o; };
 
 			bool wrong_x = check(res.x, resolution.x, offset.x);
 			bool wrong_y = check(res.y, resolution.y, offset.y);
@@ -275,41 +263,34 @@ export namespace Nyaanwork::Asset
 			m_resolution = resolution;
 		}
 
-		_Pixel& at(usize i) noexcept
-			{ return *(begin() + i); }
-		const _Pixel& at(usize i) NYAAN_CNOEX
-			{ return *(begin() + i); }
+		_Pixel& at(usize i) noexcept { return *(begin() + i); }
+		const _Pixel& at(usize i) NYAAN_CNOEX { return *(begin() + i); }
 
 		_Pixel& at(u16 x, u16 y) noexcept
 		{
 			return at(static_cast<usize>(x)
-						+ (static_cast<usize>(y) * m_resolution.x));
+					  + (static_cast<usize>(y) * m_resolution.x));
 		}
 		const _Pixel& at(u16 x, u16 y) NYAAN_CNOEX
 		{
 			return at(static_cast<usize>(x)
-						+ (static_cast<usize>(y) * m_resolution.x));
+					  + (static_cast<usize>(y) * m_resolution.x));
 		}
 
 		_Pixel& at(vec2<u16> position) noexcept
-			{ return at(position.x, position.y); }
+		{ return at(position.x, position.y); }
 		const _Pixel& at(vec2<u16> position) NYAAN_CNOEX
-			{ return at(position.x, position.y); }
+		{ return at(position.x, position.y); }
 
-		_Pixel& operator[](usize i) noexcept
-			{ return at(i); }
-		const _Pixel& operator[](usize i) NYAAN_CNOEX
-			{ return at(i); }
+		_Pixel& operator[](usize i) noexcept { return at(i); }
+		const _Pixel& operator[](usize i) NYAAN_CNOEX { return at(i); }
 
-		_Pixel& operator[](u16 x, u16 y) noexcept
-			{ return at(x, y); }
-		const _Pixel& operator[](u16 x, u16 y) NYAAN_CNOEX
-			{ return at(x, y); }
+		_Pixel& operator[](u16 x, u16 y) noexcept { return at(x, y); }
+		const _Pixel& operator[](u16 x, u16 y) NYAAN_CNOEX { return at(x, y); }
 
-		_Pixel& operator[](vec2<u16> position) noexcept
-			{ return at(position); }
+		_Pixel& operator[](vec2<u16> position) noexcept { return at(position); }
 		const _Pixel& operator[](vec2<u16> position) NYAAN_CNOEX
-			{ return at(position); }
+		{ return at(position); }
 
 		template<is_floating Float>
 		std::array<vec2<Float>, 4> texcoords() NYAAN_CNOEX
@@ -319,8 +300,10 @@ export namespace Nyaanwork::Asset
 
 			auto tcds = texcoords128();
 			return {
-				vec2<Float>(tcds[0]), vec2<Float>(tcds[1]),
-				vec2<Float>(tcds[2]), vec2<Float>(tcds[3]),
+				vec2<Float>(tcds[0]),
+				vec2<Float>(tcds[1]),
+				vec2<Float>(tcds[2]),
+				vec2<Float>(tcds[3]),
 			};
 		}
 
@@ -333,8 +316,7 @@ export namespace Nyaanwork::Asset
 
 			return {m_image, end_x, m_resolution.x, real_x, pos};
 		}
-		iterator end() noexcept
-			{ return begin() + size(); }
+		iterator end() noexcept { return begin() + size(); }
 
 		const_iterator begin() NYAAN_CNOEX
 		{
@@ -345,31 +327,23 @@ export namespace Nyaanwork::Asset
 
 			return {m_image, end_x, m_resolution.x, real_x, pos};
 		}
-		const_iterator end() NYAAN_CNOEX
-			{ return begin() + size(); }
-		const_iterator cbegin() NYAAN_CNOEX
-			{ return begin(); }
-		const_iterator cend() NYAAN_CNOEX
-			{ return end(); }
+		const_iterator end() NYAAN_CNOEX { return begin() + size(); }
+		const_iterator cbegin() NYAAN_CNOEX { return begin(); }
+		const_iterator cend() NYAAN_CNOEX { return end(); }
 
-		reverse_iterator rbegin() noexcept
-			{ return reverse_iterator(end()); }
-		reverse_iterator rend() noexcept
-			{ return reverse_iterator(begin()); }
+		reverse_iterator rbegin() noexcept { return reverse_iterator(end()); }
+		reverse_iterator rend() noexcept { return reverse_iterator(begin()); }
 
 		const_reverse_iterator rbegin() NYAAN_CNOEX
-			{ return const_reverse_iterator(end()); }
+		{ return const_reverse_iterator(end()); }
 		const_reverse_iterator rend() NYAAN_CNOEX
-			{ return const_reverse_iterator(begin()); }
-		const_reverse_iterator crbegin() NYAAN_CNOEX
-			{ return rbegin(); }
-		const_reverse_iterator crend() NYAAN_CNOEX
-			{ return rend(); }
+		{ return const_reverse_iterator(begin()); }
+		const_reverse_iterator crbegin() NYAAN_CNOEX { return rbegin(); }
+		const_reverse_iterator crend() NYAAN_CNOEX { return rend(); }
 
-		Image create_image()
-			{ return {m_resolution, begin(), end()}; }
+		Image create_image() { return {m_resolution, begin(), end()}; }
 		Ptr<Image> create_image_ptr()
-			{ return make_shared<Image>(std::move(create_image())); }
+		{ return make_shared<Image>(std::move(create_image())); }
 
 	private:
 		std::array<vec2<f128>, 4> texcoords128() NYAAN_CNOEX

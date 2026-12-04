@@ -4,8 +4,8 @@ module;
 #include <Nyaanwork/WindowSystem.hpp>
 
 #ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
-#define VK_USE_PLATFORM_XCB_KHR
-#include <vulkan/vulkan.hpp>
+	#define VK_USE_PLATFORM_XCB_KHR
+	#include <vulkan/vulkan.hpp>
 #endif
 
 #include <atomic>
@@ -63,24 +63,18 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 		} types;
 
 		struct
-		{
-			Atom state, fullscreen, icon, name, ping, hidden;
-		} net_wm;
+		{ Atom state, fullscreen, icon, name, ping, hidden; } net_wm;
 
 		struct
 		{
 			struct
 			{
 				struct
-				{
-					Atom x, y;
-				} position, tilt;
+				{ Atom x, y; } position, tilt;
 				Atom pressure;
 			} stylus_labels;
 			struct
-			{
-				Atom serial_ids;
-			} wacom;
+			{ Atom serial_ids; } wacom;
 		} input;
 
 		struct
@@ -97,16 +91,16 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 		{
 			enum class Bind : u8
 			{
+				// clang-format off
 				none,
 				position_x, position_y,
 				pressure,
 				tilt_x, tilt_y,
+				// clang-format on
 			};
 
 			struct vec2
-			{
-				::XCB::Input::fp3232 x, y;
-			};
+			{ ::XCB::Input::fp3232 x, y; };
 
 			std::array<Bind, 8> binds = {};
 
@@ -114,16 +108,12 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 			{
 				::XCB::Input::fp3232 pressure_max = {};
 				struct
-				{
-					vec2 max, min;
-				} tilt = {};
+				{ vec2 max, min; } tilt = {};
 			} fp3232;
 
 			f64 pressure_max = {};
 			struct
-			{
-				Nyaanwork::vec2<f64> max, min;
-			} tilt = {};
+			{ Nyaanwork::vec2<f64> max, min; } tilt = {};
 
 			vec2 position_old = {};
 
@@ -189,36 +179,30 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 {
 	using Atoms = InstanceBlocks::Atoms;
 
-	class Instance final
-		: public Base::Instance, public InstanceWindowInterface,
-		  public EnableSharedFromThis<Instance>
+	class Instance final : public Base::Instance,
+						   public InstanceWindowInterface,
+						   public EnableSharedFromThis<Instance>
 	{
 	public:
 		Instance(Opt<Str> window_class_name);
 		~Instance();
 
 		Str full_name() NYAAN_CNOEX override
-			{ return "Nyaanwork::WindowSystem::Backends::Linux::XCB"; }
-		Str short_name() NYAAN_CNOEX override
-			{ return "XCB"; }
+		{ return "Nyaanwork::WindowSystem::Backends::Linux::XCB"; }
+		Str short_name() NYAAN_CNOEX override { return "XCB"; }
 
-		::XCB::Connection* xconnection() NYAAN_CNOEX
-			{ return m_main.xcb.first; }
+		::XCB::Connection* xconnection() NYAAN_CNOEX { return m_main.xcb.first; }
 
-		const ::XCB::Screen* xscreen() NYAAN_CNOEX
-			{ return m_main.xcb.second; }
+		const ::XCB::Screen* xscreen() NYAAN_CNOEX { return m_main.xcb.second; }
 
 		::XCB::Data xdata() NYAAN_CNOEX
-			{ return {m_main.xcb.first, m_main.xcb.second}; }
+		{ return {m_main.xcb.first, m_main.xcb.second}; }
 
-		bool xwayland() NYAAN_CNOEX
-			 { return m_extensions.xwayland; }
+		bool xwayland() NYAAN_CNOEX { return m_extensions.xwayland; }
 
-		const Atoms& atoms() NYAAN_CNOEX
-			{ return m_atoms; }
+		const Atoms& atoms() NYAAN_CNOEX { return m_atoms; }
 
-		u32 generate_id()
-			{ return ::XCB::generate_id(xconnection()); }
+		u32 generate_id() { return ::XCB::generate_id(xconnection()); }
 
 		Ptr<Base::Window> create_window(const Base::Window::Info& info) override;
 		Ptr<Window> create_native_window(const Base::Window::Info& info);
@@ -239,30 +223,29 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 
 		Displays displays() const override;
 
-		bool multiwindow_support() NYAAN_CNOEX override
-			{ return true; }
+		bool multiwindow_support() NYAAN_CNOEX override { return true; }
 
-		bool have_tablet() const override
-			{ return m_thread.have_tablet; }
+		bool have_tablet() const override { return m_thread.have_tablet; }
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
+#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
 		Ptr<OpenGL::Instance>
-			create_opengl_instance(OpenGL::Instance::API api) override
-			{ return make_shared<OpenGL::Instance>(api, m_main.xlib.get()); }
-		#endif
+		create_opengl_instance(OpenGL::Instance::API api) override
+		{ return make_shared<OpenGL::Instance>(api, m_main.xlib.get()); }
+#endif
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
+#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
 		std::vector<const char*> vulkan_instance_extensions() const override
 		{
 			return {
-				vk::KHRSurfaceExtensionName, vk::KHRXcbSurfaceExtensionName,
+				vk::KHRSurfaceExtensionName,
+				vk::KHRXcbSurfaceExtensionName,
 			};
 		}
-		#endif
+#endif
 
 	private:
 		std::scoped_lock<std::mutex> lock() const
-			{ return std::scoped_lock(m_thread.mutex); }
+		{ return std::scoped_lock(m_thread.mutex); }
 
 		Window* get_window(::XCB::Window::ID window) const;
 		Window* get_window_focused_keyboard() const;
@@ -287,7 +270,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			const InstanceBlocks::Main m_main;
 			const InstanceBlocks::Extensions m_extensions;
 			const Atoms m_atoms;
-		}; //read-only
+		}; // read-only
 
 		InstanceBlocks::Input m_input;
 		InstanceBlocks::XKB m_xkb;

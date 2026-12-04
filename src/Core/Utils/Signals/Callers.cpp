@@ -24,24 +24,26 @@ namespace Nyaanwork::Utils
 	// i don't want make copy be often
 	// maybe find better way...
 	template<typename _Type>
-	struct SolveT : Solved<const _Type&> {};
+	struct SolveT : Solved<const _Type&>
+	{};
 
 	template<typename _Type>
-	struct SolveT<_Type&> : Solved<_Type&> {};
+	struct SolveT<_Type&> : Solved<_Type&>
+	{};
 
 	template<typename _Type>
-	struct SolveT<_Type&&> : Solved<_Type&&> {};
+	struct SolveT<_Type&&> : Solved<_Type&&>
+	{};
 
 	template<typename _Type>
-	struct SolveT<const _Type&> : Solved<const _Type&> {};
+	struct SolveT<const _Type&> : Solved<const _Type&>
+	{};
 
 	template<typename Type>
 	using Solve = SolveT<Type>::Type;
 
 	struct BaseContainer
-	{
-		virtual ~BaseContainer() = default;
-	};
+	{ virtual ~BaseContainer() = default; };
 
 	template<bool is_noexcept, typename... Args>
 	struct BaseCaller : BaseContainer
@@ -55,17 +57,16 @@ namespace Nyaanwork::Utils
 	struct FunctionCaller final : BaseCaller<is_noexcept, Args...>
 	{
 		void call(Solve<Args>... args) noexcept(is_noexcept) override
-			{ function(args...); }
+		{ function(args...); }
 	};
 
 	template<bool is_noexcept, typename Owner, auto method, typename... Args>
 	struct MethodCaller final : BaseCaller<is_noexcept, Args...>
 	{
-		MethodCaller(PtrContainer<Owner> c) noexcept
-			: c(c) {}
+		MethodCaller(PtrContainer<Owner> c) noexcept : c(c) {}
 
 		void call(Solve<Args>... args) noexcept(is_noexcept) override
-			{ (c.ptr()->*method)(args...); }
+		{ (c.ptr()->*method)(args...); }
 
 		PtrContainer<Owner> c;
 	};
@@ -74,11 +75,10 @@ namespace Nyaanwork::Utils
 	struct FunctorCaller final : BaseCaller<is_noexcept, Args...>
 	{
 		template<typename _Functor>
-		FunctorCaller(_Functor&& f) noexcept
-			: f(f) {}
+		FunctorCaller(_Functor&& f) noexcept : f(f)
+		{}
 
-		void call(Solve<Args>... args) noexcept(is_noexcept) override
-			{ f(args...); }
+		void call(Solve<Args>... args) noexcept(is_noexcept) override { f(args...); }
 
 		Functor f;
 	};
@@ -102,7 +102,7 @@ namespace Nyaanwork::Utils
 		{
 			auto& [last_id, callers] = m_signals[slot];
 			std::erase_if(callers, [&pos](const auto& caller)
-				{ return pos.id == caller.first; });
+						  { return pos.id == caller.first; });
 
 			if (callers.empty())
 				last_id = 0;
@@ -123,11 +123,11 @@ namespace Nyaanwork::Utils
 
 	protected:
 		Pair<i32, Callers&> signal_get(Slots slot)
-			{ return {0, m_signals[slot].second};}
+		{ return {0, m_signals[slot].second}; }
 
 		template<Slots slot>
 		void signal_disconnect_all()
-			{ signal_disconnect_all(slot); }
+		{ signal_disconnect_all(slot); }
 
 		void signal_disconnect_all(Slots slot)
 		{
@@ -136,8 +136,7 @@ namespace Nyaanwork::Utils
 			last_id = 0;
 		}
 
-		void signal_disconnect_all()
-			{ m_signals.clear(); }
+		void signal_disconnect_all() { m_signals.clear(); }
 
 	private:
 		std::unordered_map<Slots, Pair<usize, Callers>> m_signals;
@@ -176,18 +175,15 @@ namespace Nyaanwork::Utils
 		using Callers = std::vector<Caller>;
 
 	protected:
-		Pair<std::shared_lock<std::shared_mutex>, Callers&>
-			signal_get(Slots slot)
+		Pair<std::shared_lock<std::shared_mutex>, Callers&> signal_get(Slots slot)
 		{
-			return {
-				std::shared_lock(m_mutex),
-				CallersContainer::signal_get(slot).second
-			};
+			return {std::shared_lock(m_mutex),
+					CallersContainer::signal_get(slot).second};
 		}
 
 		template<Slots slot>
 		void signal_disconnect_all()
-			{ signal_disconnect_all(slot); }
+		{ signal_disconnect_all(slot); }
 
 		void signal_disconnect_all(Slots slot)
 		{

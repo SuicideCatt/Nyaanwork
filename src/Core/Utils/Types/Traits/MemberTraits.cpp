@@ -36,12 +36,12 @@ namespace Nyaanwork::Utils
 	struct GetMemberTraitsT;
 
 	template<typename Type, typename Owner>
-	struct GetMemberTraitsT<false, Type, Owner>
-		: MemberTraitsT<Type Owner::*> {};
+	struct GetMemberTraitsT<false, Type, Owner> : MemberTraitsT<Type Owner::*>
+	{};
 
 	template<typename Type, typename Owner>
-	struct GetMemberTraitsT<true, Type, Owner>
-		: MemberTraitsT<const Type Owner::*> {};
+	struct GetMemberTraitsT<true, Type, Owner> : MemberTraitsT<const Type Owner::*>
+	{};
 }
 
 export namespace Nyaanwork::Utils
@@ -56,10 +56,10 @@ export namespace Nyaanwork::Utils
 	using GetMemberPtr = typename GetMemberTraitsT<is_const, Type, Owner>::Ptr;
 
 	template<typename Owner, auto member>
-	concept is_member_pointer_from =
-		std::same_as<Owner, typename MemberTraits<member>::Owner>;
+	concept is_member_pointer_from
+		= std::same_as<Owner, typename MemberTraits<member>::Owner>;
 
 	template<typename Owner, typename Member>
-	concept is_member_pointer_type_from =
-		std::same_as<Owner, typename MemberTraitsT<Member>::Owner>;
+	concept is_member_pointer_type_from
+		= std::same_as<Owner, typename MemberTraitsT<Member>::Owner>;
 }

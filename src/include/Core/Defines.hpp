@@ -15,9 +15,9 @@
 
 namespace Nyaanwork
 {
-	#ifdef NDEBUG
+#ifdef NDEBUG
 	static constexpr bool is_debug = false;
-	#else
+#else
 	static constexpr bool is_debug = true;
-	#endif
+#endif
 }

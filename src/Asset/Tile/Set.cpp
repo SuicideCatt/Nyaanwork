@@ -30,16 +30,18 @@ export namespace Nyaanwork::Asset
 		using reverse_iterator = CacheTiles::reverse_iterator;
 		using const_reverse_iterator = CacheTiles::const_reverse_iterator;
 
-		TileSet(ImageView image, vec2<u32> tile_resolution, bool generate_cache = true)
-			: m_image(image), m_tile_resolution(tile_resolution),
-			  m_counts(0), m_tiles()
+		TileSet(ImageView image, vec2<u32> tile_resolution,
+				bool generate_cache = true)
+			: m_image(image), m_tile_resolution(tile_resolution), m_counts(0),
+			  m_tiles()
 		{
 			if (generate_cache)
 				this->generate_cache();
 		}
 
 		TileSet(NullPtr = nullptr)
-			: m_image(nullptr), m_tile_resolution(0), m_counts(0), m_tiles() {}
+			: m_image(nullptr), m_tile_resolution(0), m_counts(0), m_tiles()
+		{}
 		TileSet& operator=(NullPtr)
 		{
 			m_image = nullptr;
@@ -52,7 +54,7 @@ export namespace Nyaanwork::Asset
 
 		TileSet(const TileSet& oth)
 			: m_image(oth.image()), m_tile_resolution(oth.tile_resolution())
-			{ generate_cache(); }
+		{ generate_cache(); }
 		TileSet operator=(const TileSet& oth)
 		{
 			if (this != &oth)
@@ -64,25 +66,22 @@ export namespace Nyaanwork::Asset
 		TileSet(TileSet&&) = default;
 		TileSet& operator=(TileSet&&) = default;
 
-		bool has_image() NYAAN_CNOEX
-			{ return m_image.has_image(); }
-		operator bool() NYAAN_CNOEX
-			{ return has_image(); }
+		bool has_image() NYAAN_CNOEX { return m_image.has_image(); }
+		operator bool() NYAAN_CNOEX { return has_image(); }
 
-		ImageView image() NYAAN_CNOEX
-			{ return m_image; }
+		ImageView image() NYAAN_CNOEX { return m_image; }
 		template<bool generate_cache = true>
-		void image(ImageView image, vec2<u16> tile_resolution) noexcept(generate_cache)
+		void image(ImageView image,
+				   vec2<u16> tile_resolution) noexcept(generate_cache)
 		{
 			m_image = image;
 			this->tile_resolution<generate_cache>(tile_resolution);
 		}
 		template<bool generate_cache = true>
 		void image(ImageView image) noexcept(generate_cache)
-			{ this->image<generate_cache>(image, m_tile_resolution); }
+		{ this->image<generate_cache>(image, m_tile_resolution); }
 
-		vec2<u16> tile_resolution() NYAAN_CNOEX
-			{ return m_tile_resolution; }
+		vec2<u16> tile_resolution() NYAAN_CNOEX { return m_tile_resolution; }
 		template<bool generate_cache = true>
 		void tile_resolution(vec2<u16> tile_resolution) noexcept(generate_cache)
 		{
@@ -95,8 +94,8 @@ export namespace Nyaanwork::Asset
 		void generate_cache()
 		{
 			const auto ires = m_image.resolution();
-			if (m_tile_resolution.x > ires.x
-				|| m_tile_resolution.y > ires.y) NYAAN_UNLIK
+			if (m_tile_resolution.x > ires.x || m_tile_resolution.y > ires.y)
+				NYAAN_UNLIK
 			{
 				throw Error::Exception("tile_resolution > image.resolution()",
 									   Error::Code::wrong_resolution);
@@ -114,68 +113,46 @@ export namespace Nyaanwork::Asset
 			}
 		}
 
-		usize count() NYAAN_CNOEX
-			{ return m_tiles.size(); }
-		vec2<usize> counts() NYAAN_CNOEX
-			{ return m_counts; }
+		usize count() NYAAN_CNOEX { return m_tiles.size(); }
+		vec2<usize> counts() NYAAN_CNOEX { return m_counts; }
 
-		Tile& at(usize i) noexcept
-			{ return m_tiles[i]; }
-		const Tile& at(usize i) NYAAN_CNOEX
-			{ return m_tiles[i]; }
+		Tile& at(usize i) noexcept { return m_tiles[i]; }
+		const Tile& at(usize i) NYAAN_CNOEX { return m_tiles[i]; }
 
-		Tile& at(usize x, usize y) noexcept
-			{ return at(x * (y*counts().x)); }
+		Tile& at(usize x, usize y) noexcept { return at(x * (y * counts().x)); }
 		const Tile& at(usize x, usize y) NYAAN_CNOEX
-			{ return at(x * (y*counts().x)); }
+		{ return at(x * (y * counts().x)); }
 
 		Tile& at(vec2<usize> position) noexcept
-			{ return at(position.x, position.y); }
+		{ return at(position.x, position.y); }
 		const Tile& at(vec2<usize> position) NYAAN_CNOEX
-			{ return at(position.x, position.y); }
+		{ return at(position.x, position.y); }
 
-		Tile& operator[](usize i) noexcept
-			{ return at(i); }
-		const Tile& operator[](usize i) NYAAN_CNOEX
-			{ return at(i); }
+		Tile& operator[](usize i) noexcept { return at(i); }
+		const Tile& operator[](usize i) NYAAN_CNOEX { return at(i); }
 
-		Tile& operator[](u16 x, u16 y) noexcept
-			{ return at(x, y); }
-		const Tile& operator[](u16 x, u16 y) NYAAN_CNOEX
-			{ return at(x, y); }
+		Tile& operator[](u16 x, u16 y) noexcept { return at(x, y); }
+		const Tile& operator[](u16 x, u16 y) NYAAN_CNOEX { return at(x, y); }
 
-		Tile& operator[](vec2<u16> position) noexcept
-			{ return at(position); }
+		Tile& operator[](vec2<u16> position) noexcept { return at(position); }
 		const Tile& operator[](vec2<u16> position) NYAAN_CNOEX
-			{ return at(position); }
+		{ return at(position); }
 
-		iterator begin() noexcept
-			{ return m_tiles.begin(); }
-		iterator end() noexcept
-			{ return m_tiles.end(); }
+		iterator begin() noexcept { return m_tiles.begin(); }
+		iterator end() noexcept { return m_tiles.end(); }
 
-		const_iterator begin() NYAAN_CNOEX
-			{ return m_tiles.begin(); }
-		const_iterator end() NYAAN_CNOEX
-			{ return m_tiles.end(); }
-		const_iterator cbegin() NYAAN_CNOEX
-			{ return m_tiles.cbegin(); }
-		const_iterator cend() NYAAN_CNOEX
-			{ return m_tiles.cend(); }
+		const_iterator begin() NYAAN_CNOEX { return m_tiles.begin(); }
+		const_iterator end() NYAAN_CNOEX { return m_tiles.end(); }
+		const_iterator cbegin() NYAAN_CNOEX { return m_tiles.cbegin(); }
+		const_iterator cend() NYAAN_CNOEX { return m_tiles.cend(); }
 
-		reverse_iterator rbegin() noexcept
-			{ return m_tiles.rbegin(); }
-		reverse_iterator rend() noexcept
-			{ return m_tiles.rend(); }
+		reverse_iterator rbegin() noexcept { return m_tiles.rbegin(); }
+		reverse_iterator rend() noexcept { return m_tiles.rend(); }
 
-		const_reverse_iterator rbegin() NYAAN_CNOEX
-			{ return m_tiles.rbegin(); }
-		const_reverse_iterator rend() NYAAN_CNOEX
-			{ return m_tiles.rend(); }
-		const_reverse_iterator crbegin() NYAAN_CNOEX
-			{ return m_tiles.crbegin(); }
-		const_reverse_iterator crend() NYAAN_CNOEX
-			{ return m_tiles.crend(); }
+		const_reverse_iterator rbegin() NYAAN_CNOEX { return m_tiles.rbegin(); }
+		const_reverse_iterator rend() NYAAN_CNOEX { return m_tiles.rend(); }
+		const_reverse_iterator crbegin() NYAAN_CNOEX { return m_tiles.crbegin(); }
+		const_reverse_iterator crend() NYAAN_CNOEX { return m_tiles.crend(); }
 
 	private:
 		ImageView m_image;

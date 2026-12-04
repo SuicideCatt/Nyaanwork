@@ -51,17 +51,19 @@ namespace Nyaanwork
 					arguments = function_name.substr(f + 1, l - f - 1);
 
 					if (!arguments.empty() && arguments.back() == ')')
-						arguments = arguments.substr(0, arguments.size()-1);
+						arguments = arguments.substr(0, arguments.size() - 1);
 				}
 			}
 		};
 
 		ExceptionDataContainer(std::string_view fi, std::source_location src)
-			: source(src), function_info(fi) {}
+			: source(src), function_info(fi)
+		{}
 
 		ExceptionDataContainer(std::string_view fi, std::string_view msg,
 							   std::source_location src)
-			: source(src), function_info(fi), message(msg) {}
+			: source(src), function_info(fi), message(msg)
+		{}
 
 		const std::source_location source;
 		const FunctionInfo function_info;
@@ -92,8 +94,7 @@ export namespace Nyaanwork
 
 	struct ConditionCategory final : std::error_category
 	{
-		const char* name() NYAAN_CNOEX override
-			{ return "Nyaanwork::Condition"; }
+		const char* name() NYAAN_CNOEX override { return "Nyaanwork::Condition"; }
 
 		std::string message(ErrorCodeMask errc) const override
 		{
@@ -129,11 +130,12 @@ export namespace Nyaanwork
 	}
 
 	std::error_condition make_error_condition(Condition c) noexcept
-		{ return {static_cast<ErrorCodeMask>(c), get_error_condition_category()}; }
+	{ return {static_cast<ErrorCodeMask>(c), get_error_condition_category()}; }
 }
 
 export template<>
-struct std::is_error_condition_enum<Nyaanwork::Condition> : true_type {};
+struct std::is_error_condition_enum<Nyaanwork::Condition> : true_type
+{};
 
 export namespace Nyaanwork
 {
@@ -219,37 +221,38 @@ export namespace Nyaanwork
 		}
 	};
 
-	struct BaseException
-		: private ExceptionDataContainer, public std::system_error
+	struct BaseException : private ExceptionDataContainer, public std::system_error
 	{
 		using src_loc = std::source_location;
 
 		BaseException(std::error_code code, src_loc src = src_loc::current())
 			: ExceptionDataContainer(src.function_name(), src),
-			  std::system_error(code, [&]
-				{
-					return std::format(
-						"{} Error in {}({})#{}",
-						code.category().name(),
-						function_info.name,
-						(!function_info.arguments.empty()? "..." : ""),
-						src.line()
-					);
-				}()) {}
+			  std::system_error(
+				  code,
+				  [&]
+				  {
+					  return std::format(
+						  "{} Error in {}({})#{}", code.category().name(),
+						  function_info.name,
+						  (!function_info.arguments.empty() ? "..." : ""),
+						  src.line());
+				  }())
+		{}
 
 		BaseException(std::string_view message, std::error_code code,
 					  src_loc src = src_loc::current())
 			: ExceptionDataContainer(src.function_name(), message, src),
-			  std::system_error(code, [&]
-				{
-					return std::format(
-						"{} Error in {}({})#{}: {}",
-						code.category().name(),
-						function_info.name,
-						(!function_info.arguments.empty()? "..." : ""),
-						src.line(), message
-					);
-				}()) {}
+			  std::system_error(
+				  code,
+				  [&]
+				  {
+					  return std::format(
+						  "{} Error in {}({})#{}: {}", code.category().name(),
+						  function_info.name,
+						  (!function_info.arguments.empty() ? "..." : ""),
+						  src.line(), message);
+				  }())
+		{}
 
 		virtual ~BaseException() = default;
 
@@ -263,16 +266,16 @@ export namespace Nyaanwork
 			return Condition::specific;
 		}
 
-		using ExceptionDataContainer::source;
 		using ExceptionDataContainer::function_info;
 		using ExceptionDataContainer::message;
+		using ExceptionDataContainer::source;
 	};
 }
 
 export namespace std
 {
-	using std::true_type;
+	using std::error_code;
 	using std::false_type;
 	using std::is_error_code_enum;
-	using std::error_code;
+	using std::true_type;
 };

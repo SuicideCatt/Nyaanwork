@@ -3,11 +3,11 @@ module;
 #include <Core/Defines.hpp>
 
 #ifdef __linux__
-#include <limits.h>
-#include <unistd.h>
+	#include <limits.h>
+	#include <unistd.h>
 #elif defined(_WIN64)
-#include <windows.h>
-#include <psapi.h>
+	#include <psapi.h>
+	#include <windows.h>
 #endif
 
 #include <filesystem>
@@ -66,12 +66,13 @@ export namespace Nyaanwork::System
 	{
 		try
 		{
-			#ifdef __linux__
+#ifdef __linux__
 			return std::filesystem::read_symlink("/proc/self/exe");
-			#elif defined(_WIN64)
+#elif defined(_WIN64)
 			HINSTANCE modules[1];
 			DWORD size;
-			if (!EnumProcessModules(GetCurrentProcess(), modules, sizeof(modules), &size))
+			if (!EnumProcessModules(GetCurrentProcess(), modules, sizeof(modules),
+									&size))
 				modules[0] = nullptr;
 
 			std::wstring result(MAX_PATH, '\0');
@@ -80,9 +81,10 @@ export namespace Nyaanwork::System
 				return "";
 			result.resize(len);
 			return std::move(result);
-			#endif
+#endif
 		}
-		catch(const std::exception&) {}
+		catch (const std::exception&)
+		{}
 
 		return "";
 	}

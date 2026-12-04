@@ -12,8 +12,8 @@ namespace HOGL = HighOpenGL::Core330;
 int main(int argc, char** argv)
 {
 	WindowSystem::Instance instance("nyaanwork_test");
-	auto gl_instance =
-		instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
+	auto gl_instance
+		= instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
 
 	auto window = instance->create_window({
 		.title = "HighOpenGL: Limits check",
@@ -36,13 +36,13 @@ int main(int argc, char** argv)
 
 	auto lims = context.limits();
 	std::println("\nLimits:");
-	#define print(name) std::println("  " #name ": {}", lims.name)
+#define print(name) std::println("  " #name ": {}", lims.name)
 	print(texture_slots);
 	print(texture_size);
 	print(uniform_buffer_bindings);
 	print(uniform_block_size);
 
-	#ifndef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
+#ifndef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
 	{
 		auto lims = context.dynamic_limits();
 		std::println("\nGPU Limits:");
@@ -51,7 +51,7 @@ int main(int argc, char** argv)
 		print(uniform_buffer_bindings);
 		print(uniform_block_size);
 	}
-	#endif
+#endif
 
 	return 0;
 }

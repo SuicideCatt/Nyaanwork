@@ -11,6 +11,7 @@ namespace Nyaanwork::WindowSystem::OpenGL
 
 	enum class Profile : u8
 	{
-		core, compatibility
+		core,
+		compatibility
 	};
 }

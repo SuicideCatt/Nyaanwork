@@ -20,8 +20,8 @@ export namespace Nyaanwork::ImGUI_Error
 }
 
 export template<>
-struct std::is_error_code_enum<Nyaanwork::ImGUI_Error::Code>
-	: public std::true_type {};
+struct std::is_error_code_enum<Nyaanwork::ImGUI_Error::Code> : public std::true_type
+{};
 
 export namespace Nyaanwork::ImGUI_Error
 {
@@ -29,15 +29,11 @@ export namespace Nyaanwork::ImGUI_Error
 	{
 		static constexpr std::array errors = {
 			ErrorInfo{Code::no_error, Condition::no_error, "No error"},
-			ErrorInfo{
-				Code::already_use_other_backend,
-				Condition::already,
-				"Already use other backend"
-			},
+			ErrorInfo{Code::already_use_other_backend, Condition::already,
+					  "Already use other backend"},
 		};
 
-		const char* name() NYAAN_CNOEX override
-			{ return "Nyaanwork::ImGUI"; }
+		const char* name() NYAAN_CNOEX override { return "Nyaanwork::ImGUI"; }
 
 		Str message(int errc) const override
 		{
@@ -46,10 +42,10 @@ export namespace Nyaanwork::ImGUI_Error
 		}
 
 		bool equivalent(int i, const error_condition& c) NYAAN_CNOEX override
-			{ return equivalent_helper(errors, i, c); }
+		{ return equivalent_helper(errors, i, c); }
 
 		error_condition to_condition(int i) NYAAN_CNOEX override
-			{ return to_condition_helper(errors, i); }
+		{ return to_condition_helper(errors, i); }
 	};
 
 	const Category& get_category() noexcept
@@ -59,15 +55,16 @@ export namespace Nyaanwork::ImGUI_Error
 	}
 
 	std::error_code make_error_code(Code err) noexcept
-		{ return {static_cast<Nyaanwork::ErrorCodeMask>(err), get_category()}; }
+	{ return {static_cast<Nyaanwork::ErrorCodeMask>(err), get_category()}; }
 
 	struct Exception final : Nyaanwork::BaseException
 	{
 		Exception(Code error, src_loc src = src_loc::current())
-			: BaseException(error, src) {}
+			: BaseException(error, src)
+		{}
 
-		Exception(StrV msg, Code error,
-				  src_loc src = src_loc::current())
-			: BaseException(msg, error, src) {}
+		Exception(StrV msg, Code error, src_loc src = src_loc::current())
+			: BaseException(msg, error, src)
+		{}
 	};
 }

@@ -24,8 +24,7 @@ export namespace Xlib
 
 		Display() = default;
 
-		Display(const char* display)
-			: unique_ptr(XOpenDisplay(display))
+		Display(const char* display) : unique_ptr(XOpenDisplay(display))
 		{
 			using namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::Error;
 			if (!operator bool()) NYAAN_UNLIK

@@ -21,14 +21,14 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 {
 	template<typename To>
 	To& cast(::XCB::Events::Generic::element_type& ev)
-		{ return reinterpret_cast<To&>(ev); }
+	{ return reinterpret_cast<To&>(ev); }
 
 	template<typename To>
 	To& cast(::XCB::Events::GE_Event& ev)
-		{ return reinterpret_cast<To&>(ev); }
+	{ return reinterpret_cast<To&>(ev); }
 
-	// window handler
-	#define WH static_cast<HandleEventsI&>(*window)
+// window handler
+#define WH static_cast<HandleEventsI&>(*window)
 
 	// maybe this function work on Wayland
 	Opt<Codes::Key> get_key(u8 key)
@@ -36,6 +36,7 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		using K = Codes::Key;
 		switch (key)
 		{
+			// clang-format off
 		case 38: return K::a;
 		case 56: return K::b;
 		case 54: return K::c;
@@ -146,6 +147,7 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 
 		default:
 			return nullopt;
+			// clang-format on
 		}
 	}
 
@@ -153,6 +155,7 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 	{
 		switch (button)
 		{
+			// clang-format off
 		case 1: return Codes::Button::left;
 		case 2: return Codes::Button::middle;
 		case 3: return Codes::Button::right;
@@ -161,6 +164,7 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 
 		default:
 			return nullopt;
+			// clang-format on
 		}
 	}
 }
@@ -176,9 +180,9 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		{
 			using namespace ::XCB::Events;
 
-			auto xevent_ptr = wait(xconnection(),
-								   wait_selection || m_thread.no_windows,
-								   std::chrono::milliseconds(1));
+			auto xevent_ptr
+				= wait(xconnection(), wait_selection || m_thread.no_windows,
+					   std::chrono::milliseconds(1));
 
 			if (!xevent_ptr) NYAAN_UNLIK
 				continue;
@@ -186,8 +190,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			auto& xevent = *xevent_ptr;
 			auto xevent_type = xevent.response_type & 0x7f;
 
-			auto focus_handle = [this](auto& ev, auto& focused_window,
-									   auto&& handle, bool mode)
+			auto focus_handle
+				= [this](auto& ev, auto& focused_window, auto&& handle, bool mode)
 			{
 				Window* window = nullptr;
 
@@ -224,60 +228,59 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			{
 			case R::focus_in:
 			case R::focus_out:
-				{
-					auto& ev = cast<Focus>(xevent);
-					focus_handle(ev, m_windows.focused.keyboard,
-								 &HandleEventsI::handle_keyboard_focus,
-								 xevent_type == R::focus_in);
-				}
-				break;
+			{
+				auto& ev = cast<Focus>(xevent);
+				focus_handle(ev, m_windows.focused.keyboard,
+							 &HandleEventsI::handle_keyboard_focus,
+							 xevent_type == R::focus_in);
+			}
+			break;
 
 			case R::enter_notify:
 			case R::leave_notify:
+			{
+				auto& ev = cast<MouseFocus>(xevent);
+
+				auto mode = xevent_type == R::enter_notify;
+				if (!mode && ev.time == ignore_enter_leave_time)
+					break;
+
+				focus_handle(ev, m_windows.focused.mouse,
+							 &HandleEventsI::handle_mouse_focus, mode);
+
+				if (auto window = get_window_focused_mouse())
 				{
-					auto& ev = cast<MouseFocus>(xevent);
-
-					auto mode = xevent_type == R::enter_notify;
-					if (!mode && ev.time == ignore_enter_leave_time)
-						break;
-
-					focus_handle(ev, m_windows.focused.mouse,
-								 &HandleEventsI::handle_mouse_focus,
-								 mode);
-
-					if (auto window = get_window_focused_mouse())
-					{
-						bool on_surface = m_input.is_any_tablet_pen_on_surface();
-						WH.handle_tablet_on_surface(on_surface);
-					}
-					else if (xwayland())
-					{
-						for (auto& [id, tablet] : m_input.tablets)
-							tablet.on_surface = false;
-					}
+					bool on_surface = m_input.is_any_tablet_pen_on_surface();
+					WH.handle_tablet_on_surface(on_surface);
 				}
-				break;
+				else if (xwayland())
+				{
+					for (auto& [id, tablet] : m_input.tablets)
+						tablet.on_surface = false;
+				}
+			}
+			break;
 
 			case R::configure_notify:
-				{
-					auto& ev = cast<ConfigureNotify>(xevent);
+			{
+				auto& ev = cast<ConfigureNotify>(xevent);
 
-					Window::Position pos(ev.x, ev.y);
-					Window::Resolution res(ev.width, ev.height);
+				Window::Position pos(ev.x, ev.y);
+				Window::Resolution res(ev.width, ev.height);
 
-					if (auto window = get_window(ev.window))
-						WH.handle_configure(pos, res);
-				}
-				break;
+				if (auto window = get_window(ev.window))
+					WH.handle_configure(pos, res);
+			}
+			break;
 			case R::property_notify:
-				{
-					auto& ev = cast<PropertyNotify>(xevent);
+			{
+				auto& ev = cast<PropertyNotify>(xevent);
 
-					if (ev.atom == atoms().net_wm.state)
-						if (auto window = get_window(ev.window))
-							WH.handle_change_property();
-				}
-				break;
+				if (ev.atom == atoms().net_wm.state)
+					if (auto window = get_window(ev.window))
+						WH.handle_change_property();
+			}
+			break;
 
 			case R::client_message:
 				handle_client_message(wait_selection, cast<ClientMessage>(xevent));
@@ -292,13 +295,15 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 				break;
 
 			default:
-				namespace RandR = ::XCB::RandR::Events;
+				namespace RandR
+				= ::XCB::RandR::Events;
 				if (xevent_type == m_extensions.xkb_event)
 				{
 					handle_xkb_event(xevent);
 				}
-				else if (xevent_type ==
-							(m_extensions.xrandr_event+RandR::screen_change_notify))
+				else if (xevent_type
+						 == (m_extensions.xrandr_event
+							 + RandR::screen_change_notify))
 				{
 					m_thread.displays_changed = true;
 					signal_send<Slots::displays_changed>(*this);
@@ -332,8 +337,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			if (use_list)
 			{
 				using ::XCB::Window::get_property;
-				auto [gp_r, gp_atoms] =
-					get_property<::XCB::Atom>(c, source, dnd.type_list);
+				auto [gp_r, gp_atoms]
+					= get_property<::XCB::Atom>(c, source, dnd.type_list);
 				r = std::move(gp_r);
 				atoms = gp_atoms;
 			}
@@ -351,10 +356,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 				if (atom == ::XCB::none) NYAAN_UNLIK
 					continue;
 
-				if (atom == types.utf8_plain
-					|| atom == types.plain
-					|| atom == types.utf8_string
-					|| atom == types.text)
+				if (atom == types.utf8_plain || atom == types.plain
+					|| atom == types.utf8_string || atom == types.text)
 				{
 					is_text = true;
 
@@ -363,7 +366,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 				}
 				else if (atom == types.uri_list)
 				{
-						is_uri = true;
+					is_uri = true;
 				}
 			}
 			r.reset();
@@ -384,18 +387,18 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			WH.handle_mouse_position(pos);
 
 			using namespace ::XCB::Events;
-			send<ClientMessage>(c, data[0], {}, {
-				.response_type = Response::client_message,
-				.format = 32,
-				.window = data[0],
-				.type = dnd.status,
-				.data = {
-					.data32 = {
-						ev.window, static_cast<bool>(WH.drop_data()),
-						0, 0, dnd.action_copy,
-					}
-				}
-			});
+			send<ClientMessage>(c, data[0], {},
+								{.response_type = Response::client_message,
+								 .format = 32,
+								 .window = data[0],
+								 .type = dnd.status,
+								 .data = {.data32 = {
+											  ev.window,
+											  static_cast<bool>(WH.drop_data()),
+											  0,
+											  0,
+											  dnd.action_copy,
+										  }}});
 
 			::XCB::flush(c);
 		}
@@ -405,24 +408,22 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 
 			if (auto buf = WH.drop_data())
 			{
-				int time = buf->xdnd_version >= 1? data[2] : ::XCB::current_time;
-				::XCB::Window::convert_selection(c, ev.window, time,
-								dnd.selection, buf->atom, ::XCB::Atoms::primary);
+				int time = buf->xdnd_version >= 1 ? data[2] : ::XCB::current_time;
+				::XCB::Window::convert_selection(c, ev.window, time, dnd.selection,
+												 buf->atom, ::XCB::Atoms::primary);
 				::XCB::flush(c);
 				enable_wait = true;
 			}
 			else
 			{
 				using namespace ::XCB::Events;
-				send<ClientMessage>(c, data[0], {}, {
-					.response_type = Response::client_message,
-					.format = 32,
-					.window = data[0],
-					.type = dnd.finished,
-					.data = {
-						.data32 = {ev.window, 0, ::XCB::none}
-					}
-				});
+				send<ClientMessage>(
+					c, data[0], {},
+					{.response_type = Response::client_message,
+					 .format = 32,
+					 .window = data[0],
+					 .type = dnd.finished,
+					 .data = {.data32 = {ev.window, 0, ::XCB::none}}});
 
 				::XCB::flush(c);
 			}
@@ -440,15 +441,14 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			{
 				window->close();
 			}
-			else
-			if (protocol == atoms.net_wm.ping)
+			else if (protocol == atoms.net_wm.ping)
 			{
 				ev.window = xscreen()->root;
 
 				using namespace ::XCB::Events;
 				using ::XCB::Events::Flags;
-				static constexpr auto flags =
-					Flags::substructure_redirect | Flags::substructure_notify;
+				static constexpr auto flags
+					= Flags::substructure_redirect | Flags::substructure_notify;
 				send(c, ev.window, flags, ev);
 
 				::XCB::flush(c);
@@ -469,8 +469,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		{
 			namespace W = ::XCB::Window;
 			using ::XCB::Atoms;
-			auto [r, s] = W::get_property<char>(c, ev.requestor,
-												Atoms::primary, Atoms::any);
+			auto [r, s]
+				= W::get_property<char>(c, ev.requestor, Atoms::primary, Atoms::any);
 			StrV text(s);
 
 			if (buf->atom == atoms().types.uri_list)
@@ -495,15 +495,14 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 			auto& dnd = atoms().dnd;
 
 			using namespace ::XCB::Events;
-			send<ClientMessage>(c, buf->source, {}, {
-				.response_type = Response::client_message,
-				.format = 32,
-				.window = buf->source,
-				.type = dnd.finished,
-				.data = {
-					.data32 = {ev.requestor, 1, dnd.action_copy, ::XCB::none}
-				}
-			});
+			send<ClientMessage>(
+				c, buf->source, {},
+				{.response_type = Response::client_message,
+				 .format = 32,
+				 .window = buf->source,
+				 .type = dnd.finished,
+				 .data
+				 = {.data32 = {ev.requestor, 1, dnd.action_copy, ::XCB::none}}});
 
 			::XCB::flush(c);
 		}
@@ -515,14 +514,14 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		if (ev.extension != m_extensions.xinput_opcode)
 			return;
 
-		auto handle_kb = [this](auto& ev, auto& focused_window,
-								auto&& handle, auto&& get_from_code, bool mode)
+		auto handle_kb = [this](auto& ev, auto& focused_window, auto&& handle,
+								auto&& get_from_code, bool mode)
 		{
 			Window* window = nullptr;
 			{
 				auto l = lock();
 				if (!(window = focused_window))
-					return ;
+					return;
 			}
 
 			auto kb = get_from_code(ev.detail);
@@ -538,251 +537,249 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		switch (ev.event_type)
 		{
 		case R::key_press:
+		{
+			auto& xiev = cast<E::Key>(ev);
+
+			auto window = get_window_focused_keyboard();
+
+			if (window && window->string_recording())
 			{
-				auto& xiev = cast<E::Key>(ev);
+				auto key = get_key(xiev.detail);
+				if (!key) NYAAN_UNLIK
+					break;
 
-				auto window = get_window_focused_keyboard();
-
-				if (window && window->string_recording())
-				{
-					auto key = get_key(xiev.detail);
-					if (!key) NYAAN_UNLIK
-						break;
-
-					if (Codes::Traits<Codes::Key>::is_printable(*key))
-						WH.handle_record_new_string(m_xkb.state.key_utf8(xiev.detail));
-					else if (*key == Codes::Key::return_)
-						WH.handle_record_newline();
-					else if (*key == Codes::Key::backspace)
-						WH.handle_record_pop();
-				}
+				if (Codes::Traits<Codes::Key>::is_printable(*key))
+					WH.handle_record_new_string(m_xkb.state.key_utf8(xiev.detail));
+				else if (*key == Codes::Key::return_)
+					WH.handle_record_newline();
+				else if (*key == Codes::Key::backspace)
+					WH.handle_record_pop();
 			}
-			break;
+		}
+		break;
 
 		case R::raw_key_press:
 		case R::raw_key_release:
-			{
-				auto& xiev = cast<E::RawKey>(ev);
-				handle_kb(xiev, m_windows.focused.keyboard,
-						  &HandleEventsI::handle_key, &get_key,
-						  xiev.event_type == R::raw_key_press);
-			}
-			break;
+		{
+			auto& xiev = cast<E::RawKey>(ev);
+			handle_kb(xiev, m_windows.focused.keyboard, &HandleEventsI::handle_key,
+					  &get_key, xiev.event_type == R::raw_key_press);
+		}
+		break;
 
 		case R::raw_button_press:
 		case R::raw_button_release:
-			{
-				auto& xiev = cast<E::RawButton>(ev);
-				ignore_enter_leave = xiev.time;
-				handle_kb(xiev, m_windows.focused.mouse,
-						  &HandleEventsI::handle_button, &get_button,
-						  xiev.event_type == R::raw_button_press);
-			}
-			break;
+		{
+			auto& xiev = cast<E::RawButton>(ev);
+			ignore_enter_leave = xiev.time;
+			handle_kb(xiev, m_windows.focused.mouse, &HandleEventsI::handle_button,
+					  &get_button, xiev.event_type == R::raw_button_press);
+		}
+		break;
 
 		case R::motion:
-			{
-				auto& xiev = cast<E::Motion>(ev);
+		{
+			auto& xiev = cast<E::Motion>(ev);
 
-				auto window = get_window_focused_mouse();
-				if (!window) NYAAN_UNLIK
-					break;
+			auto window = get_window_focused_mouse();
+			if (!window) NYAAN_UNLIK
+				break;
 
-				Window::Position pos(xiev.root_x >> 16, xiev.root_y >> 16);
-				pos -= window->position();
-				pos = clamp(pos, {0, 0}, Window::Position(window->resolution()));
+			Window::Position pos(xiev.root_x >> 16, xiev.root_y >> 16);
+			pos -= window->position();
+			pos = clamp(pos, {0, 0}, Window::Position(window->resolution()));
 
-				// tablet: raw_motion set only pressure and tilt, motion set
-				//   here
-				bool tablet = m_input.tablets.contains(xiev.sourceid);
-				if (tablet)
-					WH.handle_mouse_motion(vec2<f32>(pos) - window->mouse_position());
+			// tablet: raw_motion set only pressure and tilt, motion set
+			//   here
+			bool tablet = m_input.tablets.contains(xiev.sourceid);
+			if (tablet)
+				WH.handle_mouse_motion(vec2<f32>(pos) - window->mouse_position());
 
-				WH.handle_mouse_position(pos);
-			}
-			break;
+			WH.handle_mouse_position(pos);
+		}
+		break;
 		case R::raw_motion:
+		{
+			auto& xiev = cast<E::RawMotion>(ev);
+
+			auto window = get_window_focused_mouse();
+			if (!window) NYAAN_UNLIK
+				break;
+
+			auto raw = xiev.axisvalues();
+			auto mask = xiev.valuator_mask();
+
+			auto itr = m_input.tablets.find(xiev.sourceid);
+
+			auto s = []<typename T>(Opt<vec2<T>>& opt, usize i) -> T&
 			{
-				auto& xiev = cast<E::RawMotion>(ev);
-
-				auto window = get_window_focused_mouse();
-				if (!window) NYAAN_UNLIK
-					break;
-
-				auto raw = xiev.axisvalues();
-				auto mask = xiev.valuator_mask();
-
-				auto itr = m_input.tablets.find(xiev.sourceid);
-
-				auto s = []<typename T>(Opt<vec2<T>>& opt, usize i) -> T&
-				{
-					if (opt)
-						return (*opt)[i];
-					else
-						return opt.emplace()[i];
-				};
-
-				if (itr != m_input.tablets.end()) // is_tablet
-				{
-					using Tablet = InstanceBlocks::Input::Tablet;
-					auto& tablet = itr->second;
-
-					Tablet::vec2 position;
-					Opt<f32> pressure;
-					Opt<vec2<f32>> tilt;
-
-					for (usize i = 0; i < raw.size(); ++i)
-					{
-						using B = Tablet::Bind;
-						auto& val = raw[i];
-
-						switch (tablet.binds[i])
-						{
-						case B::position_x:
-							position.x = val;
-							break;
-						case B::position_y:
-							position.y = val;
-							break;
-
-						case B::pressure:
-							if (val.frac || val.integral)
-								pressure = I::f64_from_fp3232(val) / tablet.pressure_max;
-							break;
-
-						case B::tilt_x:
-							if (val.frac || val.integral)
-								s(tilt, 0) = I::f64_from_fp3232(val);
-							break;
-						case B::tilt_y:
-							if (val.frac || val.integral)
-								s(tilt, 1) = I::f64_from_fp3232(val);
-							break;
-
-						default:
-							break;
-						}
-					}
-
-					// on xwayland property not changing
-					//   but if tablet not on surface raw data is
-					//   [old_pos_x, old_pos_y, 0, ...] (libinput: proximity out)
-					if (xwayland())
-					{
-						auto eq = [](I::fp3232 a, I::fp3232 b)
-							{ return a.frac == b.frac && a.integral == b.integral; };
-						auto eqv = [&eq](Tablet::vec2 a, Tablet::vec2 b)
-							{ return eq(a.x, b.x) && eq(a.y, b.y); };
-
-						auto& old = tablet.position_old;
-
-						bool moved = !eqv(position, old);
-						tablet.on_surface = moved || pressure || tilt;
-						old = position;
-
-						auto on_surface =
-							tablet.on_surface || m_input.is_any_tablet_pen_on_surface();
-						WH.handle_tablet_on_surface(on_surface);
-					}
-
-					WH.handle_tablet_data(pressure.value_or(0.f),
-										  tilt.value_or(vec2<f32>(0.f)));
-				}
+				if (opt)
+					return (*opt)[i];
 				else
+					return opt.emplace()[i];
+			};
+
+			if (itr != m_input.tablets.end()) // is_tablet
+			{
+				using Tablet = InstanceBlocks::Input::Tablet;
+				auto& tablet = itr->second;
+
+				Tablet::vec2 position;
+				Opt<f32> pressure;
+				Opt<vec2<f32>> tilt;
+
+				for (usize i = 0; i < raw.size(); ++i)
 				{
-					usize i = 0;
+					using B = Tablet::Bind;
+					auto& val = raw[i];
 
-					Opt<vec2<f32>> motion;
-					Opt<vec2<f64>> wheel;
+					switch (tablet.binds[i])
+					{
+					case B::position_x:
+						position.x = val;
+						break;
+					case B::position_y:
+						position.y = val;
+						break;
 
-					if (mask[0] & 0b0001) // motion_x
-						s(motion, 0) = I::f64_from_fp3232(raw[i++]);
-					if (mask[0] & 0b0010) // motion_y
-						s(motion, 1) = I::f64_from_fp3232(raw[i++]);
+					case B::pressure:
+						if (val.frac || val.integral)
+							pressure = I::f64_from_fp3232(val) / tablet.pressure_max;
+						break;
 
-					if (motion)
-						WH.handle_mouse_motion(*motion);
+					case B::tilt_x:
+						if (val.frac || val.integral)
+							s(tilt, 0) = I::f64_from_fp3232(val);
+						break;
+					case B::tilt_y:
+						if (val.frac || val.integral)
+							s(tilt, 1) = I::f64_from_fp3232(val);
+						break;
 
-					if (mask[0] & 0b0100) // wheel_x
-						s(wheel, 0) = I::f64_from_fp3232(raw[i++]);
-					if (mask[0] & 0b1000) // wheel_y
-						s(wheel, 1) = -I::f64_from_fp3232(raw[i++]);
-
-					if (!xwayland() && wheel)
-						*wheel /= 120_f64;
-
-					if (wheel)
-						WH.handle_mouse_wheel(*wheel);
-
-					if (window->centralize_mouse() && window->keyboard_focused())
-						window->warp_mouse(window->resolution()/2_u16);
+					default:
+						break;
+					}
 				}
+
+				// on xwayland property not changing
+				//   but if tablet not on surface raw data is
+				//   [old_pos_x, old_pos_y, 0, ...] (libinput: proximity out)
+				if (xwayland())
+				{
+					auto eq = [](I::fp3232 a, I::fp3232 b)
+					{ return a.frac == b.frac && a.integral == b.integral; };
+					auto eqv = [&eq](Tablet::vec2 a, Tablet::vec2 b)
+					{ return eq(a.x, b.x) && eq(a.y, b.y); };
+
+					auto& old = tablet.position_old;
+
+					bool moved = !eqv(position, old);
+					tablet.on_surface = moved || pressure || tilt;
+					old = position;
+
+					auto on_surface = tablet.on_surface
+									  || m_input.is_any_tablet_pen_on_surface();
+					WH.handle_tablet_on_surface(on_surface);
+				}
+
+				WH.handle_tablet_data(pressure.value_or(0.f),
+									  tilt.value_or(vec2<f32>(0.f)));
 			}
-			break;
+			else
+			{
+				usize i = 0;
+
+				Opt<vec2<f32>> motion;
+				Opt<vec2<f64>> wheel;
+
+				if (mask[0] & 0b0001) // motion_x
+					s(motion, 0) = I::f64_from_fp3232(raw[i++]);
+				if (mask[0] & 0b0010) // motion_y
+					s(motion, 1) = I::f64_from_fp3232(raw[i++]);
+
+				if (motion)
+					WH.handle_mouse_motion(*motion);
+
+				if (mask[0] & 0b0100) // wheel_x
+					s(wheel, 0) = I::f64_from_fp3232(raw[i++]);
+				if (mask[0] & 0b1000) // wheel_y
+					s(wheel, 1) = -I::f64_from_fp3232(raw[i++]);
+
+				if (!xwayland() && wheel)
+					*wheel /= 120_f64;
+
+				if (wheel)
+					WH.handle_mouse_wheel(*wheel);
+
+				if (window->centralize_mouse() && window->keyboard_focused())
+					window->warp_mouse(window->resolution() / 2_u16);
+			}
+		}
+		break;
 
 		case R::hierarchy:
+		{
+			auto& xiev = cast<E::Hierarchy>(ev);
+
+			for (auto& info : xiev.infos())
 			{
-				auto& xiev = cast<E::Hierarchy>(ev);
+				using F = Flags<I::HierarchyFlags>;
+				using T = F::Traits;
 
-				for (auto& info : xiev.infos())
+				F flags(info.flags);
+				if (flags & T::add)
+					m_input.add_if_tablet(xconnection(), atoms(), info.deviceid);
+				else if (flags & T::remove)
+					m_input.tablets.erase(info.deviceid);
+
+				bool old_have_tablet = m_thread.have_tablet;
+				bool new_have_tablet = m_thread.have_tablet
+					= !m_input.tablets.empty();
+
+				if (old_have_tablet != new_have_tablet)
 				{
-					using F = Flags<I::HierarchyFlags>;
-					using T = F::Traits;
-
-					F flags(info.flags);
-					if (flags & T::add)
-						m_input.add_if_tablet(xconnection(), atoms(), info.deviceid);
-					else if (flags & T::remove)
-						m_input.tablets.erase(info.deviceid);
-
-					bool old_have_tablet = m_thread.have_tablet;
-					bool new_have_tablet = m_thread.have_tablet = !m_input.tablets.empty();
-
-					if (old_have_tablet != new_have_tablet)
-					{
-						if (new_have_tablet)
-							signal_send<Slots::tablet_connected>(*this);
-						else
-							signal_send<Slots::tablet_disconnected>(*this);
-					}
+					if (new_have_tablet)
+						signal_send<Slots::tablet_connected>(*this);
+					else
+						signal_send<Slots::tablet_disconnected>(*this);
 				}
 			}
-			break;
+		}
+		break;
 
 		case R::property:
+		{
+			// not work on xwayland, see raw_motion
+			if (xwayland())
+				break;
+
+			namespace P = I::Property;
+
+			auto& xiev = cast<E::Property>(ev);
+
+			auto& wacom_serial = atoms().input.wacom.serial_ids;
+
+			auto itr = m_input.tablets.find(xiev.deviceid);
+
+			bool is_tablet = itr != m_input.tablets.end();
+			bool mod = xiev.what == P::Flag::modified;
+			bool atom = xiev.property == wacom_serial;
+
+			if (is_tablet && mod && atom)
 			{
-				// not work on xwayland, see raw_motion
-				if (xwayland())
-					break;
+				auto c = xconnection();
+				auto [r, s] = P::get_property<u32>(c, xiev.deviceid, wacom_serial);
 
-				namespace P = I::Property;
+				auto& curr = itr->second.on_surface = s[4] != 0 || s[3] != 0;
 
-				auto& xiev = cast<E::Property>(ev);
-
-				auto& wacom_serial = atoms().input.wacom.serial_ids;
-
-				auto itr = m_input.tablets.find(xiev.deviceid);
-
-				bool is_tablet = itr != m_input.tablets.end();
-				bool mod = xiev.what == P::Flag::modified;
-				bool atom = xiev.property == wacom_serial;
-
-				if (is_tablet && mod && atom)
+				if (auto window = get_window_focused_mouse())
 				{
-					auto c = xconnection();
-					auto [r, s] = P::get_property<u32>(c, xiev.deviceid, wacom_serial);
-
-					auto& curr = itr->second.on_surface = s[4] != 0 || s[3] != 0;
-
-					if (auto window = get_window_focused_mouse())
-					{
-						bool on_surface =
-							curr || m_input.is_any_tablet_pen_on_surface();
-						WH.handle_tablet_on_surface(on_surface);
-					}
+					bool on_surface = curr || m_input.is_any_tablet_pen_on_surface();
+					WH.handle_tablet_on_surface(on_surface);
 				}
 			}
-			break;
+		}
+		break;
 
 		default:
 			break;
@@ -798,35 +795,34 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		switch (xevent.pad0)
 		{
 		case R::new_keyboard:
-			{
-				auto xkbev = cast<E::StateNotify>(xevent);
-				if (xkbev.deviceID != m_xkb.core_keyboard)
-					break;
+		{
+			auto xkbev = cast<E::StateNotify>(xevent);
+			if (xkbev.deviceID != m_xkb.core_keyboard)
+				break;
 
-				auto l = lock();
-				m_xkb.create_keymap_state(xconnection());
-			}
-			break;
+			auto l = lock();
+			m_xkb.create_keymap_state(xconnection());
+		}
+		break;
 
 		case R::state:
+		{
+			auto xkbev = cast<E::StateNotify>(xevent);
+
+			usize old_layout, new_layout;
 			{
-				auto xkbev = cast<E::StateNotify>(xevent);
-
-				usize old_layout, new_layout;
-				{
-					auto l = lock();
-					old_layout = m_xkb.layout;
-					m_xkb.state.update_mask(
-							xkbev.baseMods & 1, xkbev.latchedMods, xkbev.lockedMods,
-							xkbev.baseGroup, xkbev.latchedGroup,
-							new_layout = m_xkb.layout = xkbev.lockedGroup
-					);
-				}
-
-				if (old_layout != new_layout)
-					signal_send<Slots::keyboard_layout_changed>(*this);
+				auto l = lock();
+				old_layout = m_xkb.layout;
+				m_xkb.state.update_mask(
+					xkbev.baseMods & 1, xkbev.latchedMods, xkbev.lockedMods,
+					xkbev.baseGroup, xkbev.latchedGroup,
+					new_layout = m_xkb.layout = xkbev.lockedGroup);
 			}
-			break;
+
+			if (old_layout != new_layout)
+				signal_send<Slots::keyboard_layout_changed>(*this);
+		}
+		break;
 
 		default:
 			break;

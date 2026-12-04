@@ -33,7 +33,7 @@ struct ScreenVertex
 struct Data
 {
 	static constexpr StrV vertex =
-R"(#version 330 core
+		R"(#version 330 core
 layout (location = 0) in vec2 vertex_pos;
 layout (location = 1) in vec3 vertex_color;
 
@@ -58,7 +58,7 @@ void main()
 })";
 
 	static constexpr StrV vertex_screen =
-R"(#version 330 core
+		R"(#version 330 core
 layout (location = 0) in vec2 vertex_pos;
 layout (location = 1) in vec2 vertex_uv;
 
@@ -74,7 +74,7 @@ void main()
 })";
 
 	static constexpr StrV fragment =
-R"(#version 330 core
+		R"(#version 330 core
 out vec4 fragment_color;
 
 in VS_OUT
@@ -88,7 +88,7 @@ void main()
 })";
 
 	static constexpr StrV fragment_frame =
-R"(#version 330 core
+		R"(#version 330 core
 out vec4 fragment_color;
 
 in VS_OUT
@@ -102,7 +102,7 @@ void main()
 })";
 
 	static constexpr StrV fragment_screen =
-R"(#version 330 core
+		R"(#version 330 core
 out vec4 fragment_color;
 
 in VS_OUT
@@ -129,9 +129,9 @@ void main()
 		vec2<f32>(0.2763671875, 0.408203125),
 
 		// finger4 (hmirrored finger1)
-		vec2<f32>(1-0.01953125, 0.318359375),
-		vec2<f32>(1-0.0947265625, 0.591796875),
-		vec2<f32>(1-0.2763671875, 0.408203125),
+		vec2<f32>(1 - 0.01953125, 0.318359375),
+		vec2<f32>(1 - 0.0947265625, 0.591796875),
+		vec2<f32>(1 - 0.2763671875, 0.408203125),
 
 		// finger2
 		vec2<f32>(0.3232421875, 0.0390625),
@@ -139,9 +139,9 @@ void main()
 		vec2<f32>(0.486328125, 0.3037109375),
 
 		// finger3 (hmirrored finger2)
-		vec2<f32>(1-0.3232421875, 0.0390625),
-		vec2<f32>(1-0.271484375, 0.3623046875),
-		vec2<f32>(1-0.486328125, 0.3037109375),
+		vec2<f32>(1 - 0.3232421875, 0.0390625),
+		vec2<f32>(1 - 0.271484375, 0.3623046875),
+		vec2<f32>(1 - 0.486328125, 0.3037109375),
 	};
 
 	static constexpr std::array colored = {
@@ -201,41 +201,41 @@ void main()
 
 		// finger4 (hmirrored finger1)
 		Vertex{
-			vec2<f32>(1-0.0380859375, 0.3408203125),
+			vec2<f32>(1 - 0.0380859375, 0.3408203125),
 			static_cast<vec3<f32>>(RGB(255, 184, 200)),
 		},
 		Vertex{
-			vec2<f32>(1-0.099609375, 0.564453125),
+			vec2<f32>(1 - 0.099609375, 0.564453125),
 			static_cast<vec3<f32>>(RGB(255, 184, 200)),
 		},
 		Vertex{
-			vec2<f32>(1-0.1796875, 0.4228515625),
+			vec2<f32>(1 - 0.1796875, 0.4228515625),
 			static_cast<vec3<f32>>(RGB(255, 184, 200)),
 		},
 
 		Vertex{
-			vec2<f32>(1-0.0830078125, 0.3525390625),
+			vec2<f32>(1 - 0.0830078125, 0.3525390625),
 			static_cast<vec3<f32>>(RGB(255, 240, 255)),
 		},
 		Vertex{
-			vec2<f32>(1-0.1904296875, 0.4150390625),
+			vec2<f32>(1 - 0.1904296875, 0.4150390625),
 			static_cast<vec3<f32>>(RGB(255, 240, 255)),
 		},
 		Vertex{
-			vec2<f32>(1-0.2412109375, 0.4072265625),
+			vec2<f32>(1 - 0.2412109375, 0.4072265625),
 			static_cast<vec3<f32>>(RGB(255, 240, 255)),
 		},
 
 		Vertex{
-			vec2<f32>(1-0.1923828125, 0.42578125),
+			vec2<f32>(1 - 0.1923828125, 0.42578125),
 			static_cast<vec3<f32>>(RGB(203, 108, 130)),
 		},
 		Vertex{
-			vec2<f32>(1-0.24609375, 0.4189453125),
+			vec2<f32>(1 - 0.24609375, 0.4189453125),
 			static_cast<vec3<f32>>(RGB(203, 108, 130)),
 		},
 		Vertex{
-			vec2<f32>(1-0.125, 0.5419921875),
+			vec2<f32>(1 - 0.125, 0.5419921875),
 			static_cast<vec3<f32>>(RGB(203, 108, 130)),
 		},
 
@@ -281,41 +281,41 @@ void main()
 
 		// finger3 (hmirrored finger2)
 		Vertex{
-			vec2<f32>(1-0.328125, 0.0869140625),
+			vec2<f32>(1 - 0.328125, 0.0869140625),
 			static_cast<vec3<f32>>(RGB(255, 184, 200)),
 		},
 		Vertex{
-			vec2<f32>(1-0.2880859375, 0.3369140625),
+			vec2<f32>(1 - 0.2880859375, 0.3369140625),
 			static_cast<vec3<f32>>(RGB(255, 184, 200)),
 		},
 		Vertex{
-			vec2<f32>(1-0.3759765625, 0.2646484375),
+			vec2<f32>(1 - 0.3759765625, 0.2646484375),
 			static_cast<vec3<f32>>(RGB(255, 184, 200)),
 		},
 
 		Vertex{
-			vec2<f32>(1-0.341796875, 0.091796875),
+			vec2<f32>(1 - 0.341796875, 0.091796875),
 			static_cast<vec3<f32>>(RGB(255, 240, 255)),
 		},
 		Vertex{
-			vec2<f32>(1-0.3876953125, 0.2626953125),
+			vec2<f32>(1 - 0.3876953125, 0.2626953125),
 			static_cast<vec3<f32>>(RGB(255, 240, 255)),
 		},
 		Vertex{
-			vec2<f32>(1-0.462890625, 0.2890625),
+			vec2<f32>(1 - 0.462890625, 0.2890625),
 			static_cast<vec3<f32>>(RGB(255, 240, 255)),
 		},
 
 		Vertex{
-			vec2<f32>(1-0.3828125, 0.2744140625),
+			vec2<f32>(1 - 0.3828125, 0.2744140625),
 			static_cast<vec3<f32>>(RGB(203, 108, 130)),
 		},
 		Vertex{
-			vec2<f32>(1-0.4541015625, 0.2998046875),
+			vec2<f32>(1 - 0.4541015625, 0.2998046875),
 			static_cast<vec3<f32>>(RGB(203, 108, 130)),
 		},
 		Vertex{
-			vec2<f32>(1-0.3017578125, 0.341796875),
+			vec2<f32>(1 - 0.3017578125, 0.341796875),
 			static_cast<vec3<f32>>(RGB(203, 108, 130)),
 		},
 	};
@@ -330,8 +330,10 @@ void main()
 		};
 
 		static constexpr std::array indices = {
+			// clang-format off
 			0_u8, 1_u8, 2_u8,
 			1_u8, 3_u8, 2_u8,
+			// clang-format on
 		};
 	};
 };
@@ -339,8 +341,8 @@ void main()
 int main(int argc, char** argv)
 {
 	WindowSystem::Instance instance("nyaanwork_test");
-	auto gl_instance =
-		instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
+	auto gl_instance
+		= instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
 
 	auto window = instance->create_window({
 		.title = "HighOpenGL: Nyaanwork Logo",
@@ -391,7 +393,7 @@ int main(int argc, char** argv)
 			if (updated) [[unlikely]]
 			{
 				std::lock_guard l(mutex);
-				auto res = resolution*multiplier;
+				auto res = resolution * multiplier;
 				color.update(res, {});
 				updated = false;
 
@@ -461,27 +463,20 @@ int main(int argc, char** argv)
 		HOGL::StaticMesh<Vertex, void> mesh;
 	} colored;
 
-	screen.mesh = {
-		context, screen.vertex_descriptor,
-		HOGL::PrimitiveTopology::triangles, Data::Square()
-	};
+	screen.mesh = {context, screen.vertex_descriptor,
+				   HOGL::PrimitiveTopology::triangles, Data::Square()};
 
-	frame.mesh = {
-		context, frame.vertex_descriptor,
-		HOGL::PrimitiveTopology::triangles, Data::frame
-	};
+	frame.mesh = {context, frame.vertex_descriptor,
+				  HOGL::PrimitiveTopology::triangles, Data::frame};
 
-	colored.mesh = {
-		context, colored.vertex_descriptor,
-		HOGL::PrimitiveTopology::triangles, Data::colored
-	};
+	colored.mesh = {context, colored.vertex_descriptor,
+					HOGL::PrimitiveTopology::triangles, Data::colored};
 
 	{
 		HOGL::Shader::Module vertex(context, {.source = Data::vertex_screen});
-		HOGL::Shader::Module fragment(context, {
-			.type = HOGL::Shader::Module::Type::fragment,
-			.source = Data::fragment_screen
-		});
+		HOGL::Shader::Module fragment(context,
+									  {.type = HOGL::Shader::Module::Type::fragment,
+									   .source = Data::fragment_screen});
 
 		HOGL::Shader::Program::Info program_info = {
 			.modules = {vertex, fragment},
@@ -503,19 +498,17 @@ int main(int argc, char** argv)
 		program_info.uniform_layout.buffers = {{"Camera", 0}};
 
 		vertex = {context, {.source = Data::vertex}};
-		fragment = {context, {
-			.type = HOGL::Shader::Module::Type::fragment,
-			.source = Data::fragment_frame
-		}};
+		fragment = {context,
+					{.type = HOGL::Shader::Module::Type::fragment,
+					 .source = Data::fragment_frame}};
 
 		frame.program = {context, program_info};
 
 		program_info.layout.vertex_descriptor = colored.vertex_descriptor;
 
-		fragment = {context, {
-			.type = HOGL::Shader::Module::Type::fragment,
-			.source = Data::fragment
-		}};
+		fragment = {context,
+					{.type = HOGL::Shader::Module::Type::fragment,
+					 .source = Data::fragment}};
 
 		colored.program = {context, program_info};
 	}
@@ -547,11 +540,11 @@ int main(int argc, char** argv)
 		if (screen.update()) [[unlikely]]
 		{
 			vec2<f32> res = screen.resolution;
-			f32 aspect = res.x/res.y;
+			f32 aspect = res.x / res.y;
 
 			f32 scale = 2.f;
 			vec2<f32> lr = scale * vec2<f32>(-1.f, 1.f);
-			vec2<f32> td = lr/aspect;
+			vec2<f32> td = lr / aspect;
 
 			ubo->view = translate(Matrix4<f32>(1.f), vec3<f32>(0.f, 0.f, -10.f));
 			ubo->projection = ortho(lr.x, lr.y, td.x, td.y, 0.1f, 100.f);
@@ -561,7 +554,7 @@ int main(int argc, char** argv)
 		}
 
 		cmd_buf.bind_framebuffer(screen.framebuffer);
-		cmd_buf.viewport(screen.resolution*multiplier);
+		cmd_buf.viewport(screen.resolution * multiplier);
 		cmd_buf.clear();
 
 		cmd_buf.bind_uniform_buffer(ubo, 0);

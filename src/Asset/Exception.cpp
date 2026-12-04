@@ -22,8 +22,8 @@ export namespace Nyaanwork::Asset::Error
 }
 
 export template<>
-struct std::is_error_code_enum<Nyaanwork::Asset::Error::Code>
-	: public std::true_type {};
+struct std::is_error_code_enum<Nyaanwork::Asset::Error::Code> : public std::true_type
+{};
 
 export namespace Nyaanwork::Asset::Error
 {
@@ -32,20 +32,13 @@ export namespace Nyaanwork::Asset::Error
 		static constexpr std::array errors = {
 			ErrorInfo{Code::no_error, Condition::no_error, "No error"},
 			ErrorInfo{Code::no_image, Condition::invalid, "No image"},
-			ErrorInfo{
-				Code::wrong_resolution,
-				Condition::out_of_range,
-				"Wrong resolution"
-			},
-			ErrorInfo{
-				Code::wrong_resolution_or_offset,
-				Condition::out_of_range,
-				"Wrong resolution or resolution"
-			},
+			ErrorInfo{Code::wrong_resolution, Condition::out_of_range,
+					  "Wrong resolution"},
+			ErrorInfo{Code::wrong_resolution_or_offset, Condition::out_of_range,
+					  "Wrong resolution or resolution"},
 		};
 
-		const char* name() NYAAN_CNOEX override
-			{ return "Nyaanwork::Asset"; }
+		const char* name() NYAAN_CNOEX override { return "Nyaanwork::Asset"; }
 
 		Str message(int errc) const override
 		{
@@ -54,10 +47,10 @@ export namespace Nyaanwork::Asset::Error
 		}
 
 		bool equivalent(int i, const error_condition& c) NYAAN_CNOEX override
-			{ return equivalent_helper(errors, i, c); }
+		{ return equivalent_helper(errors, i, c); }
 
 		error_condition to_condition(int i) NYAAN_CNOEX override
-			{ return to_condition_helper(errors, i); }
+		{ return to_condition_helper(errors, i); }
 	};
 
 	const Category& get_category() noexcept
@@ -67,15 +60,16 @@ export namespace Nyaanwork::Asset::Error
 	}
 
 	std::error_code make_error_code(Code err) noexcept
-		{ return {static_cast<Nyaanwork::ErrorCodeMask>(err), get_category()}; }
+	{ return {static_cast<Nyaanwork::ErrorCodeMask>(err), get_category()}; }
 
 	struct Exception final : Nyaanwork::BaseException
 	{
 		Exception(Code error, src_loc src = src_loc::current())
-			: BaseException(error, src) {}
+			: BaseException(error, src)
+		{}
 
-		Exception(StrV msg, Code error,
-				  src_loc src = src_loc::current())
-			: BaseException(msg, error, src) {}
+		Exception(StrV msg, Code error, src_loc src = src_loc::current())
+			: BaseException(msg, error, src)
+		{}
 	};
 }

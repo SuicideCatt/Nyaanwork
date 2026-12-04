@@ -28,18 +28,18 @@ export namespace XCB::Window
 
 	enum class Class : Nyaanwork::u16
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_WINDOW_CLASS, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_WINDOW_CLASS, X)
 
 		XCB_FLAG(copy_from_parent, COPY_FROM_PARENT),
 		XCB_FLAG(input_output, INPUT_OUTPUT),
 		XCB_FLAG(input_only, INPUT_ONLY),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 
 	enum class CW : Nyaanwork::u32
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_CW, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_CW, X)
 
 		XCB_FLAG(back_pixmap, BACK_PIXMAP),
 		XCB_FLAG(back_pixel, BACK_PIXEL),
@@ -57,12 +57,12 @@ export namespace XCB::Window
 		XCB_FLAG(colormap, COLORMAP),
 		XCB_FLAG(cursor, CURSOR),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 
 	enum class Config : Nyaanwork::u16
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_CONFIG_WINDOW, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_CONFIG_WINDOW, X)
 
 		XCB_FLAG(x, X),
 		XCB_FLAG(y, Y),
@@ -72,22 +72,21 @@ export namespace XCB::Window
 		XCB_FLAG(sibling, SIBLING),
 		XCB_FLAG(stack_mode, STACK_MODE),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 }
 
 export template<>
-struct Nyaanwork::FlagTraits<XCB::Window::CW>
-	: Nyaanwork::FlagInfo<XCB::Window::CW>
+struct Nyaanwork::FlagTraits<XCB::Window::CW> : Nyaanwork::FlagInfo<XCB::Window::CW>
 {
 	static constexpr bool is_bit_type = true;
 
-	static constexpr Flags all =
-		Type::back_pixmap | Type::back_pixel | Type::border_pixmap
-		| Type::border_pixel | Type::bit_gravity | Type::win_gravity
-		| Type::backing_store | Type::backing_planes | Type::backing_pixel
-		| Type::override_redirect | Type::save_under | Type::event_mask
-		| Type::dont_propagate | Type::colormap | Type::cursor;
+	static constexpr Flags all
+		= Type::back_pixmap | Type::back_pixel | Type::border_pixmap
+		  | Type::border_pixel | Type::bit_gravity | Type::win_gravity
+		  | Type::backing_store | Type::backing_planes | Type::backing_pixel
+		  | Type::override_redirect | Type::save_under | Type::event_mask
+		  | Type::dont_propagate | Type::colormap | Type::cursor;
 };
 
 export template<>
@@ -99,8 +98,8 @@ struct Nyaanwork::FlagTraits<XCB::Window::Config>
 	static constexpr Flags position = Type::x | Type::y;
 	static constexpr Flags resolution = Type::width | Type::height;
 
-	static constexpr Flags all = position | resolution
-		| Type::border_width | Type::sibling | Type::stack_mode ;
+	static constexpr Flags all = position | resolution | Type::border_width
+								 | Type::sibling | Type::stack_mode;
 };
 
 export namespace XCB::Window
@@ -113,62 +112,53 @@ export namespace XCB::Window
 				Nyaanwork::Flags<CW> use_from_list,
 				const CreateValueList& list) noexcept
 	{
-		xcb_create_window_aux(
-			c, depth, id, parent,
-			position.x, position.y, resolution.x, resolution.y, border_width,
-			static_cast<Nyaanwork::u16>(class_), visual, use_from_list, &list
-		);
+		xcb_create_window_aux(c, depth, id, parent, position.x, position.y,
+							  resolution.x, resolution.y, border_width,
+							  static_cast<Nyaanwork::u16>(class_), visual,
+							  use_from_list, &list);
 	}
 
-	void map(Connection* c, ID id) noexcept
-		{ xcb_map_window(c, id); }
+	void map(Connection* c, ID id) noexcept { xcb_map_window(c, id); }
 
 	using ConfigValueList = xcb_configure_window_value_list_t;
-	void configure(Connection* c, ID id,
-				   Nyaanwork::Flags<Config> use_from_list,
+	void configure(Connection* c, ID id, Nyaanwork::Flags<Config> use_from_list,
 				   const ConfigValueList& list) noexcept
-		{ xcb_configure_window_aux(c, id, use_from_list, &list); }
+	{ xcb_configure_window_aux(c, id, use_from_list, &list); }
 
 	using ChangeAttributesList = xcb_change_window_attributes_value_list_t;
-	void change_attributes(Connection* c, ID id,
-						   Nyaanwork::Flags<CW> use_from_list,
+	void change_attributes(Connection* c, ID id, Nyaanwork::Flags<CW> use_from_list,
 						   const ChangeAttributesList& list) noexcept
-		{ xcb_change_window_attributes_aux(c, id, use_from_list, &list); }
+	{ xcb_change_window_attributes_aux(c, id, use_from_list, &list); }
 
 	template<Nyaanwork::is_integral T, is_atom AtomProp, is_atom AtomType>
-	requires (sizeof(T) <= 4)
-	void change_property(Connection* c, ID id,
-						 PropertyChangeMode mode,
+		requires(sizeof(T) <= 4)
+	void change_property(Connection* c, ID id, PropertyChangeMode mode,
 						 AtomProp property, AtomType type,
 						 std::span<T const> data) noexcept
 	{
 		xcb_change_property(c, static_cast<Nyaanwork::u8>(mode), id,
 							static_cast<Atom>(property), static_cast<Atom>(type),
-							sizeof(T)*8, data.size(), data.data());
+							sizeof(T) * 8, data.size(), data.data());
 	}
 
 	XCB_REQUEST_TYPE(GetProperty, xcb_get_property);
-	template<Nyaanwork::is_integral Type,
-			 is_atom AtomProp, is_atom AtomType = Atoms>
-	requires (sizeof(Type) <= 4)
+	template<Nyaanwork::is_integral Type, is_atom AtomProp, is_atom AtomType = Atoms>
+		requires(sizeof(Type) <= 4)
 	Nyaanwork::Pair<GetProperty::Reply, std::span<Type const>>
-		get_property(Connection* c, ID id,
-					 AtomProp property, AtomType type = Atoms::any,
-					 bool delete_ = false)
+	get_property(Connection* c, ID id, AtomProp property, AtomType type = Atoms::any,
+				 bool delete_ = false)
 	{
 		using GP = GetProperty;
 		Nyaanwork::Pair<GetProperty::Reply, std::span<Type const>> res;
 		auto& [r, s] = res;
 
-		r = GP::request_reply(c, false, id,
-							  static_cast<Atom>(property), static_cast<Atom>(type),
-							  0, 0);
-		r = GP::request_reply(c, delete_, id,
-							  static_cast<Atom>(property), static_cast<Atom>(type),
-							  0, r->bytes_after);
+		r = GP::request_reply(c, false, id, static_cast<Atom>(property),
+							  static_cast<Atom>(type), 0, 0);
+		r = GP::request_reply(c, delete_, id, static_cast<Atom>(property),
+							  static_cast<Atom>(type), 0, r->bytes_after);
 
 		using namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::Error;
-		if (r->format != sizeof(Type)*8)
+		if (r->format != sizeof(Type) * 8)
 			throw Exception(Code::wrong_format);
 
 		auto raw = xcb_get_property_value(r.get());
@@ -179,15 +169,13 @@ export namespace XCB::Window
 
 	template<is_atom AtomSelect, is_atom AtomTarget, is_atom AtomProp>
 	void convert_selection(Connection* c, ID requestor, Timestamp time,
-					AtomSelect selection, AtomTarget target, AtomProp property)
+						   AtomSelect selection, AtomTarget target,
+						   AtomProp property)
 	{
-		xcb_convert_selection(c, requestor,
-							  static_cast<Atom>(selection),
-							  static_cast<Atom>(target),
-							  static_cast<Atom>(property),
+		xcb_convert_selection(c, requestor, static_cast<Atom>(selection),
+							  static_cast<Atom>(target), static_cast<Atom>(property),
 							  time);
 	}
 
-	void destroy(Connection* c, ID id) noexcept
-		{ xcb_destroy_window(c, id); }
+	void destroy(Connection* c, ID id) noexcept { xcb_destroy_window(c, id); }
 }

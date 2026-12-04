@@ -43,7 +43,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		Framebuffer() = default;
 
 		template<typename... ColorAttachments>
-		Framebuffer(PtrContainer<Context> context, const Info<ColorAttachments...>& info)
+		Framebuffer(PtrContainer<Context> context,
+					const Info<ColorAttachments...>& info)
 			: m_context(context), m_bind(context->gl().BindFramebuffer)
 		{
 			auto& gl = context->gl();
@@ -59,24 +60,23 @@ export namespace Nyaanwork::HighOpenGL::Core330
 					{
 						usize i = 0;
 
-						([&gl, &bb=bind_buffers, &i](const auto& attachment)
-						{
-							gl.FramebufferTexture2D(GL_FRAMEBUFFER,
-													bb[i] = GL_COLOR_ATTACHMENT0+i,
-													GL_TEXTURE_2D, attachment->get(), 0);
-							++i;
-							return 0;
-						}(attachments) || ...);
-
+						(
+							[&gl, &bb = bind_buffers, &i](const auto& attachment)
+							{
+								gl.FramebufferTexture2D(
+									GL_FRAMEBUFFER, bb[i] = GL_COLOR_ATTACHMENT0 + i,
+									GL_TEXTURE_2D, attachment->get(), 0);
+								++i;
+								return 0;
+							}(attachments)
+							|| ...);
 					},
-					info.colors
-				);
+					info.colors);
 			}
 
 			if (info.depth)
 			{
-				gl.FramebufferTexture2D(GL_FRAMEBUFFER,
-										GL_DEPTH_STENCIL_ATTACHMENT,
+				gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
 										GL_TEXTURE_2D, info.depth->get(), 0);
 			}
 
@@ -92,7 +92,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		Framebuffer(Framebuffer&& oth) noexcept
 			: m_context(std::move(oth.m_context)),
 			  m_bind(std::exchange(oth.m_bind, nullptr)),
-			  m_id(std::exchange(oth.m_id, 0)) {}
+			  m_id(std::exchange(oth.m_id, 0))
+		{}
 
 		Framebuffer& operator=(Framebuffer&& oth) noexcept
 		{
@@ -108,14 +109,12 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			return *this;
 		}
 
-		~Framebuffer()
-			{ destroy(); }
+		~Framebuffer() { destroy(); }
 
-		PtrContainer<Context> context() NYAAN_CNOEX
-			{ return m_context; }
+		PtrContainer<Context> context() NYAAN_CNOEX { return m_context; }
 
 		bool valid() NYAAN_CNOEX
-			{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
+		{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
 
 		GLuint get() NYAAN_CNOEX(!is_debug)
 		{

@@ -23,7 +23,7 @@ int main(int argc, char** argv)
 	auto& display = displays[primary];
 
 	vec2<u16> res = {640, 640};
-	auto pos = vec2<i16>((display.resolution-res)/2_u16) + display.position;
+	auto pos = vec2<i16>((display.resolution - res) / 2_u16) + display.position;
 
 	using Win = WindowSystem::Window;
 	Win::Info window_info = {
@@ -52,9 +52,7 @@ int main(int argc, char** argv)
 	UPtr<Context> context = make_unique<Context>(*vk_instance, window);
 
 	struct State
-	{
-		bool press = false, hold = false, release = false;
-	};
+	{ bool press = false, hold = false, release = false; };
 	std::unordered_map<Key, State> keyboard;
 
 	auto update = [](auto& states, auto& inputer, auto&& proj)

@@ -18,13 +18,13 @@ namespace XKB
 {
 	enum class ContextFlags : Nyaanwork::EnumTraits<xkb_context_flags>::MaskType
 	{
-		#define XKB_FLAG(name, X) XCB_FLAG_HELPER(name, XKB_CONTEXT, X)
+#define XKB_FLAG(name, X) XCB_FLAG_HELPER(name, XKB_CONTEXT, X)
 
 		XKB_FLAG(no_default_includes, NO_DEFAULT_INCLUDES),
 		XKB_FLAG(no_environment_names, NO_ENVIRONMENT_NAMES),
 		XKB_FLAG(no_secure_getenv, NO_SECURE_GETENV),
 
-		#undef XKB_FLAG
+#undef XKB_FLAG
 	};
 }
 
@@ -35,7 +35,8 @@ struct Nyaanwork::FlagTraits<XKB::ContextFlags>
 	static constexpr bool is_bit_type = true;
 
 	static constexpr Flags all = Type::no_default_includes
-						| Type::no_environment_names | Type::no_secure_getenv;
+								 | Type::no_environment_names
+								 | Type::no_secure_getenv;
 };
 
 export namespace XKB
@@ -44,8 +45,7 @@ export namespace XKB
 	using ModMask = xkb_mod_mask_t;
 	using LayoutIndex = xkb_layout_index_t;
 
-	class Context final
-		: private Nyaanwork::GetUPtr<xkb_context, &xkb_context_unref>
+	class Context final : private Nyaanwork::GetUPtr<xkb_context, &xkb_context_unref>
 	{
 	public:
 		using unique_ptr::element_type;
@@ -57,8 +57,8 @@ export namespace XKB
 		Context() = default;
 
 		Context(FlagsT flags)
-			: unique_ptr(xkb_context_new(
-				static_cast<xkb_context_flags>(static_cast<FlagsT::MaskType>(flags))))
+			: unique_ptr(xkb_context_new(static_cast<xkb_context_flags>(
+				  static_cast<FlagsT::MaskType>(flags))))
 		{
 			using namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::Error;
 			if (!*this) NYAAN_UNLIK
@@ -84,8 +84,7 @@ export namespace XKB
 		using unique_ptr::operator->;
 	};
 
-	class Keymap final
-		: private Nyaanwork::GetUPtr<xkb_keymap, &xkb_keymap_unref>
+	class Keymap final : private Nyaanwork::GetUPtr<xkb_keymap, &xkb_keymap_unref>
 	{
 	public:
 		using unique_ptr::element_type;
@@ -119,13 +118,12 @@ export namespace XKB
 		using unique_ptr::operator->;
 
 		Nyaanwork::usize layouts_count() NYAAN_CNOEX
-			{ return xkb_keymap_num_layouts(get()); }
+		{ return xkb_keymap_num_layouts(get()); }
 		Nyaanwork::Str layout_name(Nyaanwork::usize i) NYAAN_CNOEX
-			{ return xkb_keymap_layout_get_name(get(), i); }
+		{ return xkb_keymap_layout_get_name(get(), i); }
 	};
 
-	class State final
-		: private Nyaanwork::GetUPtr<xkb_state, &xkb_state_unref>
+	class State final : private Nyaanwork::GetUPtr<xkb_state, &xkb_state_unref>
 	{
 	public:
 		using unique_ptr::element_type;
@@ -172,7 +170,7 @@ export namespace XKB
 
 		Nyaanwork::Str key_utf8(Keycode key) NYAAN_CNOEX
 		{
-			auto size = xkb_state_key_get_utf8(get(), key, nullptr, 0)+1;
+			auto size = xkb_state_key_get_utf8(get(), key, nullptr, 0) + 1;
 			Nyaanwork::Str name(size, '\0');
 			size = xkb_state_key_get_utf8(get(), key, name.data(), size);
 			name.resize(size);
@@ -180,13 +178,11 @@ export namespace XKB
 		}
 
 		void update_mask(ModMask depressed_mods, ModMask latched_mods,
-						 ModMask locked_mods,
-						 LayoutIndex depressed_layout, LayoutIndex latched_layout,
-						 LayoutIndex locked_layout)
+						 ModMask locked_mods, LayoutIndex depressed_layout,
+						 LayoutIndex latched_layout, LayoutIndex locked_layout)
 		{
-			xkb_state_update_mask(get(),
-								depressed_mods, latched_mods, locked_mods,
-								depressed_layout, latched_layout, locked_layout);
+			xkb_state_update_mask(get(), depressed_mods, latched_mods, locked_mods,
+								  depressed_layout, latched_layout, locked_layout);
 		}
 	};
 }

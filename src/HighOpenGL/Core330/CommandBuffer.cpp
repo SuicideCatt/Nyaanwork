@@ -30,7 +30,8 @@ namespace Nyaanwork
 		{
 			none,
 			color = 1 << 0,
-			depth = 1 << 1, stencil = 1 << 2,
+			depth = 1 << 1,
+			stencil = 1 << 2,
 		};
 
 		enum class StencilFace : u8
@@ -69,7 +70,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 	public:
 		CommandBuffer(Ptr<WindowSystem::OpenGL::Surface> surface,
 					  PtrContainer<Context> context) noexcept
-			: m_surface(surface), m_context(context), m_gl(context->gl()) {}
+			: m_surface(surface), m_context(context), m_gl(context->gl())
+		{}
 
 		CommandBuffer(const CommandBuffer&) = delete;
 		CommandBuffer& operator=(const CommandBuffer&) = delete;
@@ -117,7 +119,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			if (clear.color && *clear.color != m_clear.config.color)
 			{
 				m_clear.config.color = *clear.color;
-				auto [r, g, b, a] = static_cast<vec4<GLclampf>>(m_clear.config.color);
+				auto [r, g, b, a]
+					= static_cast<vec4<GLclampf>>(m_clear.config.color);
 				gl.ClearColor(r, g, b, a);
 			}
 
@@ -128,13 +131,14 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				gl.ClearStencil(m_clear.config.stencil = *clear.stencil);
 		}
 
-		void clear() noexcept
-			{ m_gl->Clear(m_clear.flags); }
+		void clear() noexcept { m_gl->Clear(m_clear.flags); }
 
 		void viewport(WindowSystem::Backends::Base::Window::Resolution resolution,
-					  WindowSystem::Backends::Base::Window::Position position = {0, 0}) noexcept
+					  WindowSystem::Backends::Base::Window::Position position
+					  = {0, 0}) noexcept
 		{
-			if (position == m_viewport.position && resolution == m_viewport.resolution)
+			if (position == m_viewport.position
+				&& resolution == m_viewport.resolution)
 				return;
 
 			m_viewport.position = position;
@@ -143,8 +147,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			m_gl->Viewport(position.x, position.y, resolution.x, resolution.y);
 		}
 
-		void swap()
-			{ m_surface->swap_buffers(); }
+		void swap() { m_surface->swap_buffers(); }
 
 		void reset() noexcept
 		{
@@ -155,7 +158,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			bind_mesh();
 		}
 
-		void bind_framebuffer(PtrContainer<Framebuffer> framebuffer) noexcept(!is_debug)
+		void
+		bind_framebuffer(PtrContainer<Framebuffer> framebuffer) noexcept(!is_debug)
 		{
 			if constexpr (is_debug)
 				if (!framebuffer) NYAAN_UNLIK
@@ -175,7 +179,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				m_gl->BindFramebuffer(GL_FRAMEBUFFER, m_framebuffer = 0);
 		}
 
-		void bind_shader_program(PtrContainer<Shader::Program> program) noexcept(!is_debug)
+		void bind_shader_program(PtrContainer<Shader::Program> program) noexcept(
+			!is_debug)
 		{
 			if constexpr (is_debug)
 				if (!program) NYAAN_UNLIK
@@ -192,17 +197,16 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 			auto new_layout = s.layout();
 
-			auto update =
-				[&old=m_shader.layout, &new_=new_layout]
-					(auto&& proj, auto&& functor, auto&&... args)
-				{
-					if (old.*proj == new_.*proj)
-						return;
+			auto update = [&old = m_shader.layout, &new_ = new_layout](
+							  auto&& proj, auto&& functor, auto&&... args)
+			{
+				if (old.*proj == new_.*proj)
+					return;
 
-					functor(new_.*proj, args...);
+				functor(new_.*proj, args...);
 
-					old.*proj = new_.*proj;
-				};
+				old.*proj = new_.*proj;
+			};
 
 			auto& enable = gl.Enable;
 			auto& disable = gl.Disable;
@@ -239,18 +243,17 @@ export namespace Nyaanwork::HighOpenGL::Core330
 					if (compare_factors(old.color, new_.color)
 						|| compare_factors(old.alpha, new_.alpha))
 					{
-						gl.BlendFuncSeparate(
-							to_gl(new_.color.factor.src), to_gl(new_.color.factor.dst),
-							to_gl(new_.alpha.factor.src), to_gl(new_.alpha.factor.dst)
-						);
+						gl.BlendFuncSeparate(to_gl(new_.color.factor.src),
+											 to_gl(new_.color.factor.dst),
+											 to_gl(new_.alpha.factor.src),
+											 to_gl(new_.alpha.factor.dst));
 					}
 
 					if (old.color.operation != new_.color.operation
 						|| old.alpha.operation != new_.alpha.operation)
 					{
-						gl.BlendEquationSeparate(
-							to_gl(new_.color.operation), to_gl(new_.alpha.operation)
-						);
+						gl.BlendEquationSeparate(to_gl(new_.color.operation),
+												 to_gl(new_.alpha.operation));
 					}
 
 					old = new_;
@@ -289,66 +292,68 @@ export namespace Nyaanwork::HighOpenGL::Core330
 					auto& old = *m_shader.layout.stencil;
 					auto& new_ = *new_layout.stencil;
 
-					auto set_for_face =
-						[&old, &new_, &gl](GLenum face, auto&& proj, const auto& cache)
+					auto set_for_face = [&old, &new_, &gl](GLenum face, auto&& proj,
+														   const auto& cache)
+					{
+						auto& old_ops = old.*proj;
+						auto& new_ops = new_.*proj;
+
+						if (old_ops.fail != new_ops.fail
+							|| old_ops.pass != new_ops.pass
+							|| old_ops.depth_fail != new_ops.depth_fail)
 						{
-							auto& old_ops = old.*proj;
-							auto& new_ops = new_.*proj;
+							gl.StencilOpSeparate(face, to_gl(new_ops.fail),
+												 to_gl(new_ops.depth_fail),
+												 to_gl(new_ops.pass));
+						}
+					};
 
-							if (old_ops.fail != new_ops.fail
-								|| old_ops.pass != new_ops.pass
-								|| old_ops.depth_fail != new_ops.depth_fail)
-							{
-								gl.StencilOpSeparate(
-									face,
-									to_gl(new_ops.fail), to_gl(new_ops.depth_fail),
-									to_gl(new_ops.pass)
-								);
-							}
-						};
-
-					set_for_face(GL_FRONT, &L::Stencil::front, m_stencil.front.reference);
-					set_for_face(GL_BACK, &L::Stencil::back, m_stencil.back.reference);
+					set_for_face(GL_FRONT, &L::Stencil::front,
+								 m_stencil.front.reference);
+					set_for_face(GL_BACK, &L::Stencil::back,
+								 m_stencil.back.reference);
 
 					old = new_;
 				}
 			}
 
-			update(&L::polygon_mode, [&gl, &new_=new_layout, this](PolygonMode mode)
-			{
-				gl.PolygonMode(GL_FRONT_AND_BACK, to_gl(mode));
-				switch (mode)
-				{
-				case PolygonMode::line:
-					if (m_shader.line_width != new_.line_width)
-						gl.LineWidth(m_shader.line_width = new_.line_width);
-					break;
-				case PolygonMode::point:
-					if (m_shader.point_size != new_.point_size)
-						gl.PointSize(m_shader.point_size = new_.point_size);
-					break;
+			update(&L::polygon_mode,
+				   [&gl, &new_ = new_layout, this](PolygonMode mode)
+				   {
+					   gl.PolygonMode(GL_FRONT_AND_BACK, to_gl(mode));
+					   switch (mode)
+					   {
+					   case PolygonMode::line:
+						   if (m_shader.line_width != new_.line_width)
+							   gl.LineWidth(m_shader.line_width = new_.line_width);
+						   break;
+					   case PolygonMode::point:
+						   if (m_shader.point_size != new_.point_size)
+							   gl.PointSize(m_shader.point_size = new_.point_size);
+						   break;
 
-				default:
-					break;
-				}
-			});
+					   default:
+						   break;
+					   }
+				   });
 
-			update(&L::front_face, [&gl](FrontFace face)
-				{ gl.FrontFace(to_gl(face)); });
+			update(&L::front_face,
+				   [&gl](FrontFace face) { gl.FrontFace(to_gl(face)); });
 
-			update(&L::cull_mode, [&gl, &enable, &disable, this](CullMode mode)
-			{
-				switch (mode)
-				{
-				case CullMode::none:
-					disable(GL_CULL_FACE);
-					break;
-				default:
-					enable(GL_CULL_FACE);
-					gl.CullFace(to_gl(mode));
-					break;
-				}
-			});
+			update(&L::cull_mode,
+				   [&gl, &enable, &disable, this](CullMode mode)
+				   {
+					   switch (mode)
+					   {
+					   case CullMode::none:
+						   disable(GL_CULL_FACE);
+						   break;
+					   default:
+						   enable(GL_CULL_FACE);
+						   gl.CullFace(to_gl(mode));
+						   break;
+					   }
+				   });
 
 			m_shader.layout.vertex_descriptor = new_layout.vertex_descriptor;
 
@@ -369,16 +374,17 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		Shader::Program& operator*() noexcept(!is_debug)
-			{ return *m_shader.program; }
+		{ return *m_shader.program; }
 
 		Shader::Program* operator->() noexcept(!is_debug)
-			{ return m_shader.program.ptr(); }
+		{ return m_shader.program.ptr(); }
 
 		void blend_constant(Asset::Pixels::RGBA color)
 		{
 			if (color != m_blend_constant)
 			{
-				auto [r, g, b, a] = static_cast<vec4<GLfloat>>(m_blend_constant = color);
+				auto [r, g, b, a]
+					= static_cast<vec4<GLfloat>>(m_blend_constant = color);
 				m_gl->BlendColor(r, g, b, a);
 			}
 		}
@@ -423,11 +429,11 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			auto compare = [&stencil](const auto& cache)
 			{
 				auto compare = [](const auto& opt, const auto& cache)
-					{ return opt && *opt != cache; };
+				{ return opt && *opt != cache; };
 
 				return compare(stencil.compare, cache.compare)
-					|| compare(stencil.reference, cache.reference)
-					|| compare(stencil.compare_mask, cache.compare_mask);
+					   || compare(stencil.reference, cache.reference)
+					   || compare(stencil.compare_mask, cache.compare_mask);
 			};
 
 			auto copy_to = [&stencil](auto& cache)
@@ -443,14 +449,12 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				copy_if(stencil.compare_mask, cache.compare_mask);
 			};
 
-			auto set =
-				[&set=m_gl->StencilFuncSeparate](GLenum faces, const auto& cache)
-				{
-					set(
-						faces, to_gl(cache.compare),
-						cache.reference, cache.compare_mask
-					);
-				};
+			auto set
+				= [&set = m_gl->StencilFuncSeparate](GLenum faces, const auto& cache)
+			{
+				set(faces, to_gl(cache.compare), cache.reference,
+					cache.compare_mask);
+			};
 
 			using T = FlagTraits<StencilFace>;
 			using M = T::MaskType;
@@ -508,15 +512,15 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		template<typename Type>
 		void bind_uniform_buffer(UniformBuffer<Type>& buffer,
 								 u8 slot) noexcept(noexcept(buffer.bind(slot)))
-			{ bind_uniform_buffer(PtrContainer(buffer), slot); }
+		{ bind_uniform_buffer(PtrContainer(buffer), slot); }
 
 		template<typename Type>
 		void bind_uniform_buffer(UniformBuffer<Type>* buffer,
 								 u8 slot) noexcept(noexcept(buffer->bind(slot)))
-			{ bind_uniform_buffer(PtrContainer(buffer), slot); }
+		{ bind_uniform_buffer(PtrContainer(buffer), slot); }
 
-		void bind_uniform_buffer(u8 slot)
-				noexcept(!Context::dynamic_limits_mode && !is_debug)
+		void bind_uniform_buffer(u8 slot) noexcept(!Context::dynamic_limits_mode
+												   && !is_debug)
 		{
 			check_uniform_slot(*m_context, slot);
 
@@ -540,8 +544,9 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		template<typename Type>
-		void bind_texture_2d(PtrContainer<Texture2D<Type>> texture, u8 slot)
-				noexcept(noexcept(texture->template bind<true>(slot)))
+		void bind_texture_2d(
+			PtrContainer<Texture2D<Type>> texture,
+			u8 slot) noexcept(noexcept(texture->template bind<true>(slot)))
 		{
 			if constexpr (is_debug)
 				if (!texture) NYAAN_UNLIK
@@ -567,16 +572,17 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		template<typename Type>
-		void bind_texture_2d(Texture2D<Type>& texture, u8 slot)
-				noexcept(noexcept(texture.template bind<true>(slot)))
-			{ bind_texture_2d(PtrContainer(texture), slot); }
+		void bind_texture_2d(Texture2D<Type>& texture, u8 slot) noexcept(
+			noexcept(texture.template bind<true>(slot)))
+		{ bind_texture_2d(PtrContainer(texture), slot); }
 
 		template<typename Type>
-		void bind_texture_2d(Texture2D<Type>* texture, u8 slot)
-				noexcept(noexcept(texture->template bind<true>(slot)))
-			{ bind_texture_2d(PtrContainer(texture), slot); }
+		void bind_texture_2d(Texture2D<Type>* texture, u8 slot) noexcept(
+			noexcept(texture->template bind<true>(slot)))
+		{ bind_texture_2d(PtrContainer(texture), slot); }
 
-		void bind_texture_2d(u8 slot) noexcept(!Context::dynamic_limits_mode && !is_debug)
+		void bind_texture_2d(u8 slot) noexcept(!Context::dynamic_limits_mode
+											   && !is_debug)
 		{
 			check_texture_slot(*m_context, slot);
 
@@ -601,8 +607,9 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		template<typename Vertex, typename Index, bool dynamic>
-		void bind_mesh(PtrContainer<MeshWithIndex<Vertex, Index, dynamic>> mesh)
-				noexcept(!is_debug)
+		void
+		bind_mesh(PtrContainer<MeshWithIndex<Vertex, Index, dynamic>> mesh) noexcept(
+			!is_debug)
 		{
 			if constexpr (is_debug)
 				if (!mesh) NYAAN_UNLIK
@@ -613,8 +620,10 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			if (m_mesh.mesh != new_mesh)
 			{
 				if constexpr (is_debug)
-					if (m_shader.layout.vertex_descriptor != mesh->vertex_descriptor())
-						throw Error::Exception("vertex_descriptor", Error::Code::not_valid);
+					if (m_shader.layout.vertex_descriptor
+						!= mesh->vertex_descriptor())
+						throw Error::Exception("vertex_descriptor",
+											   Error::Code::not_valid);
 
 				mesh->bind();
 				m_mesh.mesh = new_mesh;
@@ -625,16 +634,18 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		template<typename Vertex, typename Index, bool dynamic>
-		void bind_mesh(MeshWithIndex<Vertex, Index, dynamic>& mesh) noexcept(!is_debug)
-			{ bind_mesh(PtrContainer(mesh)); }
+		void
+		bind_mesh(MeshWithIndex<Vertex, Index, dynamic>& mesh) noexcept(!is_debug)
+		{ bind_mesh(PtrContainer(mesh)); }
 
 		template<typename Vertex, typename Index, bool dynamic>
-		void bind_mesh(MeshWithIndex<Vertex, Index, dynamic>* mesh) noexcept(!is_debug)
-			{ bind_mesh(PtrContainer(mesh)); }
+		void
+		bind_mesh(MeshWithIndex<Vertex, Index, dynamic>* mesh) noexcept(!is_debug)
+		{ bind_mesh(PtrContainer(mesh)); }
 
 		template<typename Vertex, bool dynamic>
-		void bind_mesh(PtrContainer<MeshWithoutIndex<Vertex,
-													 dynamic>> mesh) noexcept(!is_debug)
+		void bind_mesh(
+			PtrContainer<MeshWithoutIndex<Vertex, dynamic>> mesh) noexcept(!is_debug)
 		{
 			if constexpr (is_debug)
 				if (!mesh) NYAAN_UNLIK
@@ -645,8 +656,10 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			if (m_mesh.mesh != new_mesh)
 			{
 				if constexpr (is_debug)
-					if (m_shader.layout.vertex_descriptor != mesh->vertex_descriptor())
-						throw Error::Exception("vertex_descriptor", Error::Code::not_valid);
+					if (m_shader.layout.vertex_descriptor
+						!= mesh->vertex_descriptor())
+						throw Error::Exception("vertex_descriptor",
+											   Error::Code::not_valid);
 
 				mesh->bind();
 				m_mesh.mesh = new_mesh;
@@ -658,11 +671,11 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		template<typename Vertex, bool dynamic>
 		void bind_mesh(MeshWithoutIndex<Vertex, dynamic>& mesh) noexcept(!is_debug)
-			{ bind_mesh(PtrContainer(mesh)); }
+		{ bind_mesh(PtrContainer(mesh)); }
 
 		template<typename Vertex, bool dynamic>
 		void bind_mesh(MeshWithoutIndex<Vertex, dynamic>* mesh) noexcept(!is_debug)
-			{ bind_mesh(PtrContainer(mesh)); }
+		{ bind_mesh(PtrContainer(mesh)); }
 
 		void bind_mesh() noexcept
 		{
@@ -687,17 +700,14 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 			if (m_mesh.index_type)
 			{
-				gl.DrawElementsInstanced(
-					m_mesh.topology,
-					count.value_or(m_mesh.count), *m_mesh.index_type,
-					nullptr, instances
-				);
+				gl.DrawElementsInstanced(m_mesh.topology,
+										 count.value_or(m_mesh.count),
+										 *m_mesh.index_type, nullptr, instances);
 			}
 			else
 			{
-				gl.DrawArraysInstanced(
-					m_mesh.topology, 0, count.value_or(m_mesh.count), instances
-				);
+				gl.DrawArraysInstanced(m_mesh.topology, 0,
+									   count.value_or(m_mesh.count), instances);
 			}
 		}
 
@@ -723,7 +733,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			WindowSystem::Backends::Base::Window::Resolution resolution = {0, 0};
 		} m_viewport;
 
-		Asset::Pixels::RGBA m_blend_constant = Asset::Colors<Asset::Pixels::RGBA>::null;
+		Asset::Pixels::RGBA m_blend_constant
+			= Asset::Colors<Asset::Pixels::RGBA>::null;
 		GLuint m_framebuffer = 0;
 
 		struct
@@ -745,7 +756,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		struct
 		{
-			struct {
+			struct
+			{
 				DepthStencilCompare compare = DepthStencilCompare::always;
 				u8 reference = 0;
 				u8 compare_mask = 0xFF;

@@ -98,9 +98,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		auto& i = *m_instance;
 		auto& net_wm = i.atoms().net_wm;
 
-		auto [r, atoms] =
-			W::get_property<::XCB::Atom>(i.xconnection(),
-										 xwindow(), net_wm.state);
+		auto [r, atoms]
+			= W::get_property<::XCB::Atom>(i.xconnection(), xwindow(), net_wm.state);
 
 		bool minimized = false;
 		for (auto& atom : atoms)
@@ -247,8 +246,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		signal_send<Slots::drop_done>(*this);
 	}
 
-	auto Window::drop_data() const -> Opt<DropBuffer>
-		{ return m_drop_buffer; }
+	auto Window::drop_data() const -> Opt<DropBuffer> { return m_drop_buffer; }
 
 	void Window::handle_record_new_string(Str&& text)
 	{

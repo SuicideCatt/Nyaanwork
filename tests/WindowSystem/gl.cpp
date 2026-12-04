@@ -26,7 +26,7 @@ int main(int argc, char** argv)
 	auto& display = displays[primary];
 
 	vec2<u16> res = {640, 640};
-	auto pos = vec2<i16>((display.resolution-res)/2_u16) + display.position;
+	auto pos = vec2<i16>((display.resolution - res) / 2_u16) + display.position;
 
 	using Win = WindowSystem::Window;
 	Win::Info window_info = {
@@ -49,14 +49,14 @@ int main(int argc, char** argv)
 	auto window2 = instance->create_window(window_info);
 	auto glsurf2 = window2->create_opengl_surface(gli);
 
-	auto key_focused = [](Win& win) noexcept
-		{ std::println("{}: key focused", win.title()); };
-	auto key_unfocused = [](Win& win) noexcept
-		{ std::println("{}: key unfocused", win.title()); };
-	auto mouse_focused = [](Win& win) noexcept
-		{ std::println("{}: mouse focused", win.title()); };
+	auto key_focused
+		= [](Win& win) noexcept { std::println("{}: key focused", win.title()); };
+	auto key_unfocused
+		= [](Win& win) noexcept { std::println("{}: key unfocused", win.title()); };
+	auto mouse_focused
+		= [](Win& win) noexcept { std::println("{}: mouse focused", win.title()); };
 	auto mouse_unfocused = [](Win& win) noexcept
-		{ std::println("{}: mouse unfocused", win.title()); };
+	{ std::println("{}: mouse unfocused", win.title()); };
 
 	window1->signal_connect<Win::Slots::focus_gained>(key_focused);
 	window1->signal_connect<Win::Slots::focus_lost>(key_unfocused);
@@ -84,9 +84,7 @@ int main(int argc, char** argv)
 	window1->show_mouse(false);
 
 	struct State
-	{
-		bool press = false, hold = false, release = false;
-	};
+	{ bool press = false, hold = false, release = false; };
 	std::unordered_map<Key, State> keyboard;
 	std::unordered_map<Button, State> mouse;
 

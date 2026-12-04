@@ -2,8 +2,8 @@ module;
 
 #include <Core/Defines.hpp>
 
-#include <windows.h>
 #include <psapi.h>
+#include <windows.h>
 
 #include <algorithm>
 #include <atomic>
@@ -17,7 +17,7 @@ import :decl;
 
 import Nyaanwork.Core.Types;
 
-#define FUNC_NAME      Nyaanwork_WindowSystem_Backends_Windows_SAFETY
+#define FUNC_NAME Nyaanwork_WindowSystem_Backends_Windows_SAFETY
 #define FUNC_NAME_STR "Nyaanwork_WindowSystem_Backends_Windows_SAFETY"
 
 namespace Nyaanwork::WindowSystem::Backends::Windows
@@ -25,8 +25,9 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 	export class SAFETY;
 }
 
-extern "C" __attribute__((dllexport))
-	Nyaanwork::WindowSystem::Backends::Windows::SAFETY* FUNC_NAME();
+extern "C"
+	__attribute__((dllexport)) Nyaanwork::WindowSystem::Backends::Windows::SAFETY*
+	FUNC_NAME();
 
 export namespace Nyaanwork::WindowSystem::Backends::Windows
 {
@@ -35,8 +36,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 		HINSTANCE modules[1];
 		DWORD size = 1;
 
-		auto res = EnumProcessModules(GetCurrentProcess(),
-									  modules, sizeof(modules), &size);
+		auto res = EnumProcessModules(GetCurrentProcess(), modules, sizeof(modules),
+									  &size);
 		if (!res) NYAAN_UNLIK
 			throw Error::Exception(Error::Code::cannot_enumarate_modules);
 
@@ -122,10 +123,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 			if (!m_work) NYAAN_UNLIK
 				throw Error::Exception(Error::Code::safety_not_inited);
 
-			return {
-				&m_mutex,
-				&m_raw_input_buffer
-			};
+			return {&m_mutex, &m_raw_input_buffer};
 		}
 
 	private:
@@ -172,8 +170,9 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 	};
 }
 
-extern "C" __attribute__((dllexport))
-	Nyaanwork::WindowSystem::Backends::Windows::SAFETY* FUNC_NAME()
+extern "C"
+	__attribute__((dllexport)) Nyaanwork::WindowSystem::Backends::Windows::SAFETY*
+	FUNC_NAME()
 {
 	static Nyaanwork::WindowSystem::Backends::Windows::SAFETY safety;
 	return &safety;

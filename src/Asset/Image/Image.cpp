@@ -30,13 +30,13 @@ export namespace Nyaanwork::Asset
 
 		Image(vec2<u16> resolution = {0, 0},
 			  _Pixel color = Colors<_Pixel>::null) noexcept
-			: m_resolution(resolution),
-			  m_memory(resolution.x * resolution.y, color) {}
+			: m_resolution(resolution), m_memory(resolution.x * resolution.y, color)
+		{}
 
 		template<typename Itr>
-		requires (std::same_as<typename std::iterator_traits<Itr>::value_type, _Pixel>)
-		Image(vec2<u16> resolution, Itr begin, Itr end)
-			: m_resolution(resolution)
+			requires(
+				std::same_as<typename std::iterator_traits<Itr>::value_type, _Pixel>)
+		Image(vec2<u16> resolution, Itr begin, Itr end) : m_resolution(resolution)
 		{
 			m_memory = {begin, end};
 
@@ -56,7 +56,8 @@ export namespace Nyaanwork::Asset
 		}
 
 		Image(vec2<u16> resolution, std::initializer_list<_Pixel> memory)
-			: Image(resolution, std::span(memory)) {}
+			: Image(resolution, std::span(memory))
+		{}
 
 		Image(const Image&) = default;
 		Image& operator=(const Image&) = default;
@@ -66,7 +67,7 @@ export namespace Nyaanwork::Asset
 
 		template<Pixels::is_pixel OthPixel>
 		Image(const Image<OthPixel>& oth) noexcept
-			{ *this = oth; }
+		{ *this = oth; }
 
 		template<Pixels::is_pixel OthPixel>
 		Image& operator=(const Image<OthPixel>& oth) noexcept
@@ -78,83 +79,58 @@ export namespace Nyaanwork::Asset
 			return *this;
 		}
 
-		bool empty() NYAAN_CNOEX
-			{ return m_memory.empty(); }
+		bool empty() NYAAN_CNOEX { return m_memory.empty(); }
 
-		usize size() NYAAN_CNOEX
-			{ return m_memory.size(); }
+		usize size() NYAAN_CNOEX { return m_memory.size(); }
+		vec2<u16> resolution() NYAAN_CNOEX { return m_resolution; }
 
-		vec2<u16> resolution() NYAAN_CNOEX
-			{ return m_resolution; }
+		_Pixel* data() noexcept { return m_memory.data(); }
+		const _Pixel* data() NYAAN_CNOEX { return m_memory.data(); }
 
-		_Pixel* data() noexcept
-			{ return m_memory.data(); }
-		const _Pixel* data() NYAAN_CNOEX
-			{ return m_memory.data(); }
-
-		_Pixel& at(usize i) noexcept
-			{ return m_memory[i]; }
-		const _Pixel& at(usize i) NYAAN_CNOEX
-			{ return m_memory[i]; }
+		_Pixel& at(usize i) noexcept { return m_memory[i]; }
+		const _Pixel& at(usize i) NYAAN_CNOEX { return m_memory[i]; }
 
 		_Pixel& at(u16 x, u16 y) noexcept
 		{
 			return at(static_cast<usize>(x)
-						+ (static_cast<usize>(y) * m_resolution.x));
+					  + (static_cast<usize>(y) * m_resolution.x));
 		}
 		const _Pixel& at(u16 x, u16 y) NYAAN_CNOEX
 		{
 			return at(static_cast<usize>(x)
-						+ (static_cast<usize>(y) * m_resolution.x));
+					  + (static_cast<usize>(y) * m_resolution.x));
 		}
 
 		_Pixel& at(vec2<u16> position) noexcept
-			{ return at(position.x, position.y); }
+		{ return at(position.x, position.y); }
 		const _Pixel& at(vec2<u16> position) NYAAN_CNOEX
-			{ return at(position.x, position.y); }
+		{ return at(position.x, position.y); }
 
-		_Pixel& operator[](usize i) noexcept
-			{ return at(i); }
-		const _Pixel& operator[](usize i) NYAAN_CNOEX
-			{ return at(i); }
+		_Pixel& operator[](usize i) noexcept { return at(i); }
+		const _Pixel& operator[](usize i) NYAAN_CNOEX { return at(i); }
 
-		_Pixel& operator[](u16 x, u16 y) noexcept
-			{ return at(x, y); }
-		const _Pixel& operator[](u16 x, u16 y) NYAAN_CNOEX
-			{ return at(x, y); }
+		_Pixel& operator[](u16 x, u16 y) noexcept { return at(x, y); }
+		const _Pixel& operator[](u16 x, u16 y) NYAAN_CNOEX { return at(x, y); }
 
-		_Pixel& operator[](vec2<u16> position) noexcept
-			{ return at(position); }
+		_Pixel& operator[](vec2<u16> position) noexcept { return at(position); }
 		const _Pixel& operator[](vec2<u16> position) NYAAN_CNOEX
-			{ return at(position); }
+		{ return at(position); }
 
-		iterator begin() noexcept
-			{ return m_memory.begin(); }
-		iterator end() noexcept
-			{ return m_memory.end(); }
+		iterator begin() noexcept { return m_memory.begin(); }
+		iterator end() noexcept { return m_memory.end(); }
 
-		const_iterator begin() NYAAN_CNOEX
-			{ return m_memory.begin(); }
-		const_iterator end() NYAAN_CNOEX
-			{ return m_memory.end(); }
-		const_iterator cbegin() NYAAN_CNOEX
-			{ return begin(); }
-		const_iterator cend() NYAAN_CNOEX
-			{ return end(); }
+		const_iterator begin() NYAAN_CNOEX { return m_memory.begin(); }
+		const_iterator end() NYAAN_CNOEX { return m_memory.end(); }
+		const_iterator cbegin() NYAAN_CNOEX { return begin(); }
+		const_iterator cend() NYAAN_CNOEX { return end(); }
 
-		reverse_iterator rbegin() noexcept
-			{ return m_memory.rbegin(); }
-		reverse_iterator rend() noexcept
-			{ return m_memory.rend(); }
+		reverse_iterator rbegin() noexcept { return m_memory.rbegin(); }
+		reverse_iterator rend() noexcept { return m_memory.rend(); }
 
-		const_reverse_iterator rbegin() NYAAN_CNOEX
-			{ return m_memory.rbegin(); }
-		const_reverse_iterator rend() NYAAN_CNOEX
-			{ return m_memory.rend(); }
-		const_reverse_iterator crbegin() NYAAN_CNOEX
-			{ return m_memory.crbegin(); }
-		const_reverse_iterator crend() NYAAN_CNOEX
-			{ return m_memory.crend(); }
+		const_reverse_iterator rbegin() NYAAN_CNOEX { return m_memory.rbegin(); }
+		const_reverse_iterator rend() NYAAN_CNOEX { return m_memory.rend(); }
+		const_reverse_iterator crbegin() NYAAN_CNOEX { return m_memory.crbegin(); }
+		const_reverse_iterator crend() NYAAN_CNOEX { return m_memory.crend(); }
 
 	private:
 		vec2<u16> m_resolution;

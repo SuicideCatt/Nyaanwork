@@ -19,13 +19,15 @@ import Nyaanwork.WindowSystem;
 
 export namespace Nyaanwork::Input::Codes
 {
-	using WindowSystem::Codes::Key;
 	using WindowSystem::Codes::Button;
+	using WindowSystem::Codes::Key;
 
 	enum class Mouse : u8
 	{
+		// clang-format off
 		x, y,
 		wheel_x, wheel_y,
+		// clang-format on
 	};
 
 	template<typename C>
@@ -60,9 +62,11 @@ export namespace Nyaanwork::Input
 		constexpr Action() = default;
 
 		template<Codes::is_code... Codes>
-		requires (sizeof...(Codes) > 0 || sizeof...(Codes) <= max_combination_size)
+			requires(sizeof...(Codes) > 0
+					 || sizeof...(Codes) <= max_combination_size)
 		constexpr Action(Codes... codes)
-			: combination({codes...}), size(sizeof...(Codes)) {}
+			: combination({codes...}), size(sizeof...(Codes))
+		{}
 
 		constexpr Action(const Action&) = default;
 		constexpr Action& operator=(const Action&) = default;
@@ -79,8 +83,8 @@ export namespace Nyaanwork::Input
 		constexpr AxisParam() = default;
 
 		template<Codes::is_axis_code Codes>
-		constexpr AxisParam(Codes code, _Type value)
-			: value(value), code(code) {}
+		constexpr AxisParam(Codes code, _Type value) : value(value), code(code)
+		{}
 
 		constexpr AxisParam(const AxisParam&) = default;
 		constexpr AxisParam& operator=(const AxisParam&) = default;
@@ -98,7 +102,8 @@ export namespace Nyaanwork::Input
 		constexpr Axis() = default;
 
 		template<std::same_as<Param>... Params>
-		requires (sizeof...(Params) > 0 || sizeof...(Params) <= max_combination_size)
+			requires(sizeof...(Params) > 0
+					 || sizeof...(Params) <= max_combination_size)
 		constexpr Axis(Params... values)
 			: combination({values...}), size(sizeof...(Params))
 		{
@@ -128,9 +133,7 @@ export namespace Nyaanwork::Input
 	{
 	public:
 		struct Action
-		{
-			bool press = false, hold = false, release = false;
-		};
+		{ bool press = false, hold = false, release = false; };
 
 		template<typename Type>
 		using Axis = Input::Axis<Type>::Type;
@@ -144,9 +147,9 @@ export namespace Nyaanwork::Input
 		HLI() = default;
 
 		bool binary_state(Codes::Key key) const
-			{ return m_input_state.window.key(key); }
+		{ return m_input_state.window.key(key); }
 		bool binary_state(Codes::Button button) const
-			{ return m_input_state.window.button(button); }
+		{ return m_input_state.window.button(button); }
 
 		Action state(Codes::Key key)
 		{
@@ -161,27 +164,22 @@ export namespace Nyaanwork::Input
 			return a;
 		}
 
-		vec2<f32> position() const
-			{ return m_input_state.window.position(); }
-		vec2<f32> motion() const
-			{ return m_input_state.window.motion(); }
-		vec2<f32> wheel() const
-			{ return m_input_state.window.wheel(); }
+		vec2<f32> position() const { return m_input_state.window.position(); }
+		vec2<f32> motion() const { return m_input_state.window.motion(); }
+		vec2<f32> wheel() const { return m_input_state.window.wheel(); }
 
 		bool is_pen_on_surface() const
-			{ return m_input_state.window.is_pen_on_surface(); }
-		f32 pen_pressure() const
-			{ return m_input_state.window.pen_pressure(); }
+		{ return m_input_state.window.is_pen_on_surface(); }
+		f32 pen_pressure() const { return m_input_state.window.pen_pressure(); }
 		vec2<f32> pen_tilt_degrees() const
-			{ return m_input_state.window.pen_tilt_degrees(); }
+		{ return m_input_state.window.pen_tilt_degrees(); }
 		vec2<f32> pen_tilt_radians() const
-			{ return m_input_state.window.pen_tilt_radians(); }
+		{ return m_input_state.window.pen_tilt_radians(); }
 
-		RecordedString string() const
-			{ return m_input_state.window.string(); }
+		RecordedString string() const { return m_input_state.window.string(); }
 
 		template<std::same_as<Input::Action>... Binds>
-		requires (sizeof...(Binds) <= max_combinations_count)
+			requires(sizeof...(Binds) <= max_combinations_count)
 		void action_add(const Str& name, Binds... binds);
 		void action_remove(const Str& name) noexcept;
 
@@ -192,7 +190,7 @@ export namespace Nyaanwork::Input
 
 		template<is_axis_type<Axis1D, Axis2D> AxisType,
 				 std::same_as<Input::Axis<AxisType>>... Binds>
-		requires (sizeof...(Binds) <= max_combinations_count)
+			requires(sizeof...(Binds) <= max_combinations_count)
 		void axis_add(const Str& name, Binds... binds);
 		template<is_axis_type<Axis1D, Axis2D> AxisType>
 		void axis_remove(const Str& name);
@@ -231,11 +229,12 @@ export namespace Nyaanwork::Input
 			-> ClearType<decltype(cont[""])>&;
 
 		auto action_axis_slot(auto& cont, const Str& name, usize slot,
-					std::source_location src = std::source_location::current())
+							  std::source_location src
+							  = std::source_location::current())
 			-> ClearType<decltype(cont[""].combinations[0])>;
-		auto action_axis_slot(auto& cont, const Str& name, usize slot,
-					const auto& bind,
-					std::source_location src = std::source_location::current())
+		auto
+		action_axis_slot(auto& cont, const Str& name, usize slot, const auto& bind,
+						 std::source_location src = std::source_location::current())
 			-> ClearType<decltype(cont[""])>&;
 
 		auto action_axis(auto& cont, const Str& name,
@@ -266,7 +265,8 @@ export namespace Nyaanwork::Input
 		} m_state;
 
 		std::unordered_map<Str, ActionCont> m_actions;
-		struct {
+		struct
+		{
 			std::unordered_map<Str, AxisCont<Axis1D>> d1;
 			std::unordered_map<Str, AxisCont<Axis2D>> d2;
 			// std::unordered_map<Str, AxisCont<Axis3D>> d3;

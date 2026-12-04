@@ -5,7 +5,7 @@ module;
 #include <Nyaanwork/WindowSystem.hpp>
 
 #ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
-#include <vulkan/vulkan.hpp>
+	#include <vulkan/vulkan.hpp>
 #endif
 
 #include <mutex>
@@ -33,6 +33,7 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 {
 	enum class Slots
 	{
+		// clang-format off
 		moved, resized, should_close,
 		focus_gained, focus_lost,
 		mouse_enter, mouse_leave,
@@ -40,11 +41,13 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 
 		drop_begin, drop_done, drop_cancel,
 		drop_uri, drop_text,
+		// clang-format on
 	};
 
 	enum class DropDataType
 	{
-		uri, text
+		uri,
+		text
 	};
 
 	enum class WindowState : u16
@@ -79,43 +82,39 @@ export namespace Nyaanwork
 	{
 		static constexpr bool is_bit_type = true;
 
-		static constexpr Flags main_state =
-			Type::should_close | Type::fullscreen
-			| Type::borderless | Type::resizable;
-		static constexpr Flags focus =
-			Type::focus_keyboard | Type::focus_mouse;
-		static constexpr Flags mouse =
-			Type::mouse_grab | Type::mouse_show | Type::mouse_centralize;
+		static constexpr Flags main_state = Type::should_close | Type::fullscreen
+											| Type::borderless | Type::resizable;
+		static constexpr Flags focus = Type::focus_keyboard | Type::focus_mouse;
+		static constexpr Flags mouse
+			= Type::mouse_grab | Type::mouse_show | Type::mouse_centralize;
 
-		static constexpr Flags all =
-			main_state | focus | Type::minimized | mouse | Type::string_recording;
+		static constexpr Flags all
+			= main_state | focus | Type::minimized | mouse | Type::string_recording;
 	};
 }
 
 export namespace Nyaanwork::WindowSystem::Backends::Base
 {
 	class Window
-		: public SyncedSignalsSender<Slots,
-					SlotInfo<Slots::moved, false, Window&, WindowPosition>,
-					SlotInfo<Slots::resized, false, Window&, WindowResolution>,
-					SlotInfo<Slots::should_close, false, Window&>,
-					SlotInfo<Slots::focus_gained, true, Window&>,
-					SlotInfo<Slots::focus_lost, true, Window&>,
-					SlotInfo<Slots::mouse_enter, true, Window&>,
-					SlotInfo<Slots::mouse_leave, true, Window&>,
-					SlotInfo<Slots::minimized, true, Window&>,
-					SlotInfo<Slots::unminimized, true, Window&>,
-					SlotInfo<Slots::drop_begin, false, Window&, DropDataType>,
-					SlotInfo<Slots::drop_cancel, false, Window&>,
-					SlotInfo<Slots::drop_uri, false, Window&,
-							   const std::vector<Str>&>,
-					SlotInfo<Slots::drop_text, false,
-							   Window&, const Str&>,
-					SlotInfo<Slots::drop_done, false, Window&>>
+		: public SyncedSignalsSender<
+			  Slots, SlotInfo<Slots::moved, false, Window&, WindowPosition>,
+			  SlotInfo<Slots::resized, false, Window&, WindowResolution>,
+			  SlotInfo<Slots::should_close, false, Window&>,
+			  SlotInfo<Slots::focus_gained, true, Window&>,
+			  SlotInfo<Slots::focus_lost, true, Window&>,
+			  SlotInfo<Slots::mouse_enter, true, Window&>,
+			  SlotInfo<Slots::mouse_leave, true, Window&>,
+			  SlotInfo<Slots::minimized, true, Window&>,
+			  SlotInfo<Slots::unminimized, true, Window&>,
+			  SlotInfo<Slots::drop_begin, false, Window&, DropDataType>,
+			  SlotInfo<Slots::drop_cancel, false, Window&>,
+			  SlotInfo<Slots::drop_uri, false, Window&, const std::vector<Str>&>,
+			  SlotInfo<Slots::drop_text, false, Window&, const Str&>,
+			  SlotInfo<Slots::drop_done, false, Window&>>
 	{
 	public:
-		using SyncedSignalsSender::Slots;
 		using SyncedSignalsSender::SignalPosition;
+		using SyncedSignalsSender::Slots;
 		using DropDataType = Base::DropDataType;
 		using RecordedString = WindowInputState::Keyboard::RecordedString;
 
@@ -126,15 +125,16 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		{
 			Str title = "No name";
 
-			struct {
+			struct
+			{
 
 				Position position;
 
 				struct
 				{
 					Resolution min = {1, 1};
-					Resolution max =
-						Resolution(limits<Resolution::value_type>::max());
+					Resolution max
+						= Resolution(limits<Resolution::value_type>::max());
 
 					Resolution value;
 				} resolution;
@@ -155,6 +155,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 
 		enum class Cursor : u8
 		{
+			// clang-format off
 			default_,
 			progress, wait,
 			text, vertical_text,
@@ -177,6 +178,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 			all_scroll,
 
 			zoom_in, zoom_out,
+			// clang-format on
 		};
 
 		Window(const Window&) = delete;
@@ -192,10 +194,10 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		Str title() const;
 		void title(Str title);
 
-		#ifdef NYAANWORK_ASSET_IMAGE
+#ifdef NYAANWORK_ASSET_IMAGE
 		Asset::Image<Asset::Pixels::RGBA> icon() const;
 		void icon(Asset::Image<Asset::Pixels::RGBA> icon);
-		#endif
+#endif
 
 		Position position() const;
 		void position(Position position);
@@ -263,21 +265,21 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 
 		usize display() const;
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
+#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
 		virtual Ptr<OpenGL::Surface>
-			create_opengl_surface(Ptr<OpenGL::Instance> instance) = 0;
+		create_opengl_surface(Ptr<OpenGL::Instance> instance) = 0;
 		virtual Ptr<OpenGL::SurfaceContext>
-			create_opengl_surface_context(Ptr<OpenGL::Instance> instance,
-										  OpenGL::Context::Profile profile,
-										  vec2<u8> version) = 0;
-		#endif
+		create_opengl_surface_context(Ptr<OpenGL::Instance> instance,
+									  OpenGL::Context::Profile profile,
+									  vec2<u8> version) = 0;
+#endif
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
+#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
 		NYAAN_ND virtual vk::SurfaceKHR
-			create_vulkan_surface(
-				vk::Instance instance,
-				vk::Optional<vk::AllocationCallbacks const> allocator = nullptr) = 0;
-		#endif
+		create_vulkan_surface(vk::Instance instance,
+							  vk::Optional<vk::AllocationCallbacks const> allocator
+							  = nullptr) = 0;
+#endif
 
 	protected:
 		using InputState = WindowInputState;
@@ -310,9 +312,9 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 
 		virtual void title_impl(const Str& title) = 0;
 
-		#ifdef NYAANWORK_ASSET_IMAGE
+#ifdef NYAANWORK_ASSET_IMAGE
 		virtual void icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon) = 0;
-		#endif
+#endif
 
 		virtual void position_impl(Position position) = 0;
 		virtual void resolution_impl(Resolution resolution) = 0;
@@ -333,9 +335,9 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		virtual usize display_impl() const;
 
 		Str p_title;
-		#ifdef NYAANWORK_ASSET_IMAGE
+#ifdef NYAANWORK_ASSET_IMAGE
 		Asset::Image<Asset::Pixels::RGBA> p_icon;
-		#endif
+#endif
 
 		InputState p_input;
 		Flags<State> p_state = State::resizable | State::mouse_show;

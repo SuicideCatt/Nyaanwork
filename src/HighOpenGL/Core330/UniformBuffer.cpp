@@ -19,9 +19,9 @@ import Nyaanwork.HighOpenGL.Exception;
 export namespace Nyaanwork::HighOpenGL::Core330
 {
 	template<typename _Type>
-	#ifndef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
-	requires (sizeof(_Type) <= Context::static_limits.uniform_block_size)
-	#endif
+#ifndef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
+		requires(sizeof(_Type) <= Context::static_limits.uniform_block_size)
+#endif
 	class UniformBuffer
 	{
 	public:
@@ -29,7 +29,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		UniformBuffer() = default;
 
-		UniformBuffer(PtrContainer<Context> context) noexcept(!Context::dynamic_limits_mode)
+		UniformBuffer(PtrContainer<Context> context) noexcept(
+			!Context::dynamic_limits_mode)
 			: m_context(context), m_gl(context->gl())
 		{
 			if constexpr (Context::dynamic_limits_mode)
@@ -38,7 +39,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				if (!(sizeof(Type) <= size))
 				{
 					auto msg = std::format("uniform_block_size: !({} <= {})",
-											sizeof(Type), size);
+										   sizeof(Type), size);
 					throw Error::Exception(msg, Error::Code::limit_exceeded);
 				}
 			}
@@ -55,10 +56,9 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		UniformBuffer& operator=(const UniformBuffer&) = delete;
 
 		UniformBuffer(UniformBuffer&& oth) noexcept
-			: m_context(std::move(oth.m_context)),
-			  m_gl(std::move(oth.m_gl)),
-			  m_id(std::exchange(oth.m_id, 0)),
-			  m_data(std::move(oth.m_data)) {}
+			: m_context(std::move(oth.m_context)), m_gl(std::move(oth.m_gl)),
+			  m_id(std::exchange(oth.m_id, 0)), m_data(std::move(oth.m_data))
+		{}
 
 		UniformBuffer& operator=(UniformBuffer&& oth) noexcept
 		{
@@ -75,14 +75,12 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			return *this;
 		}
 
-		~UniformBuffer()
-			{ destroy(); }
+		~UniformBuffer() { destroy(); }
 
-		PtrContainer<Context> context() NYAAN_CNOEX
-			{ return m_context; }
+		PtrContainer<Context> context() NYAAN_CNOEX { return m_context; }
 
 		bool valid() NYAAN_CNOEX
-			{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
+		{ return m_id != 0 && m_id != static_cast<GLuint>(-1); }
 
 		GLuint get() NYAAN_CNOEX(!is_debug)
 		{
@@ -93,17 +91,13 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			return m_id;
 		}
 
-		Type* operator->() noexcept
-			{ return &m_data; }
+		Type* operator->() noexcept { return &m_data; }
 
-		Type& operator*() noexcept
-			{ return m_data; }
+		Type& operator*() noexcept { return m_data; }
 
-		const Type* operator->() NYAAN_CNOEX(!is_debug)
-			{ return &m_data; }
+		const Type* operator->() NYAAN_CNOEX(!is_debug) { return &m_data; }
 
-		const Type& operator*() NYAAN_CNOEX(!is_debug)
-			{ return m_data; }
+		const Type& operator*() NYAAN_CNOEX(!is_debug) { return m_data; }
 
 		void sync() noexcept(!is_debug)
 		{

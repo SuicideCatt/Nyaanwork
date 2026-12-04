@@ -21,8 +21,7 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 
 			struct ConstView
 			{
-				operator bool() const
-					{ return (*pos) & (1 << offset); }
+				operator bool() const { return (*pos) & (1 << offset); }
 
 				const u8* pos;
 				u8 offset;
@@ -30,8 +29,7 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 
 			struct View
 			{
-				operator bool() const
-					{ return (*pos) & (1 << offset); }
+				operator bool() const { return (*pos) & (1 << offset); }
 
 				View& operator=(bool val)
 				{
@@ -44,19 +42,17 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 			};
 
 			ConstView operator[](MaskType i) const
-				{ return {data.data() + (i/8), static_cast<u8>(i%8)}; }
-
+			{ return {data.data() + (i / 8), static_cast<u8>(i % 8)}; }
 			View operator[](MaskType i)
-				{ return {data.data() + (i/8), static_cast<u8>(i%8)}; }
+			{ return {data.data() + (i / 8), static_cast<u8>(i % 8)}; }
 
 			ConstView operator[](Key code) const
-				{ return operator[](EnumTraits<Key>::cast(code)); }
-
+			{ return operator[](EnumTraits<Key>::cast(code)); }
 			View operator[](Key code)
-				{ return operator[](EnumTraits<Key>::cast(code)); }
+			{ return operator[](EnumTraits<Key>::cast(code)); }
 
 			static constexpr usize size = Codes::Traits<Key>::count;
-			std::array<u8, (size/8) + (size%8? 1 : 0)> data = {};
+			std::array<u8, (size / 8) + (size % 8 ? 1 : 0)> data = {};
 		};
 
 		struct Keyboard
@@ -69,8 +65,10 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 				RecordedString& operator=(const RecordedString&) = default;
 
 				RecordedString(RecordedString&& oth)
-					: string(std::move(oth.string)), char_sizes(std::move(oth.char_sizes)),
-					  over_remove(std::exchange(oth.over_remove, 0)) {};
+					: string(std::move(oth.string)),
+					  char_sizes(std::move(oth.char_sizes)),
+					  over_remove(std::exchange(oth.over_remove, 0))
+				{}
 
 				RecordedString& operator=(RecordedString&& oth)
 				{
@@ -105,8 +103,8 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 			Mouse(Mouse&& oth)
 				: position(oth.position),
 				  motion(std::exchange(oth.motion, vec2<f32>(0))),
-				  wheel(std::exchange(oth.wheel, vec2<f32>(0))),
-				  state(oth.state) {};
+				  wheel(std::exchange(oth.wheel, vec2<f32>(0))), state(oth.state)
+			{}
 
 			Mouse& operator=(Mouse&& oth)
 			{

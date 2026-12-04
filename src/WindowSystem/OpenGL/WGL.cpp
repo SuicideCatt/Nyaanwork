@@ -2,8 +2,8 @@ module;
 
 #include <Core/Defines.hpp>
 
-#include <windows.h>
 #include <psapi.h>
+#include <windows.h>
 
 #include <filesystem>
 #include <string>
@@ -17,15 +17,16 @@ import Nyaanwork.Core.Types;
 #define WGL_CONTEXT_MAJOR_VERSION_ARB 0x2091
 #define WGL_CONTEXT_MINOR_VERSION_ARB 0x2092
 
-#define WGL_CONTEXT_PROFILE_MASK_ARB              0x9126
-#define WGL_CONTEXT_CORE_PROFILE_BIT_ARB          0x00000001
+#define WGL_CONTEXT_PROFILE_MASK_ARB 0x9126
+#define WGL_CONTEXT_CORE_PROFILE_BIT_ARB 0x00000001
 #define WGL_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB 0x00000002
 
 namespace Nyaanwork::WindowSystem::OpenGL::WGL::Func
 {
-	using SwapBuffers = BOOL(*)(HDC);
-	using CreateContextAttribsARB = HGLRC(*)(HDC, HGLRC share_context, const int* attribs);
-	using SwapInterval = BOOL(*)(int);
+	using SwapBuffers = BOOL (*)(HDC);
+	using CreateContextAttribsARB
+		= HGLRC (*)(HDC, HGLRC share_context, const int* attribs);
+	using SwapInterval = BOOL (*)(int);
 }
 
 namespace Nyaanwork::WindowSystem::OpenGL::WGL
@@ -40,16 +41,16 @@ namespace Nyaanwork::WindowSystem::OpenGL::WGL
 		DWORD size = 1;
 		EnumProcessModules(GetCurrentProcess(), nullptr, 0, &size);
 		std::vector<HMODULE> modules(size);
-		EnumProcessModules(GetCurrentProcess(),
-						   modules.data(), sizeof(HMODULE) * size, &size);
+		EnumProcessModules(GetCurrentProcess(), modules.data(),
+						   sizeof(HMODULE) * size, &size);
 
 		std::wstring result(MAX_PATH, '\0');
 		for (auto m : modules)
 		{
 			auto len = GetModuleFileNameW(m, result.data(), result.size());
 			std::wstring name(result.data(), len);
-			std::transform(name.begin(), name.end(),
-						   name.begin(), [](char c) { return std::toupper(c); });
+			std::transform(name.begin(), name.end(), name.begin(),
+						   [](char c) { return std::toupper(c); });
 			std::filesystem::path path = name;
 			name = path.filename().wstring();
 			if (name == L"OPENGL32.DLL") NYAAN_UNLIK
@@ -75,15 +76,15 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 		};
 
 		template<typename N>
-		Instance(API api, N native_display)
-			: m_api(api)
+		Instance(API api, N native_display) : m_api(api)
 		{
 			auto gl = get_gl_module();
 
-			m_module.swap_buffers =
-				reinterpret_cast<Func::SwapBuffers>(GetProcAddress(gl, "wglSwapBuffers"));
+			m_module.swap_buffers = reinterpret_cast<Func::SwapBuffers>(
+				GetProcAddress(gl, "wglSwapBuffers"));
 			if (!m_module.swap_buffers) NYAAN_UNLIK
-				throw Error::Exception("wglSwapBuffers", Error::Code::no_wgl_function);
+				throw Error::Exception("wglSwapBuffers",
+									   Error::Code::no_wgl_function);
 		}
 
 		Instance(const Instance&) = delete;
@@ -92,18 +93,15 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 		Instance(Instance&&) = delete;
 		Instance& operator=(Instance&&) = delete;
 
-		API api() NYAAN_CNOEX
-			{ return m_api; }
-
+		API api() NYAAN_CNOEX { return m_api; }
 		void bind_api() {}
 
 		void wait() {}
 
 		bool module_ready() NYAAN_CNOEX
 		{
-			return m_module.swap_buffers
-				&& m_module.create_context
-				&& m_module.swap_interval;
+			return m_module.swap_buffers && m_module.create_context
+				   && m_module.swap_interval;
 		}
 
 		void init_module(HDC native_surface)
@@ -119,10 +117,12 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 			auto func = wglGetProcAddress("wglSwapIntervalEXT");
 			m_module.swap_interval = reinterpret_cast<Func::SwapInterval>(func);
 			if (!m_module.swap_interval) NYAAN_UNLIK
-				throw Error::Exception("wglSwapIntervalEXT", Error::Code::no_wgl_function);
+				throw Error::Exception("wglSwapIntervalEXT",
+									   Error::Code::no_wgl_function);
 
 			func = wglGetProcAddress("wglCreateContextAttribsARB");
-			m_module.create_context = reinterpret_cast<Func::CreateContextAttribsARB>(func);
+			m_module.create_context
+				= reinterpret_cast<Func::CreateContextAttribsARB>(func);
 			if (!m_module.create_context) NYAAN_UNLIK
 			{
 				throw Error::Exception("wglCreateContextAttribsARB",
@@ -132,8 +132,7 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 			wglDeleteContext(legacy);
 		}
 
-		Module module() NYAAN_CNOEX
-			{ return m_module; }
+		Module module() NYAAN_CNOEX { return m_module; }
 
 	private:
 		Module m_module;
@@ -143,8 +142,7 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 	class Surface
 	{
 	public:
-		HDC surface() NYAAN_CNOEX
-			{ return m_surface; }
+		HDC surface() NYAAN_CNOEX { return m_surface; }
 
 	protected:
 		void init(Instance& instance, HWND native_window)
@@ -152,27 +150,34 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 			if (m_surface) NYAAN_UNLIK
 				throw Error::Exception("Surface", Error::Code::already_created);
 
-			PIXELFORMATDESCRIPTOR pfd =
-			{
-				.nSize = sizeof(PIXELFORMATDESCRIPTOR),
-				.nVersion = 1,
-				.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
-				.iPixelType = PFD_TYPE_RGBA,
-				.cColorBits = 32,
-				.cRedBits = 0, .cRedShift = 0,
-				.cGreenBits = 0, .cGreenShift = 0,
-				.cBlueBits = 0, .cBlueShift = 0,
-				.cAlphaBits = 0, .cAlphaShift = 0,
-				.cAccumBits = 0,
-				.cAccumRedBits = 0, .cAccumGreenBits = 0,
-				.cAccumBlueBits = 0, .cAccumAlphaBits = 0,
-				.cDepthBits = 24,
-				.cStencilBits = 8,
-				.cAuxBuffers = 0,
-				.iLayerType = PFD_MAIN_PLANE,
-				.bReserved = 0,
-				.dwLayerMask = 0, .dwVisibleMask = 0, .dwDamageMask = 0
-			};
+			PIXELFORMATDESCRIPTOR pfd
+				= {.nSize = sizeof(PIXELFORMATDESCRIPTOR),
+				   .nVersion = 1,
+				   .dwFlags
+				   = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
+				   .iPixelType = PFD_TYPE_RGBA,
+				   .cColorBits = 32,
+				   .cRedBits = 0,
+				   .cRedShift = 0,
+				   .cGreenBits = 0,
+				   .cGreenShift = 0,
+				   .cBlueBits = 0,
+				   .cBlueShift = 0,
+				   .cAlphaBits = 0,
+				   .cAlphaShift = 0,
+				   .cAccumBits = 0,
+				   .cAccumRedBits = 0,
+				   .cAccumGreenBits = 0,
+				   .cAccumBlueBits = 0,
+				   .cAccumAlphaBits = 0,
+				   .cDepthBits = 24,
+				   .cStencilBits = 8,
+				   .cAuxBuffers = 0,
+				   .iLayerType = PFD_MAIN_PLANE,
+				   .bReserved = 0,
+				   .dwLayerMask = 0,
+				   .dwVisibleMask = 0,
+				   .dwDamageMask = 0};
 
 			m_surface = GetDC(native_window);
 			if (!m_surface) NYAAN_UNLIK
@@ -196,11 +201,11 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 		}
 
 		void swap_buffers(Instance& instance) noexcept
-			{ instance.module().swap_buffers(m_surface); }
+		{ instance.module().swap_buffers(m_surface); }
 
 		template<bool check = true>
 		void destroy(Instance& instance)
-			{ m_surface = nullptr; }
+		{ m_surface = nullptr; }
 
 	private:
 		HDC m_surface = nullptr;
@@ -211,14 +216,11 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 	public:
 		using Profile = OpenGL::Profile;
 
-		HGLRC context() NYAAN_CNOEX
-			{ return m_context; }
+		HGLRC context() NYAAN_CNOEX { return m_context; }
 
-		bool is_current() NYAAN_CNOEX
-			{ return wglGetCurrentContext() == m_context; }
+		bool is_current() NYAAN_CNOEX { return wglGetCurrentContext() == m_context; }
 
-		u8 swap_interval() NYAAN_CNOEX
-			{ return m_swap_interval; }
+		u8 swap_interval() NYAAN_CNOEX { return m_swap_interval; }
 
 		using ProcType = void (*)();
 		static ProcType get_proc_address(const char* proc_name)
@@ -237,8 +239,8 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 			m_min_version = min_version;
 		}
 
-		void init(Instance& instance, HDC native_surface,
-				  Profile profile, vec2<u8> min_version)
+		void init(Instance& instance, HDC native_surface, Profile profile,
+				  vec2<u8> min_version)
 		{
 			if (m_context) NYAAN_UNLIK
 				throw Error::Exception("Context", Error::Code::already_created);
@@ -246,18 +248,18 @@ export namespace Nyaanwork::WindowSystem::OpenGL::WGL
 			if (!instance.module_ready()) NYAAN_UNLIK
 				return;
 
-			int attribs[] = {
-				WGL_CONTEXT_MAJOR_VERSION_ARB, 3,
-				WGL_CONTEXT_MINOR_VERSION_ARB, 3,
-				WGL_CONTEXT_PROFILE_MASK_ARB,
-					instance.api() == API::gl?
-						WGL_CONTEXT_CORE_PROFILE_BIT_ARB
-							: WGL_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB,
-				0
-			};
+			int attribs[] = {WGL_CONTEXT_MAJOR_VERSION_ARB,
+							 3,
+							 WGL_CONTEXT_MINOR_VERSION_ARB,
+							 3,
+							 WGL_CONTEXT_PROFILE_MASK_ARB,
+							 instance.api() == API::gl
+								 ? WGL_CONTEXT_CORE_PROFILE_BIT_ARB
+								 : WGL_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB,
+							 0};
 
-			m_context =
-				instance.module().create_context(native_surface, nullptr, attribs);
+			m_context
+				= instance.module().create_context(native_surface, nullptr, attribs);
 			if (!m_context) NYAAN_UNLIK
 				throw Error::Exception("Context", Error::Code::fail_to_create);
 		}

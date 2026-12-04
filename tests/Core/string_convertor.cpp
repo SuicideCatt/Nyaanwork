@@ -37,12 +37,12 @@ bool check(StrV name, std::basic_string_view<Char> from)
 
 int main(int argc, char** argv)
 {
-	#ifdef _WIN64
+#ifdef _WIN64
 	// FIXME: In MinGW not work std::locale for en_US.utf8
 	// NOTE: WindowSystem automatically set to en_US.utf8 global locale
 	// librarty user don't set itself
 	std::setlocale(LC_ALL, "en_US.utf8");
-	#endif
+#endif
 
 	check<wchar_t>("wchar", L"Test Тест");
 	check<char16_t>("char16", u"Test Тест");

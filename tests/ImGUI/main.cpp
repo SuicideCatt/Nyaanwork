@@ -19,13 +19,13 @@ int main()
 	WindowSystem::Instance instance("nyaanwork_test");
 
 	auto [displays, primary] = instance->displays();
-	auto gli =
-		instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
+	auto gli
+		= instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
 
 	auto& display = displays[primary];
 
 	vec2<u16> res = {640, 640};
-	auto pos = vec2<i16>((display.resolution-res)/2_u16) + display.position;
+	auto pos = vec2<i16>((display.resolution - res) / 2_u16) + display.position;
 
 	auto window = instance->create_window({
 		.title = "Hello Nyaanwork + ImGui",
@@ -55,15 +55,12 @@ int main()
 	std::atomic_bool position_changed = true;
 	std::atomic_bool resolution_changed = true;
 	window->signal_connect<WindowSystem::Window::Slots::resized>(
-		[&resolution_changed](WindowSystem::Window&, WindowSystem::Window::Resolution)
-		{
-			resolution_changed = true;
-		});
+		[&resolution_changed](WindowSystem::Window&,
+							  WindowSystem::Window::Resolution)
+		{ resolution_changed = true; });
 	window->signal_connect<WindowSystem::Window::Slots::moved>(
 		[&position_changed](WindowSystem::Window&, WindowSystem::Window::Position)
-		{
-			position_changed = true;
-		});
+		{ position_changed = true; });
 
 	auto title = window->title();
 	std::vector<char> input_name(max<usize>(title.size(), 25));
@@ -119,8 +116,7 @@ int main()
 
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		ImGui::Text("Backend: %s (%s)",
-					instance->short_name().c_str(),
+		ImGui::Text("Backend: %s (%s)", instance->short_name().c_str(),
 					instance->full_name().c_str());
 		ImGui::Text("");
 

@@ -21,7 +21,8 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 {
 	enum class InstanceSlots
 	{
-		tablet_connected, tablet_disconnected,
+		tablet_connected,
+		tablet_disconnected,
 		displays_changed,
 		keyboard_layout_changed,
 	};
@@ -30,12 +31,11 @@ namespace Nyaanwork::WindowSystem::Backends::Base
 export namespace Nyaanwork::WindowSystem::Backends::Base
 {
 	class Instance
-		: public SyncedSignalsSender<InstanceSlots,
-									 SingleSlotInfo<false, Instance&>>
+		: public SyncedSignalsSender<InstanceSlots, SingleSlotInfo<false, Instance&>>
 	{
 	public:
-		using SyncedSignalsSender::Slots;
 		using SyncedSignalsSender::SignalPosition;
+		using SyncedSignalsSender::Slots;
 
 		struct Displays
 		{
@@ -46,7 +46,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 				Window::Resolution resolution;
 				usize refresh_rate;
 
-				struct {
+				struct
+				{
 					vec2<u16> mm;
 					f32 inch;
 				} size;
@@ -67,8 +68,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		virtual Str full_name() NYAAN_CNOEX = 0;
 		virtual Str short_name() NYAAN_CNOEX = 0;
 
-		Str window_class_name() NYAAN_CNOEX
-			{ return m_window_class_name; }
+		Str window_class_name() NYAAN_CNOEX { return m_window_class_name; }
 
 		virtual Ptr<Window> create_window(const Window::Info& info) = 0;
 
@@ -85,22 +85,22 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		virtual bool multiwindow_support() NYAAN_CNOEX = 0;
 		virtual bool have_tablet() const = 0;
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
+#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
 		virtual Ptr<OpenGL::Instance>
-			create_opengl_instance(OpenGL::Instance::API api) = 0;
-		#endif
+		create_opengl_instance(OpenGL::Instance::API api) = 0;
+#endif
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
+#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
 		virtual std::vector<const char*> vulkan_instance_extensions() const = 0;
-		#endif
+#endif
 
 	protected:
 		Instance(Opt<Str> class_name)
 		{
 			if (!class_name)
 			{
-				auto path =
-					System::executable_path().filename().replace_extension("");
+				auto path
+					= System::executable_path().filename().replace_extension("");
 				m_window_class_name = path.string();
 			}
 			else

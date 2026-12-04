@@ -38,26 +38,23 @@ export namespace Nyaanwork::Utils
 
 		constexpr Flags() = default;
 
-		constexpr Flags(_BitType bit) noexcept
-			: m_mask(Traits::cast(bit)) {}
+		constexpr Flags(_BitType bit) noexcept : m_mask(Traits::cast(bit)) {}
 
-		constexpr explicit Flags(MaskType flags) noexcept
-			: m_mask(flags) {}
+		constexpr explicit Flags(MaskType flags) noexcept : m_mask(flags) {}
 
 		constexpr Flags(const Flags&) = default;
 		constexpr Flags& operator=(const Flags&) = default;
 
 		constexpr Flags operator&(const Flags& oth) NYAAN_CNOEX
-			{ return Flags(m_mask & oth.m_mask); }
+		{ return Flags(m_mask & oth.m_mask); }
 
 		constexpr Flags operator|(const Flags& oth) NYAAN_CNOEX
-			{ return Flags(m_mask | oth.m_mask); }
+		{ return Flags(m_mask | oth.m_mask); }
 
 		constexpr Flags operator^(const Flags& oth) NYAAN_CNOEX
-			{ return Flags(m_mask ^ oth.m_mask); }
+		{ return Flags(m_mask ^ oth.m_mask); }
 
-		constexpr Flags operator~() NYAAN_CNOEX
-			{ return *this ^ Traits::all; }
+		constexpr Flags operator~() NYAAN_CNOEX { return *this ^ Traits::all; }
 
 		constexpr Flags& operator&=(const Flags& oth) noexcept
 		{
@@ -78,11 +75,9 @@ export namespace Nyaanwork::Utils
 		}
 
 		constexpr auto operator<=>(const Flags&) NYAAN_CNOEX = default;
-		constexpr operator bool() NYAAN_CNOEX
-			{ return m_mask; }
+		constexpr operator bool() NYAAN_CNOEX { return m_mask; }
 
-		constexpr operator MaskType() NYAAN_CNOEX
-			{ return m_mask; }
+		constexpr operator MaskType() NYAAN_CNOEX { return m_mask; }
 
 	private:
 		MaskType m_mask = MaskType{};
@@ -96,31 +91,31 @@ export namespace Nyaanwork
 
 export template<Nyaanwork::is_bit_type BitType>
 constexpr Nyaanwork::Flags<BitType> operator&(BitType a, BitType b) noexcept
-	{ return Nyaanwork::Flags(a) & b; }
+{ return Nyaanwork::Flags(a) & b; }
 
 export template<Nyaanwork::is_bit_type BitType>
 constexpr Nyaanwork::Flags<BitType> operator|(BitType a, BitType b) noexcept
-	{ return Nyaanwork::Flags(a) | b; }
+{ return Nyaanwork::Flags(a) | b; }
 
 export template<Nyaanwork::is_bit_type BitType>
 constexpr Nyaanwork::Flags<BitType> operator^(BitType a, BitType b) noexcept
-	{ return Nyaanwork::Flags(a) ^ b; }
+{ return Nyaanwork::Flags(a) ^ b; }
 
 export template<Nyaanwork::is_bit_type BitType>
 constexpr Nyaanwork::Flags<BitType> operator~(BitType a) noexcept
-	{ return ~Nyaanwork::Flags(a); }
+{ return ~Nyaanwork::Flags(a); }
 
 export template<Nyaanwork::is_bit_type BitType>
 constexpr Nyaanwork::Flags<BitType>
-	operator&(BitType a, const Nyaanwork::Flags<BitType>& b) noexcept
-	{ return Nyaanwork::Flags(a) & b; }
+operator&(BitType a, const Nyaanwork::Flags<BitType>& b) noexcept
+{ return Nyaanwork::Flags(a) & b; }
 
 export template<Nyaanwork::is_bit_type BitType>
 constexpr Nyaanwork::Flags<BitType>
-	operator|(BitType a, const Nyaanwork::Flags<BitType>& b) noexcept
-	{ return Nyaanwork::Flags(a) | b; }
+operator|(BitType a, const Nyaanwork::Flags<BitType>& b) noexcept
+{ return Nyaanwork::Flags(a) | b; }
 
 export template<Nyaanwork::is_bit_type BitType>
 constexpr Nyaanwork::Flags<BitType>
-	operator^(BitType a, const Nyaanwork::Flags<BitType>& b) noexcept
-	{ return Nyaanwork::Flags(a) ^ b; }
+operator^(BitType a, const Nyaanwork::Flags<BitType>& b) noexcept
+{ return Nyaanwork::Flags(a) ^ b; }

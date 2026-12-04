@@ -113,5 +113,5 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 	}
 
 	bool Window::string_recording_no_lock() NYAAN_CNOEX
-		{ return p_state & State::string_recording; }
+	{ return p_state & State::string_recording; }
 }

@@ -16,12 +16,11 @@ import Nyaanwork.WindowSystem.Backends.Base;
 
 namespace Nyaanwork::WindowSystem::Backends::Windows
 {
-	static BOOL CALLBACK
-		add_displays_callback(HMONITOR hmonitor, HDC hdc,
-							  LPRECT rect, LPARAM user_data)
+	static BOOL CALLBACK add_displays_callback(HMONITOR hmonitor, HDC hdc,
+											   LPRECT rect, LPARAM user_data)
 	{
-		auto& [displays, primary_i] =
-			*reinterpret_cast<Instance::Displays*>(user_data);
+		auto& [displays, primary_i]
+			= *reinterpret_cast<Instance::Displays*>(user_data);
 
 		MONITORINFOEXW info = {};
 		info.cbSize = sizeof(info);
@@ -37,15 +36,13 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 			display.name = StringConvertor_WChar().convert(info.szDevice);
 
 			display.position = {info.rcMonitor.left, info.rcMonitor.top};
-			display.resolution = {
-				info.rcMonitor.right - info.rcMonitor.left,
-				info.rcMonitor.bottom - info.rcMonitor.top
-			};
+			display.resolution = {info.rcMonitor.right - info.rcMonitor.left,
+								  info.rcMonitor.bottom - info.rcMonitor.top};
 
 			{
 				DEVMODEW dev_mode = {};
 				auto res = EnumDisplaySettingsW(info.szDevice, 1, &dev_mode);
-				display.refresh_rate = res? dev_mode.dmDisplayFrequency : 60;
+				display.refresh_rate = res ? dev_mode.dmDisplayFrequency : 60;
 			}
 
 			vec2<UINT> udpi = {};
@@ -65,16 +62,15 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 export namespace Nyaanwork::WindowSystem::Backends::Windows
 {
 	Ptr<Base::Window> Instance::create_window(const Base::Window::Info& info)
-		{ return create_native_window(info); }
+	{ return create_native_window(info); }
 
 	Ptr<Window> Instance::create_native_window(const Base::Window::Info& info)
-		{ return std::make_shared<Window>(shared_from_this(), info); }
+	{ return std::make_shared<Window>(shared_from_this(), info); }
 
-	Ptr<Base::Window> Instance::focused_window()
-		{ return focused_native_window(); }
+	Ptr<Base::Window> Instance::focused_window() { return focused_native_window(); }
 
 	Ptr<const Base::Window> Instance::focused_window() const
-		{ return focused_native_window(); }
+	{ return focused_native_window(); }
 
 	Ptr<Window> Instance::focused_native_window()
 	{
@@ -93,10 +89,10 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 	}
 
 	Ptr<Base::Window> Instance::mouse_focused_window()
-		{ return mouse_focused_native_window(); }
+	{ return mouse_focused_native_window(); }
 
 	Ptr<const Base::Window> Instance::mouse_focused_window() const
-		{ return mouse_focused_native_window(); }
+	{ return mouse_focused_native_window(); }
 
 	Ptr<Window> Instance::mouse_focused_native_window()
 	{

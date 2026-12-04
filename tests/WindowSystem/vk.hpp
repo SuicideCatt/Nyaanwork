@@ -16,16 +16,17 @@ Type get_vk_struct(const std::string& name, Args&&... args)
 
 	Type data = {};
 
-	union {
+	union
+	{
 		VkResult capi;
 		vk::Result hpp;
 	} result;
 
-    result.capi = func(std::forward<Args>(args)...,
+	result.capi = func(std::forward<Args>(args)...,
 					   reinterpret_cast<typename Type::NativeType*>(&data));
 	vk::detail::resultCheck(result.hpp, name.c_str());
 
-    return data;
+	return data;
 }
 
 template<auto func, typename Type, typename... Args>
@@ -36,7 +37,8 @@ std::vector<Type> get_vk_array(const std::string& name, Args&&... args)
 	std::vector<Type> data;
 	u32 count = 0;
 
-	union {
+	union
+	{
 		VkResult capi;
 		vk::Result hpp;
 	} result;
@@ -51,7 +53,6 @@ std::vector<Type> get_vk_array(const std::string& name, Args&&... args)
 
 	return data;
 }
-
 
 #ifdef _WIN32
 static constexpr bool enable_validation = false;
@@ -101,11 +102,13 @@ struct Context
 
 			auto qf = pdevice.getQueueFamilyProperties2();
 
-			auto q_graphics = std::ranges::find_if(qf, [](const auto& qfp)
-			{
-				return !!(qfp.queueFamilyProperties.queueFlags
-							& vk::QueueFlagBits::eGraphics);
-			});
+			auto q_graphics = std::ranges::find_if(
+				qf,
+				[](const auto& qfp)
+				{
+					return !!(qfp.queueFamilyProperties.queueFlags
+							  & vk::QueueFlagBits::eGraphics);
+				});
 
 			auto qi_present = [&qf, this]
 			{
@@ -146,13 +149,15 @@ struct Context
 
 			info.setQueueCreateInfos(qis);
 
-			using Features = vk::StructureChain<vk::PhysicalDeviceFeatures2,
-							   vk::PhysicalDeviceVulkan11Features,
-							   vk::PhysicalDeviceVulkan13Features,
-							   vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>;
+			using Features = vk::StructureChain<
+				vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan11Features,
+				vk::PhysicalDeviceVulkan13Features,
+				vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>;
 			Features features = {
-				{}, {.shaderDrawParameters = true},
-				{.dynamicRendering = true}, {.extendedDynamicState = true},
+				{},
+				{.shaderDrawParameters = true},
+				{.dynamicRendering = true},
+				{.extendedDynamicState = true},
 			};
 
 			info.setPNext(features.get<vk::PhysicalDeviceFeatures2>());
@@ -181,9 +186,8 @@ struct Context
 		{
 			vk::RenderPassCreateInfo info;
 
-			vk::AttachmentDescription pass(
-				{}, vk::Format::eB8G8R8A8Srgb, vk::SampleCountFlagBits::e1
-			);
+			vk::AttachmentDescription pass({}, vk::Format::eB8G8R8A8Srgb,
+										   vk::SampleCountFlagBits::e1);
 
 			pass.loadOp = vk::AttachmentLoadOp::eClear;
 			pass.storeOp = vk::AttachmentStoreOp::eStore;
@@ -193,7 +197,8 @@ struct Context
 			pass.finalLayout = vk::ImageLayout::ePresentSrcKHR;
 
 			vk::AttachmentReference ref(0, vk::ImageLayout::eColorAttachmentOptimal);
-			vk::SubpassDescription subpass({}, vk::PipelineBindPoint::eGraphics, {}, ref);
+			vk::SubpassDescription subpass({}, vk::PipelineBindPoint::eGraphics, {},
+										   ref);
 			vk::RenderPassCreateInfo inf({}, pass, subpass);
 
 			render_pass = device->createRenderPassUnique(inf);
@@ -205,30 +210,37 @@ struct Context
 			auto present_modes = pdevice.getSurfacePresentModesKHR(*surface);
 
 			using SF = vk::SurfaceFormatKHR;
-			auto sf_it = std::ranges::find_if(formats, [](const SF& sformat)
-			{
-				bool format = sformat.format == vk::Format::eB8G8R8A8Srgb;
-				bool color_space = sformat.colorSpace == vk::ColorSpaceKHR::eSrgbNonlinear;
-				return format && color_space;
-			});
+			auto sf_it = std::ranges::find_if(
+				formats,
+				[](const SF& sformat)
+				{
+					bool format = sformat.format == vk::Format::eB8G8R8A8Srgb;
+					bool color_space
+						= sformat.colorSpace == vk::ColorSpaceKHR::eSrgbNonlinear;
+					return format && color_space;
+				});
 
 			if (sf_it == formats.end())
 				throw std::runtime_error("Format not supported");
 
 			using PM = vk::PresentModeKHR;
 			auto pm_mode = PM::eFifoRelaxed;
-			if (std::ranges::find(present_modes, PM::eFifoRelaxed) == present_modes.end())
+			if (std::ranges::find(present_modes, PM::eFifoRelaxed)
+				== present_modes.end())
 				pm_mode = PM::eFifo;
 
-			swap_extend = [&cap, &window]{
+			swap_extend = [&cap, &window]
+			{
 				if (cap.currentExtent.width != limits<u32>::max())
 				{
 					return cap.currentExtent;
 				}
 				else
 				{
-					vec2<u32> min = {cap.minImageExtent.width, cap.minImageExtent.height};
-					vec2<u32> max = {cap.maxImageExtent.width, cap.maxImageExtent.height};
+					vec2<u32> min
+						= {cap.minImageExtent.width, cap.minImageExtent.height};
+					vec2<u32> max
+						= {cap.maxImageExtent.width, cap.maxImageExtent.height};
 
 					auto [x, y] = clamp(vec2<u32>(window->resolution()), min, max);
 					return vk::Extent2D{x, y};
@@ -236,7 +248,7 @@ struct Context
 			}();
 
 			vk::SwapchainCreateInfoKHR info = {
-				.surface= *surface,
+				.surface = *surface,
 				.minImageCount = cap.minImageCount,
 				.imageFormat = vk::Format::eB8G8R8A8Srgb,
 				.imageColorSpace = vk::ColorSpaceKHR::eSrgbNonlinear,
@@ -262,18 +274,16 @@ struct Context
 				.subresourceRange = {vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1},
 			};
 
-			vk::FramebufferCreateInfo fb_info = {
-				.renderPass = *render_pass,
-				.width = swap_extend.width,
-				.height = swap_extend.height,
-				.layers = 1
-			};
+			vk::FramebufferCreateInfo fb_info = {.renderPass = *render_pass,
+												 .width = swap_extend.width,
+												 .height = swap_extend.height,
+												 .layers = 1};
 
 			auto imgs = device->getSwapchainImagesKHR(*swapchain);
 			for (const auto& img : imgs)
 			{
-				auto& [rimg, rimgv, rfb] = images.emplace_back(img,
-									vk::UniqueImageView{}, vk::UniqueFramebuffer{});
+				auto& [rimg, rimgv, rfb] = images.emplace_back(
+					img, vk::UniqueImageView{}, vk::UniqueFramebuffer{});
 
 				imgv_info.image = rimg;
 				rimgv = device->createImageViewUnique(imgv_info);
@@ -291,10 +301,9 @@ struct Context
 		};
 
 		{
-			vk::CommandPoolCreateInfo pool_info = {
-				.flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer,
-				.queueFamilyIndex = qi_graphics
-			};
+			vk::CommandPoolCreateInfo pool_info
+				= {.flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer,
+				   .queueFamilyIndex = qi_graphics};
 
 			cmd_pool = device->createCommandPoolUnique(pool_info);
 
@@ -304,22 +313,19 @@ struct Context
 				.commandBufferCount = 1,
 			};
 
-			cmd_buf = std::move(device->allocateCommandBuffersUnique(buf_info).front());
+			cmd_buf
+				= std::move(device->allocateCommandBuffersUnique(buf_info).front());
 		}
 
 		{
 			present = device->createSemaphoreUnique({});
 			render = device->createSemaphoreUnique({});
-			fence = device->createFenceUnique({
-				.flags = vk::FenceCreateFlagBits::eSignaled
-			});
+			fence = device->createFenceUnique(
+				{.flags = vk::FenceCreateFlagBits::eSignaled});
 		}
 	}
 
-	~Context()
-	{
-		device->waitIdle();
-	}
+	~Context() { device->waitIdle(); }
 
 	void render_frame()
 	{
@@ -343,8 +349,8 @@ struct Context
 		submit.setSignalSemaphores(*render);
 		submit.setCommandBuffers(*cmd_buf);
 
-		vk::PipelineStageFlags pipeline_flags =
-			vk::PipelineStageFlagBits::eColorAttachmentOutput;
+		vk::PipelineStageFlags pipeline_flags
+			= vk::PipelineStageFlagBits::eColorAttachmentOutput;
 		submit.setPWaitDstStageMask(&pipeline_flags);
 
 		queue_graphics.submit(submit, *fence);
@@ -366,7 +372,8 @@ struct Context
 	vk::UniqueRenderPass render_pass;
 	vk::UniqueSwapchainKHR swapchain;
 	vk::Extent2D swap_extend = {};
-	std::vector<std::tuple<vk::Image, vk::UniqueImageView, vk::UniqueFramebuffer>> images;
+	std::vector<std::tuple<vk::Image, vk::UniqueImageView, vk::UniqueFramebuffer>>
+		images;
 	vk::ClearValue clear_value = vk::ClearColorValue{0.2f, 0.2f, 0.2f, 1.f};
 	vk::UniqueCommandPool cmd_pool;
 	vk::UniqueCommandBuffer cmd_buf;

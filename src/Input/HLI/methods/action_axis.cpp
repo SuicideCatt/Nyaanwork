@@ -15,28 +15,24 @@ import Nyaanwork.Core.Utils.Types;
 export namespace Nyaanwork::Input
 {
 	template<std::same_as<Input::Action>... Binds>
-	requires (sizeof...(Binds) <= max_combinations_count)
+		requires(sizeof...(Binds) <= max_combinations_count)
 	void HLI::action_add(const Str& name, Binds... binds)
-	{
-		action_axis_add(m_actions, name, std::source_location::current(),
-						binds...);
-	}
+	{ action_axis_add(m_actions, name, std::source_location::current(), binds...); }
 
-	void HLI::action_remove(const Str& name) noexcept
-		{ m_actions.erase(name); }
+	void HLI::action_remove(const Str& name) noexcept { m_actions.erase(name); }
 
 	Input::Action HLI::action_slot(const Str& name, usize slot)
-		{ return action_axis_slot(m_actions, name, slot); }
+	{ return action_axis_slot(m_actions, name, slot); }
 
 	void HLI::action_slot(const Str& name, usize slot, Input::Action bind)
-		{ action_axis_slot(m_actions, name, slot, bind); }
+	{ action_axis_slot(m_actions, name, slot, bind); }
 
 	auto HLI::action(const Str& name) -> Action
-		{ return action_axis(m_actions, name); }
+	{ return action_axis(m_actions, name); }
 
 	template<is_axis_type<Axis1D::Type, Axis2D::Type> AxisType,
 			 std::same_as<Input::Axis<AxisType>>... Binds>
-	requires (sizeof...(Binds) <= max_combinations_count)
+		requires(sizeof...(Binds) <= max_combinations_count)
 	void HLI::axis_add(const Str& name, Binds... binds)
 	{
 		auto add = [this, &name](auto& cont, auto src, const auto&... binds)
@@ -85,12 +81,11 @@ export namespace Nyaanwork::Input
 	}
 
 	template<is_axis_type<Axis1D::Type, Axis2D::Type> AxisType>
-	void HLI::axis_slot(const Str& name, usize slot,
-						  Input::Axis<AxisType> bind)
+	void HLI::axis_slot(const Str& name, usize slot, Input::Axis<AxisType> bind)
 	{
 		using src_loc = std::source_location;
-		auto add = [this, &name, &slot, &bind](auto& cont,
-											   src_loc src = src_loc::current())
+		auto add =
+			[this, &name, &slot, &bind](auto& cont, src_loc src = src_loc::current())
 		{
 			auto& data = action_axis_slot(cont, name, slot, bind, src);
 
@@ -122,14 +117,14 @@ export namespace Nyaanwork::Input
 			return action_axis(m_axis.d2, name);
 	}
 
-	auto HLI::action_axis_add(auto& cont, const Str& name,
-							  std::source_location src, const auto&... binds)
-		-> ClearType<decltype(cont[""])>&
+	auto HLI::action_axis_add(auto& cont, const Str& name, std::source_location src,
+							  const auto&... binds) -> ClearType<decltype(cont[""])>&
 	{
 		using namespace HLI_Error;
-		static constexpr auto err_code =
-			std::same_as<ClearType<decltype(cont[""])>, ActionCont>?
-				Code::action_already_added : Code::axis_already_added;
+		static constexpr auto err_code
+			= std::same_as<ClearType<decltype(cont[""])>, ActionCont>
+				  ? Code::action_already_added
+				  : Code::axis_already_added;
 
 		auto [itr, done] = cont.emplace(name, ClearType<decltype(cont[""])>{});
 		if (!done) NYAAN_UNLIK
@@ -144,9 +139,10 @@ export namespace Nyaanwork::Input
 		-> ClearType<decltype(cont[""])>&
 	{
 		using namespace HLI_Error;
-		static constexpr auto err_code =
-			std::same_as<ClearType<decltype(cont[""])>, ActionCont>?
-				Code::action_not_found : Code::axis_not_found;
+		static constexpr auto err_code
+			= std::same_as<ClearType<decltype(cont[""])>, ActionCont>
+				  ? Code::action_not_found
+				  : Code::axis_not_found;
 
 		auto itr = cont.find(name);
 		if (itr == cont.end()) NYAAN_UNLIK
@@ -164,8 +160,7 @@ export namespace Nyaanwork::Input
 			throw HLI_Error::Exception(
 				std::format("{}[{}]", name, slot),
 				HLI_Error::Code::slot_index_not_less_than_max_combinations_count,
-				src
-			);
+				src);
 		}
 
 		return action_axis_get(cont, name, src).combinations[slot];
@@ -180,8 +175,7 @@ export namespace Nyaanwork::Input
 			throw HLI_Error::Exception(
 				std::format("{}[{}]", name, slot),
 				HLI_Error::Code::slot_index_not_less_than_max_combinations_count,
-				src
-			);
+				src);
 		}
 
 		auto& data_cont = action_axis_get(cont, name, src);
@@ -189,7 +183,7 @@ export namespace Nyaanwork::Input
 		return data_cont;
 	}
 
-	auto HLI::action_axis(auto& cont, const Str& name,
-						  std::source_location src) -> decltype(cont[""].data)
-		{ return action_axis_get(cont, name, src).data; }
+	auto HLI::action_axis(auto& cont, const Str& name, std::source_location src)
+		-> decltype(cont[""].data)
+	{ return action_axis_get(cont, name, src).data; }
 }

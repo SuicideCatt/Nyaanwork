@@ -4,7 +4,6 @@ module;
 
 #include <memory>
 #include <optional>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -57,7 +56,7 @@ export namespace Nyaanwork::Types
 export namespace Nyaanwork::Types
 {
 	template<usize length, is_arithmetic Type>
-	requires (0 < length && length <= 4)
+		requires(0 < length && length <= 4)
 	using vec = glm::vec<length, Type>;
 
 	template<is_arithmetic Type>
@@ -70,7 +69,7 @@ export namespace Nyaanwork::Types
 	using vec4 = vec<4, Type>;
 
 	template<usize cols, usize rows, is_arithmetic Type>
-	requires ((1 < cols && cols <= 4) && (1 < rows && rows <= 4))
+		requires((1 < cols && cols <= 4) && (1 < rows && rows <= 4))
 	using Matrix = glm::mat<cols, rows, Type>;
 
 	template<is_arithmetic Type>

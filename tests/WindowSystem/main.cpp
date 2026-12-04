@@ -23,9 +23,7 @@ using namespace Nyaanwork;
 using namespace WindowSystem::Codes;
 
 struct State
-{
-	bool press = false, hold = false, release = false;
-};
+{ bool press = false, hold = false, release = false; };
 
 template<typename Code>
 using StateMap = std::unordered_map<Code, State>;
@@ -45,7 +43,8 @@ enum class Mode
 {
 	none = 0,
 	window,
-	tablet, mouse,
+	tablet,
+	mouse,
 	string,
 	dnd,
 };
@@ -57,15 +56,15 @@ struct Context
 	virtual ~Context() = default;
 
 	virtual Mode update(WindowSystem::Instance& instance, WindowPtr window,
-						WindowSystem::InputState& state,
-						KeyStateMap& keyboard, ButtonStateMap& mouse) = 0;
+						WindowSystem::InputState& state, KeyStateMap& keyboard,
+						ButtonStateMap& mouse) = 0;
 };
 
 struct NoneContext : Context
 {
 	Mode update(WindowSystem::Instance& instance, WindowPtr window,
-				WindowSystem::InputState& state,
-				KeyStateMap& keyboard, ButtonStateMap& mouse) override
+				WindowSystem::InputState& state, KeyStateMap& keyboard,
+				ButtonStateMap& mouse) override
 	{
 		if (once)
 		{
@@ -105,8 +104,8 @@ struct NoneContext : Context
 struct WindowContext : Context
 {
 	Mode update(WindowSystem::Instance& instance, WindowPtr window,
-				WindowSystem::InputState& state,
-				KeyStateMap& keyboard, ButtonStateMap& mouse) override
+				WindowSystem::InputState& state, KeyStateMap& keyboard,
+				ButtonStateMap& mouse) override
 	{
 		if (keyboard[Key::escape].release) [[unlikely]]
 		{
@@ -142,10 +141,12 @@ struct WindowContext : Context
 		}
 
 		if (print)
-		{	std::print(std::cout, "\r{}:", window->title());
+		{
+			std::print(std::cout, "\r{}:", window->title());
 			std::print(std::cout, "  position: {}", window->position());
 			std::print(std::cout, "  resolution: {}", window->resolution());
-			std::print(std::cout, "  keyboard_focused: {}", window->keyboard_focused());
+			std::print(std::cout, "  keyboard_focused: {}",
+					   window->keyboard_focused());
 			std::print(std::cout, "  mouse_focused: {}", window->mouse_focused());
 			std::print(std::cout, "  minimized: {}", window->minimized());
 			std::print(std::cout, "  display: {}", window->display());
@@ -201,7 +202,7 @@ struct WindowContext : Context
 
 			auto d = instance->displays().displays[window->display()];
 			auto pos = d.position;
-			pos += d.resolution/2_u16 - res/2_u16;
+			pos += d.resolution / 2_u16 - res / 2_u16;
 			window->position(pos);
 		}
 
@@ -222,7 +223,7 @@ struct WindowContext : Context
 		{
 			auto display = instance->displays().displays[window->display()];
 
-			vec2<i16> pos = (display.resolution-window->resolution())/2_u16;
+			vec2<i16> pos = (display.resolution - window->resolution()) / 2_u16;
 			pos += display.position;
 
 			window->position(pos);
@@ -265,8 +266,8 @@ struct WindowContext : Context
 struct TabletContext : Context
 {
 	Mode update(WindowSystem::Instance& instance, WindowPtr window,
-				WindowSystem::InputState& state,
-				KeyStateMap& keyboard, ButtonStateMap& mouse) override
+				WindowSystem::InputState& state, KeyStateMap& keyboard,
+				ButtonStateMap& mouse) override
 	{
 		if (keyboard[Key::escape].release) [[unlikely]]
 		{
@@ -284,11 +285,11 @@ struct TabletContext : Context
 		{
 			using I = WindowSystem::Instance::Base;
 
-			connected = instance->signal_connect<IS::tablet_connected>([](I&)
-				{ std::println("s-> tablet connected"); });
+			connected = instance->signal_connect<IS::tablet_connected>(
+				[](I&) { std::println("s-> tablet connected"); });
 
-			disconnected = instance->signal_connect<IS::tablet_disconnected>([](I&)
-				{ std::println("s-> tablet disconnected"); });
+			disconnected = instance->signal_connect<IS::tablet_disconnected>(
+				[](I&) { std::println("s-> tablet disconnected"); });
 		}
 
 		if (close && !state.is_pen_on_surface())
@@ -302,8 +303,8 @@ struct TabletContext : Context
 			// std::println("ERR");
 			std::print(std::cout, "tablet:");
 			std::print(std::cout, "  pressure: {}", state.pen_pressure());
-			std::print(std::cout, "  tilt: {} {}",
-					   state.pen_tilt_degrees(), state.pen_tilt_radians());
+			std::print(std::cout, "  tilt: {} {}", state.pen_tilt_degrees(),
+					   state.pen_tilt_radians());
 			std::print(std::cout, "{: >20}\r", ' ');
 			close = true;
 		}
@@ -328,8 +329,8 @@ struct TabletContext : Context
 struct MouseContext : Context
 {
 	Mode update(WindowSystem::Instance& instance, WindowPtr window,
-				WindowSystem::InputState& state,
-				KeyStateMap& keyboard, ButtonStateMap& mouse) override
+				WindowSystem::InputState& state, KeyStateMap& keyboard,
+				ButtonStateMap& mouse) override
 	{
 		std::print(std::cout, "mouse:");
 		std::print(std::cout, "  position: {}", state.position());
@@ -382,8 +383,8 @@ struct MouseContext : Context
 struct StringContext : Context
 {
 	Mode update(WindowSystem::Instance& instance, WindowPtr window,
-				WindowSystem::InputState& state,
-				KeyStateMap& keyboard, ButtonStateMap& mouse) override
+				WindowSystem::InputState& state, KeyStateMap& keyboard,
+				ButtonStateMap& mouse) override
 	{
 		if (keyboard[Key::escape].release) [[unlikely]]
 		{
@@ -402,8 +403,8 @@ struct StringContext : Context
 			window->string_recording(true);
 			rstr.string.clear();
 
-			kl_changed = instance->signal_connect<IS::keyboard_layout_changed>([](I&)
-				{ std::println("s-> layout changed"); });
+			kl_changed = instance->signal_connect<IS::keyboard_layout_changed>(
+				[](I&) { std::println("s-> layout changed"); });
 		}
 
 		auto buf = state.string();
@@ -420,7 +421,7 @@ struct StringContext : Context
 		auto nl = std::ranges::find(buf.string, '\n');
 		if ((apply = nl != buf.string.end()))
 		{
-			buf.string.resize(nl-buf.string.begin());
+			buf.string.resize(nl - buf.string.begin());
 
 			usize ic = 0;
 			usize i = 0;
@@ -430,9 +431,9 @@ struct StringContext : Context
 		}
 
 		rstr.string += buf.string;
-		rstr.char_sizes.insert(rstr.char_sizes.end(),
-							   buf.char_sizes.begin(), buf.char_sizes.end());
-		rbuf_size = max(rbuf_size, rstr.char_sizes.size()+1);
+		rstr.char_sizes.insert(rstr.char_sizes.end(), buf.char_sizes.begin(),
+							   buf.char_sizes.end());
+		rbuf_size = max(rbuf_size, rstr.char_sizes.size() + 1);
 
 		if (apply)
 			window->title(rstr.string);
@@ -455,8 +456,8 @@ struct StringContext : Context
 struct DND_Context : Context
 {
 	Mode update(WindowSystem::Instance& instance, WindowPtr window,
-				WindowSystem::InputState& state,
-				KeyStateMap& keyboard, ButtonStateMap& mouse) override
+				WindowSystem::InputState& state, KeyStateMap& keyboard,
+				ButtonStateMap& mouse) override
 	{
 		if (keyboard[Key::escape].release) [[unlikely]]
 		{
@@ -477,16 +478,14 @@ struct DND_Context : Context
 				[](WindowSystem::Window&, WindowSystem::Window::DropDataType t)
 				{
 					std::println("dnd: begin {}",
-								 t == decltype(t)::text? "text" : "uri");
+								 t == decltype(t)::text ? "text" : "uri");
 				});
 
 			cancel = window->signal_connect<WS::drop_cancel>(
-				[](WindowSystem::Window&)
-					{ std::println("dnd: cancel"); });
+				[](WindowSystem::Window&) { std::println("dnd: cancel"); });
 
 			done = window->signal_connect<WS::drop_done>(
-				[](WindowSystem::Window&)
-					{ std::println("dnd: done"); });
+				[](WindowSystem::Window&) { std::println("dnd: done"); });
 
 			text = window->signal_connect<WS::drop_text>(
 				[](WindowSystem::Window&, const Str& text)
@@ -505,7 +504,7 @@ struct DND_Context : Context
 				{
 					std::println("dnd: uris({}):", uris.size());
 					for (usize i = 0; i < uris.size(); ++i)
-						std::println("  {}: {}", i+1, uris[i]);
+						std::println("  {}: {}", i + 1, uris[i]);
 				});
 		}
 
@@ -547,7 +546,7 @@ int main(int argc, char** argv)
 	auto& display = displays[primary];
 
 	vec2<u16> res = {640, 640};
-	auto pos = vec2<i16>((display.resolution-res)/2_u16) + display.position;
+	auto pos = vec2<i16>((display.resolution - res) / 2_u16) + display.position;
 
 	auto window = instance->create_window({
 		.title = "Test",
@@ -561,33 +560,34 @@ int main(int argc, char** argv)
 		.widnow_instance_name = "main_window"
 	});
 
-	#ifdef NYAANWORK_ASSET_IMAGE
+#ifdef NYAANWORK_ASSET_IMAGE
 	{
 		using namespace Nyaanwork::Asset::Pixels;
 
+		// clang-format off
 		Nyaanwork::Asset::Image image(vec2<u16>(2), {
 			RGBA(0xFF0000FF), RGBA(0x00FF00FF),
 			RGBA(0x0000FFFF), RGBA(0x00000000),
 		});
+		// clang-format on
 
-		#ifdef NYAANWORK_ASSET_TILE
+	#ifdef NYAANWORK_ASSET_TILE
 		{
 			static constexpr vec2<u16> scale(8);
-			Nyaanwork::Asset::Image<RGBA> scaled(image.resolution()*scale);
+			Nyaanwork::Asset::Image<RGBA> scaled(image.resolution() * scale);
 			Nyaanwork::Asset::TileSet<RGBA> set(scaled, scale);
 			for (usize i = 0; i < image.size(); ++i)
 				std::ranges::fill(set[i], image[i]);
 
 			window->icon(scaled);
 		}
-		#else
+	#else
 		{
 			window->icon(image);
 		}
-		#endif
-
-	}
 	#endif
+	}
+#endif
 
 	KeyStateMap keyboard;
 	ButtonStateMap mouse;

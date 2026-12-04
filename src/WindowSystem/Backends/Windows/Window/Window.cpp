@@ -7,7 +7,7 @@ module;
 #include <windows.h>
 
 #ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
-#include <vulkan/vulkan.hpp>
+	#include <vulkan/vulkan.hpp>
 #endif
 
 #include <atomic>
@@ -35,10 +35,10 @@ import Nyaanwork.WindowSystem.OpenGL;
 namespace Nyaanwork::WindowSystem::Backends::Windows::WM
 {
 	using Msg = decltype(MSG::message);
-	constexpr Msg base =		 WM_USER;
-	constexpr Msg title =		 base + 0;
-	constexpr Msg posres =		 base + 1;
-	constexpr Msg fullscreen =	 base + 2;
+	constexpr Msg base = WM_USER;
+	constexpr Msg title = base + 0;
+	constexpr Msg posres = base + 1;
+	constexpr Msg fullscreen = base + 2;
 	constexpr Msg unfullscreen = base + 3;
 }
 
@@ -50,48 +50,47 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 
 export namespace Nyaanwork::WindowSystem::Backends::Windows
 {
-	class Window final
-		: public Base::Window, public EnableSharedFromThis<Window>
+	class Window final : public Base::Window, public EnableSharedFromThis<Window>
 	{
 	public:
 		Window(Ptr<Instance> instance, const Info& info);
 		~Window();
 
 		Ptr<Base::Instance> instance() const override;
-		Ptr<Instance> native_instance() const
-			{ return m_instance; }
+		Ptr<Instance> native_instance() const { return m_instance; }
 
-		HWND handle() NYAAN_CNOEX
-			{ return m_handle.get(); }
+		HWND handle() NYAAN_CNOEX { return m_handle.get(); }
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
+#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
 		Ptr<OpenGL::Surface>
-			create_opengl_surface(Ptr<OpenGL::Instance> instance) override
-			{ return make_shared<OpenGL::Surface>(instance, handle()); }
+		create_opengl_surface(Ptr<OpenGL::Instance> instance) override
+		{ return make_shared<OpenGL::Surface>(instance, handle()); }
 
 		Ptr<OpenGL::SurfaceContext>
-			create_opengl_surface_context(Ptr<OpenGL::Instance> instance,
-										  OpenGL::Context::Profile profile,
-										  vec2<u8> version) override
+		create_opengl_surface_context(Ptr<OpenGL::Instance> instance,
+									  OpenGL::Context::Profile profile,
+									  vec2<u8> version) override
 		{
-			return make_shared<OpenGL::SurfaceContext>(instance, profile,
-													   version, handle());
+			return make_shared<OpenGL::SurfaceContext>(instance, profile, version,
+													   handle());
 		}
-		#endif
+#endif
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
+#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
 		NYAAN_ND vk::SurfaceKHR
-			create_vulkan_surface(
-				vk::Instance instance,
-				vk::Optional<vk::AllocationCallbacks const> allocator = nullptr) override;
-		#endif
+		create_vulkan_surface(vk::Instance instance,
+							  vk::Optional<vk::AllocationCallbacks const> allocator
+							  = nullptr) override;
+#endif
 
 	private:
 		friend class DropTarget;
-		friend LRESULT windows_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
+		friend LRESULT windows_proc(HWND hwnd, UINT msg, WPARAM wparam,
+									LPARAM lparam);
 
 		static Resolution adjust_resolution(Resolution resolution,
-											LONG style = WS_OVERLAPPEDWINDOW) noexcept
+											LONG style
+											= WS_OVERLAPPEDWINDOW) noexcept
 		{
 			RECT rect = {0, 0, resolution.x, resolution.y};
 			AdjustWindowRect(&rect, style, false);
@@ -134,25 +133,25 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 		{
 			RECT rect = client_rect();
 			ClipCursor(&rect);
-		};
+		}
 
 		LRESULT proc(UINT msg, WPARAM wparam, LPARAM lparam);
 
 		void title_impl(const Str& title) override
-			{ PostMessage(handle(), WM::title, 0, 0); }
+		{ PostMessage(handle(), WM::title, 0, 0); }
 
-		#ifdef NYAANWORK_ASSET_IMAGE
+#ifdef NYAANWORK_ASSET_IMAGE
 		void icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon) override;
-		#endif
+#endif
 
 		void position_impl(Position position) override
-			{ PostMessage(handle(), WM::posres, true, false); }
+		{ PostMessage(handle(), WM::posres, true, false); }
 
 		void resolution_impl(Resolution resolution) override
-			{ PostMessage(handle(), WM::posres, false, true); }
+		{ PostMessage(handle(), WM::posres, false, true); }
 
-		void min_resolution_impl(Resolution resolution) override {};
-		void max_resolution_impl(Resolution resolution) override {};
+		void min_resolution_impl(Resolution resolution) override {}
+		void max_resolution_impl(Resolution resolution) override {}
 
 		void resizable_impl(bool mode) override
 		{
@@ -211,7 +210,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 		GetUPtr<ClearType<HWND>, &DestroyWindow> m_handle;
 
 		LONG m_style;
-		struct {
+		struct
+		{
 			LONG style;
 			Position position;
 			Resolution resolution;
@@ -230,9 +230,9 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 			std::vector<u8>* buffer;
 		} m_raw;
 
-		#ifdef NYAANWORK_ASSET_IMAGE
+#ifdef NYAANWORK_ASSET_IMAGE
 		GetUPtr<ClearType<HICON>, &DestroyIcon> m_icon;
-		#endif
+#endif
 
 		HCURSOR m_cursor;
 

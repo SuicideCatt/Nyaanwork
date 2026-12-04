@@ -11,10 +11,10 @@ import Nyaanwork.Core.Types;
 export namespace Nyaanwork::WindowSystem::Backends::Base
 {
 	std::shared_lock<std::shared_mutex> Window::shared_lock() const
-		{ return std::shared_lock<std::shared_mutex>{m_mutex}; }
+	{ return std::shared_lock<std::shared_mutex>{m_mutex}; }
 
 	std::unique_lock<std::shared_mutex> Window::unique_lock()
-		{ return std::unique_lock<std::shared_mutex>{m_mutex}; }
+	{ return std::unique_lock<std::shared_mutex>{m_mutex}; }
 
 	Opt<std::shared_lock<std::shared_mutex>> Window::try_shared_lock() const
 	{

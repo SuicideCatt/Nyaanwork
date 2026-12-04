@@ -18,7 +18,7 @@ int main(int argc, char** argv)
 	auto& display = displays[primary];
 
 	vec2<u16> res = {640, 640};
-	auto pos = vec2<i16>((display.resolution-res)/2_u16) + display.position;
+	auto pos = vec2<i16>((display.resolution - res) / 2_u16) + display.position;
 
 	auto window = instance->create_window({
 		.title = "Test",
@@ -55,11 +55,12 @@ int main(int argc, char** argv)
 		hli->axis_slot("test", 0, s0);
 		hli->axis_slot("test", 1, s1);
 
-		hli->axis_add<f32>("zoom", Axis1D(P1D(Key::equals, 1.f), P1D(Key::minus, -1.f)),
-								   Axis1D(P1D(Key::num_0, 5.f), P1D(Key::num_9, -5.f)));
+		hli->axis_add<f32>("zoom",
+						   Axis1D(P1D(Key::equals, 1.f), P1D(Key::minus, -1.f)),
+						   Axis1D(P1D(Key::num_0, 5.f), P1D(Key::num_9, -5.f)));
 
-		hli->axis_add<vec2<f32>>("mouse", Axis2D(P2D(Mouse::x, {1.f, 0.f}),
-												 P2D(Mouse::y, {0.f, -1.f})));
+		hli->axis_add<vec2<f32>>(
+			"mouse", Axis2D(P2D(Mouse::x, {1.f, 0.f}), P2D(Mouse::y, {0.f, -1.f})));
 
 		hli->axis_add<f32>("mouse_wheel", Axis1D(P1D(Mouse::wheel_y, 1.f)));
 	}
@@ -81,12 +82,11 @@ int main(int argc, char** argv)
 			window->close();
 
 		auto action = hli->action("test");
-		if (action.press != old_action.press
-			|| action.hold != old_action.hold
+		if (action.press != old_action.press || action.hold != old_action.hold
 			|| action.release != old_action.release)
 		{
-			std::println("{:d} {:d} {:d}",
-						 action.press, action.hold, action.release);
+			std::println("{:d} {:d} {:d}", action.press, action.hold,
+						 action.release);
 		}
 		old_action = action;
 
@@ -114,7 +114,8 @@ int main(int argc, char** argv)
 			std::println("mouse_wheel: {}", mouse_wheel);
 		old_mouse_wheel = mouse_wheel;
 
-		std::this_thread::sleep_until(std::chrono::steady_clock::now() + std::chrono::milliseconds(16));
+		std::this_thread::sleep_until(std::chrono::steady_clock::now()
+									  + std::chrono::milliseconds(16));
 	}
 
 	return 0;

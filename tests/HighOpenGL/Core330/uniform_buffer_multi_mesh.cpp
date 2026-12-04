@@ -15,7 +15,7 @@ using Vertex = vec2<f32>;
 struct Data
 {
 	static constexpr StrV vertex =
-R"(#version 330 core
+		R"(#version 330 core
 layout (location = 0) in vec2 vertex_pos;
 
 layout (std140) uniform Camera
@@ -33,7 +33,7 @@ void main()
 })";
 
 	static constexpr StrV fragment =
-R"(#version 330 core
+		R"(#version 330 core
 out vec4 fragment_color;
 
 uniform vec3 color;
@@ -59,8 +59,10 @@ void main()
 		};
 
 		static constexpr std::array indices = {
+			// clang-format off
 			0_u8, 1_u8, 2_u8,
 			1_u8, 3_u8, 2_u8,
+			// clang-format on
 		};
 	};
 };
@@ -68,8 +70,8 @@ void main()
 int main(int argc, char** argv)
 {
 	WindowSystem::Instance instance("nyaanwork_test");
-	auto gl_instance =
-		instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
+	auto gl_instance
+		= instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
 
 	auto window = instance->create_window({
 		.title = "HighOpenGL: Uniform buffers",
@@ -86,33 +88,27 @@ int main(int argc, char** argv)
 	context.swap_interval(1);
 	context.make_current(surface);
 
-	HOGL::VertexDescriptor vertex_descriptor = {
-		.type_size = sizeof(Vertex),
-		.attributes = {
-			{
-				.count = 2,
-				.type = HOGL::VertexDescriptor::AttributeDescriptor::Type::f32,
-			}
-		}
-	};
+	HOGL::VertexDescriptor vertex_descriptor
+		= {.type_size = sizeof(Vertex),
+		   .attributes = {{
+			   .count = 2,
+			   .type = HOGL::VertexDescriptor::AttributeDescriptor::Type::f32,
+		   }}};
 
-	HOGL::StaticMesh<Vertex, void> triangle(
-		context, vertex_descriptor,
-		HOGL::PrimitiveTopology::triangles, Data::triangle
-	);
+	HOGL::StaticMesh<Vertex, void> triangle(context, vertex_descriptor,
+											HOGL::PrimitiveTopology::triangles,
+											Data::triangle);
 
-	HOGL::StaticMesh<Vertex, u8> square(
-		context, vertex_descriptor,
-		HOGL::PrimitiveTopology::triangles, Data::Square()
-	);
+	HOGL::StaticMesh<Vertex, u8> square(context, vertex_descriptor,
+										HOGL::PrimitiveTopology::triangles,
+										Data::Square());
 
 	HOGL::Shader::Program program;
 	{
 		HOGL::Shader::Module vertex(context, {.source = Data::vertex});
-		HOGL::Shader::Module fragment(context, {
-			.type = HOGL::Shader::Module::Type::fragment,
-			.source = Data::fragment
-		});
+		HOGL::Shader::Module fragment(context,
+									  {.type = HOGL::Shader::Module::Type::fragment,
+									   .source = Data::fragment});
 
 		HOGL::Shader::Program::Info program_info = {
 			.modules = {vertex, fragment},
@@ -150,11 +146,11 @@ int main(int argc, char** argv)
 	{
 		{
 			vec2<f32> res = window->resolution();
-			f32 aspect = res.x/res.y;
+			f32 aspect = res.x / res.y;
 
 			f32 scale = 2.f;
 			vec2<f32> lr = scale * vec2<f32>(-1.f, 1.f);
-			vec2<f32> td = lr/aspect;
+			vec2<f32> td = lr / aspect;
 
 			ubo->view = translate(Matrix4<f32>(1.f), vec3<f32>(0.f, 0.f, -10.f));
 			ubo->projection = ortho(lr.x, lr.y, td.x, td.y, 0.1f, 100.f);
@@ -167,13 +163,17 @@ int main(int argc, char** argv)
 		cmd_buf.bind_shader_program(program);
 		cmd_buf.bind_uniform_buffer(ubo, 0);
 
-		cmd_buf->set("model", translate(Matrix4<f32>(1.f), vec3<f32>(-1.f, 0.f, 0.f)));
-		cmd_buf->set("color", static_cast<vec3<f32>>(Asset::Colors<Asset::Pixels::RGB>::blue));
+		cmd_buf->set("model",
+					 translate(Matrix4<f32>(1.f), vec3<f32>(-1.f, 0.f, 0.f)));
+		cmd_buf->set("color", static_cast<vec3<f32>>(
+								  Asset::Colors<Asset::Pixels::RGB>::blue));
 		cmd_buf.bind_mesh(triangle);
 		cmd_buf.draw();
 
-		cmd_buf->set("model", translate(Matrix4<f32>(1.f), vec3<f32>(1.f, 0.f, 0.f)));
-		cmd_buf->set("color", static_cast<vec3<f32>>(Asset::Colors<Asset::Pixels::RGB>::yellow));
+		cmd_buf->set("model",
+					 translate(Matrix4<f32>(1.f), vec3<f32>(1.f, 0.f, 0.f)));
+		cmd_buf->set("color", static_cast<vec3<f32>>(
+								  Asset::Colors<Asset::Pixels::RGB>::yellow));
 		cmd_buf.bind_mesh(square);
 		cmd_buf.draw();
 

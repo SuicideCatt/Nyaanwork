@@ -24,7 +24,8 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 		DropTarget(Window* window, HWND hwnd)
 			: m_refcount(0), m_window(window), m_hwnd(hwnd),
 			  m_format_text(RegisterClipboardFormatA("text/plain;charset=utf-8")),
-			  m_format_file(RegisterClipboardFormatA("text/uri-list")) {}
+			  m_format_file(RegisterClipboardFormatA("text/uri-list"))
+		{}
 
 		HRESULT QueryInterface(REFIID riid, void** ppv) override
 		{
@@ -45,8 +46,7 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 			return E_NOINTERFACE;
 		}
 
-		ULONG AddRef() override
-			{ return ++m_refcount; }
+		ULONG AddRef() override { return ++m_refcount; }
 
 		ULONG Release() override
 		{
@@ -129,66 +129,73 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 				return true;
 			};
 
-			work(m_format_file, [this](const void* buf, usize size)
-			{
-				static constexpr StrV delim = "\r\n";
-				StrV text(reinterpret_cast<const char*>(buf), size);
+			work(m_format_file,
+				 [this](const void* buf, usize size)
+				 {
+					 static constexpr StrV delim = "\r\n";
+					 StrV text(reinterpret_cast<const char*>(buf), size);
 
-				std::vector<Str> uris;
-				for (const auto token : std::views::split(text, delim))
-				{
-					if (token.empty()) NYAAN_UNLIK
-						continue;
+					 std::vector<Str> uris;
+					 for (const auto token : std::views::split(text, delim))
+					 {
+						 if (token.empty()) NYAAN_UNLIK
+							 continue;
 
-					uris.push_back(System::decode_uri(StrV(token)));
-				}
+						 uris.push_back(System::decode_uri(StrV(token)));
+					 }
 
-				m_window->signal_send<S::drop_uri>(*m_window, uris);
-			})
-			|| work(CF_HDROP, [this](void* buf, usize)
-			{
-				Str path;
-				std::vector<Str> uris;
+					 m_window->signal_send<S::drop_uri>(*m_window, uris);
+				 })
+				|| work(
+					CF_HDROP,
+					[this](void* buf, usize)
+					{
+						Str path;
+						std::vector<Str> uris;
 
-				auto drop = reinterpret_cast<HDROP>(buf);
-				usize count = DragQueryFileA(drop, 0xFFFFFFFF, nullptr, 0);
-				for (usize i = 0; i < count; ++i)
-				{
-					usize size = DragQueryFileA(drop, i, nullptr, 0)+1;
-					path.resize(size, '\0');
-					size = DragQueryFileA(drop, i, path.data(), path.size());
-					path.resize(size);
-					std::ranges::replace(path, '\\', '/');
-					uris.push_back("file:///" + path);
-				}
+						auto drop = reinterpret_cast<HDROP>(buf);
+						usize count = DragQueryFileA(drop, 0xFFFFFFFF, nullptr, 0);
+						for (usize i = 0; i < count; ++i)
+						{
+							usize size = DragQueryFileA(drop, i, nullptr, 0) + 1;
+							path.resize(size, '\0');
+							size = DragQueryFileA(drop, i, path.data(), path.size());
+							path.resize(size);
+							std::ranges::replace(path, '\\', '/');
+							uris.push_back("file:///" + path);
+						}
 
-				m_window->signal_send<S::drop_uri>(*m_window, uris);
-			})
-			|| work(m_format_text, [this](const void* buf, size_t size)
-			{
-				Str text(StrV(reinterpret_cast<const char*>(buf), size));
-				m_window->signal_send<S::drop_text>(*m_window, text);
-			})
-			|| work(CF_UNICODETEXT, [this](const void* buf, size_t size)
-			{
-				auto wcstr = reinterpret_cast<const wchar_t*>(buf);
-				auto text = StringConvertor_WChar().convert({wcstr, size});
+						m_window->signal_send<S::drop_uri>(*m_window, uris);
+					})
+				|| work(m_format_text,
+						[this](const void* buf, size_t size)
+						{
+							Str text(StrV(reinterpret_cast<const char*>(buf), size));
+							m_window->signal_send<S::drop_text>(*m_window, text);
+						})
+				|| work(CF_UNICODETEXT,
+						[this](const void* buf, size_t size)
+						{
+							auto wcstr = reinterpret_cast<const wchar_t*>(buf);
+							auto text
+								= StringConvertor_WChar().convert({wcstr, size});
 
-				m_window->signal_send<S::drop_text>(*m_window, text);
-			})
-			|| work(CF_TEXT, [this](const void* buf, size_t size)
-			{
-				Str text(StrV(reinterpret_cast<const char*>(buf), size));
-				m_window->signal_send<S::drop_text>(*m_window, text);
-			});
+							m_window->signal_send<S::drop_text>(*m_window, text);
+						})
+				|| work(CF_TEXT,
+						[this](const void* buf, size_t size)
+						{
+							Str text(StrV(reinterpret_cast<const char*>(buf), size));
+							m_window->signal_send<S::drop_text>(*m_window, text);
+						});
 
 			m_window->signal_send<S::drop_done>(*m_window);
 			return S_OK;
 		}
 
 	private:
-		static Opt<FORMATETC>
-			check_format(CLIPFORMAT format, IDataObject* data) noexcept
+		static Opt<FORMATETC> check_format(CLIPFORMAT format,
+										   IDataObject* data) noexcept
 		{
 			FORMATETC fetc;
 			fetc.cfFormat = format;

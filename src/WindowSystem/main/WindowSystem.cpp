@@ -25,7 +25,8 @@ export namespace Nyaanwork::WindowSystem
 		using Displays = Base::Displays;
 
 		template<std::derived_from<Base>... Backends>
-		struct Custom {};
+		struct Custom
+		{};
 
 		template<std::derived_from<Base>... Backends>
 		Instance(Opt<Str> window_class_name = nullopt,
@@ -37,27 +38,20 @@ export namespace Nyaanwork::WindowSystem
 		Instance(Instance&&) = default;
 		Instance& operator=(Instance&&) = default;
 
-		Base& operator*()
-			{ return *m_base; }
+		Base& operator*() { return *m_base; }
+		const Base& operator*() const { return *m_base; }
 
-		const Base& operator*() const
-			{ return *m_base; }
+		Base* operator->() { return m_base.get(); }
+		const Base* operator->() const { return m_base.get(); }
 
-		Base* operator->()
-			{ return m_base.get(); }
-
-		const Base* operator->() const
-			{ return m_base.get(); }
-
-		Ptr<Base> base() const
-			{ return m_base; }
+		Ptr<Base> base() const { return m_base; }
 
 	private:
 		template<std::derived_from<Base>... MainBackends,
 				 std::derived_from<Base>... Backends>
-		requires (sizeof...(MainBackends) > 0 || sizeof...(Backends) > 0)
-		Instance(Opt<Str> window_class_name,
-				 Custom<MainBackends...>, Custom<Backends...>);
+			requires(sizeof...(MainBackends) > 0 || sizeof...(Backends) > 0)
+		Instance(Opt<Str> window_class_name, Custom<MainBackends...>,
+				 Custom<Backends...>);
 
 		template<bool no_throw, std::derived_from<Base>... Backends>
 		bool load_backends(const Opt<Str>& window_class_name) noexcept(no_throw);

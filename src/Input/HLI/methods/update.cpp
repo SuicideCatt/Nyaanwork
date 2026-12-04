@@ -106,10 +106,13 @@ export namespace Nyaanwork::Input
 				bool combination_state = size != 0;
 				for (usize i = 0; i < size; ++i)
 				{
-					std::visit([this, &combination_state](const auto& code)
-					{
-						combination_state = combination_state && binary_state(code);
-					}, combination[i]);
+					std::visit(
+						[this, &combination_state](const auto& code)
+						{
+							combination_state
+								= combination_state && binary_state(code);
+						},
+						combination[i]);
 				}
 
 				state = state || combination_state;
@@ -135,41 +138,46 @@ export namespace Nyaanwork::Input
 					{
 						auto& [value, code] = combination[i];
 
-						std::visit([this, &clamp, &combination_value, value](const auto& code)
-						{
-							if constexpr (std::same_as<ClearType<decltype(code)>, Codes::Mouse>)
+						std::visit(
+							[this, &clamp, &combination_value,
+							 value](const auto& code)
 							{
-								clamp = false;
-								switch (code)
+								if constexpr (std::same_as<ClearType<decltype(code)>,
+														   Codes::Mouse>)
 								{
-								case Codes::Mouse::x:
-									combination_value += motion().x * value;
-									break;
-								case Codes::Mouse::y:
-									combination_value += motion().y * value;
-									break;
+									clamp = false;
+									switch (code)
+									{
+									case Codes::Mouse::x:
+										combination_value += motion().x * value;
+										break;
+									case Codes::Mouse::y:
+										combination_value += motion().y * value;
+										break;
 
-								case Codes::Mouse::wheel_x:
-									combination_value += wheel().x * value;
-									break;
-								case Codes::Mouse::wheel_y:
-									combination_value += wheel().y * value;
-									break;
+									case Codes::Mouse::wheel_x:
+										combination_value += wheel().x * value;
+										break;
+									case Codes::Mouse::wheel_y:
+										combination_value += wheel().y * value;
+										break;
+									}
 								}
-							}
-							else
-							{
-								clamp = true;
-								if (binary_state(code))
-									combination_value += value;
-							}
-						}, code);
+								else
+								{
+									clamp = true;
+									if (binary_state(code))
+										combination_value += value;
+								}
+							},
+							code);
 					}
 
-					value += clamp? Math::clamp(combination_value, min, max) : combination_value;
+					value += clamp ? Math::clamp(combination_value, min, max)
+								   : combination_value;
 				}
 
-				axis.data = clamp? Math::clamp(value, axis.min, axis.max) : value;
+				axis.data = clamp ? Math::clamp(value, axis.min, axis.max) : value;
 			}
 		};
 

@@ -19,30 +19,29 @@ namespace Nyaanwork::Asset::Pixels
 				return std::format("{:! }", vec);
 		};
 
-		switch(i)
+		switch (i)
 		{
 		case 1:
-			{
-				auto vec = static_cast<T>(R(ch(id[0])));
-				return std::format("{}", vec);
-			}
+		{
+			auto vec = static_cast<T>(R(ch(id[0])));
+			return std::format("{}", vec);
+		}
 		case 2:
-			{
-				auto vec = static_cast<vec2<T>>(RA(ch(id[0]), ch(id[1])));
-				return fmt(vec);
-			}
+		{
+			auto vec = static_cast<vec2<T>>(RA(ch(id[0]), ch(id[1])));
+			return fmt(vec);
+		}
 		case 3:
-			{
-				auto vec = static_cast<vec3<T>>(RGB(ch(id[0]), ch(id[1]),
-													ch(id[2])));
-				return fmt(vec);
-			}
+		{
+			auto vec = static_cast<vec3<T>>(RGB(ch(id[0]), ch(id[1]), ch(id[2])));
+			return fmt(vec);
+		}
 		case 4:
-			{
-				auto vec = static_cast<vec4<T>>(RGBA(ch(id[0]), ch(id[1]),
-													 ch(id[2]), ch(id[3])));
-				return fmt(vec);
-			}
+		{
+			auto vec = static_cast<vec4<T>>(
+				RGBA(ch(id[0]), ch(id[1]), ch(id[2]), ch(id[3])));
+			return fmt(vec);
+		}
 
 		default:
 			return "";
@@ -63,7 +62,7 @@ struct std::formatter<Pixel, Char>
 	{
 		using namespace Nyaanwork;
 
-		for (u8 i = 0; i < static_cast<u8>(Pixel::channels)+1; ++i)
+		for (u8 i = 0; i < static_cast<u8>(Pixel::channels) + 1; ++i)
 			id[i] = i;
 	}
 
@@ -139,7 +138,7 @@ struct std::formatter<Pixel, Char>
 					throw std::format_error("Invalid format arg: "
 											"pixel can't contain a channel.");
 				}
-				s(is_single_color<Pixel>? 1 : 3);
+				s(is_single_color<Pixel> ? 1 : 3);
 				break;
 
 			case '}':
@@ -154,8 +153,8 @@ struct std::formatter<Pixel, Char>
 	}
 
 	template<typename Out, typename CharP>
-	FormatCnt<Out, CharP>::iterator
-		format(Pixel pixel, FormatCnt<Out, CharP>& ctx) const
+	FormatCnt<Out, CharP>::iterator format(Pixel pixel,
+										   FormatCnt<Out, CharP>& ctx) const
 	{
 		using namespace Nyaanwork;
 		using namespace Nyaanwork::Asset::Pixels;
@@ -164,7 +163,7 @@ struct std::formatter<Pixel, Char>
 
 		auto i = this->i;
 		if (i == 0)
-			i = static_cast<u8>(pixel.channels)+1;
+			i = static_cast<u8>(pixel.channels) + 1;
 
 		auto ch = [&pixel](u8 i) -> u8
 		{
@@ -198,34 +197,33 @@ struct std::formatter<Pixel, Char>
 		switch (type)
 		{
 		case 'h':
+		{
+			switch (i)
 			{
-				switch(i)
-				{
-				case 1:
-					str = std::format("{:0>2x}", ch(id[0]));
-					break;
-				case 2:
-					{
-						RA ra(ch(id[0]), ch(id[1]));
-						str = std::format("{:0>4x}", ra.hex());
-					}
-					break;
-				case 3:
-					{
-						RGB rgb(ch(id[0]), ch(id[1]), ch(id[2]));
-						str = std::format("{:0>6x}", rgb.hex());
-					}
-					break;
-				case 4:
-					{
-						RGBA rgba(ch(id[0]), ch(id[1]),
-								  ch(id[2]), ch(id[3]));
-						str = std::format("{:0>8x}", rgba.hex());
-					}
-					break;
-				}
+			case 1:
+				str = std::format("{:0>2x}", ch(id[0]));
+				break;
+			case 2:
+			{
+				RA ra(ch(id[0]), ch(id[1]));
+				str = std::format("{:0>4x}", ra.hex());
 			}
 			break;
+			case 3:
+			{
+				RGB rgb(ch(id[0]), ch(id[1]), ch(id[2]));
+				str = std::format("{:0>6x}", rgb.hex());
+			}
+			break;
+			case 4:
+			{
+				RGBA rgba(ch(id[0]), ch(id[1]), ch(id[2]), ch(id[3]));
+				str = std::format("{:0>8x}", rgba.hex());
+			}
+			break;
+			}
+		}
+		break;
 		case 'f':
 			str = get_pixel_fd_format<f32>(ch, i, spliter, id);
 			break;
@@ -236,7 +234,7 @@ struct std::formatter<Pixel, Char>
 
 		auto toupper = [](char c) -> unsigned char { return std::toupper(c); };
 		auto tolower = [](char c) -> unsigned char { return std::tolower(c); };
-		std::ranges::transform(str, str.begin(), capitalize? toupper : tolower);
+		std::ranges::transform(str, str.begin(), capitalize ? toupper : tolower);
 
 		if (quoted)
 		{
@@ -275,12 +273,13 @@ export namespace Nyaanwork::Asset::Pixels
 		-> std::basic_ostream<Char>&
 	{
 		using S = Symbols<Char>;
-		return out << S::open << std::hex << static_cast<u32>(pixel.hex()) << std::dec;
+		return out << S::open << std::hex << static_cast<u32>(pixel.hex())
+				   << std::dec;
 	}
 
 	template<is_pixel Pixel>
 	Str to_string(Pixel pixel)
-		{ return std::format("{}", pixel); }
+	{ return std::format("{}", pixel); }
 }
 
 export template<Nyaanwork::Asset::Pixels::is_pixel Pixel>

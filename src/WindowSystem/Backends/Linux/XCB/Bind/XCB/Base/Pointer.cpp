@@ -24,8 +24,8 @@ export namespace XCB::Pointer
 	XCB_REQUEST_TYPE(Grab, xcb_grab_pointer);
 
 	void ungrab(Connection* c, Timestamp time = current_time) noexcept
-		{ xcb_ungrab_pointer(c, time); }
+	{ xcb_ungrab_pointer(c, time); }
 
 	void warp(Connection* c, Window::ID window, Nyaanwork::vec2<Nyaanwork::i16> pos)
-		{ xcb_warp_pointer(c, none, window, 0, 0, 0, 0, pos.x, pos.y); }
+	{ xcb_warp_pointer(c, none, window, 0, 0, 0, 0, pos.x, pos.y); }
 }

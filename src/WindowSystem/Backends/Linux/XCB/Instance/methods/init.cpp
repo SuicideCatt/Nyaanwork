@@ -15,20 +15,14 @@ import Nyaanwork.WindowSystem.Backends.Linux.CursorName;
 
 namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 {
-	Main::Main()
-		: xlib(nullptr), xcb{xlib.get_xcb_connection(), nullptr}
-	{
-		xcb.second = ::XCB::root_screen(xcb.first);
-	}
+	Main::Main() : xlib(nullptr), xcb{xlib.get_xcb_connection(), nullptr}
+	{ xcb.second = ::XCB::root_screen(xcb.first); }
 
 	Extensions::Extensions(::XCB::Connection* connection)
 	{
 		static constexpr std::array extensions = {
-			StrV("XFIXES"),
-			StrV("XInputExtension"),
-			StrV("XKEYBOARD"),
-			StrV("RANDR"),
-			StrV("XWAYLAND"),
+			StrV("XFIXES"), StrV("XInputExtension"), StrV("XKEYBOARD"),
+			StrV("RANDR"),	StrV("XWAYLAND"),
 		};
 
 		using R = ::XCB::Request::QueryExtension;
@@ -40,7 +34,8 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 		if (!crs["XFIXES"].get()->major_opcode) NYAAN_UNLIK
 			throw Error::Exception("XFixes", Error::Code::extension_not_supported);
 
-		if (!(xinput_opcode = crs["XInputExtension"].get()->major_opcode)) NYAAN_UNLIK
+		if (!(xinput_opcode = crs["XInputExtension"].get()->major_opcode))
+			NYAAN_UNLIK
 			throw Error::Exception("XInput", Error::Code::extension_not_supported);
 
 		if (!crs["XKEYBOARD"].get()->major_opcode) NYAAN_UNLIK
@@ -107,8 +102,8 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 
 		for (auto& [name, only_if_exists] : atoms)
 		{
-			crs[name] = R::Package(connection, only_if_exists,
-								   name.size(), name.data());
+			crs[name]
+				= R::Package(connection, only_if_exists, name.size(), name.data());
 		}
 
 		protocols = crs["WM_PROTOCOLS"].get()->atom;
@@ -163,15 +158,10 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 
 		QueryVersion::request_reply(c, 2, 4);
 
-		Events{
-			all_master_devices,
-			Traits::raw_kb | raw_motion
-		}.select(c, root);
+		Events{all_master_devices, Traits::raw_kb | raw_motion}.select(c, root);
 
-		Events{
-			all_devices,
-			key_press | motion | hierarchy | property
-		}.select(c, root);
+		Events{all_devices, key_press | motion | hierarchy | property}.select(c,
+																			  root);
 
 		for (const auto& device : ListDevices::request_reply(c).devices())
 			add_if_tablet(c, atoms, device.device_id);
@@ -192,8 +182,7 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 		Events::select(c, DeviceID::use_core_kbd, map, zero, map, zero, zero);
 	}
 
-	Cursor::Cursor(::XCB::Data xdata)
-		: context(xdata.first, xdata.second)
+	Cursor::Cursor(::XCB::Data xdata) : context(xdata.first, xdata.second)
 	{
 		static constexpr auto cursor = Base::Window::Cursor::default_;
 		static constexpr auto name = css_xcursor_name(cursor);
@@ -204,10 +193,9 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 {
 	Instance::Instance(Opt<Str> window_class_name)
-		: Base::Instance(std::move(window_class_name)),
-		  m_main(), m_extensions(xconnection()), m_atoms(xconnection()),
-		  m_input(xdata(), m_atoms), m_xkb(xconnection()),
-		  m_cursor(m_main.xcb)
+		: Base::Instance(std::move(window_class_name)), m_main(),
+		  m_extensions(xconnection()), m_atoms(xconnection()),
+		  m_input(xdata(), m_atoms), m_xkb(xconnection()), m_cursor(m_main.xcb)
 	{
 		auto [c, s] = xdata();
 		auto& root = s->root;

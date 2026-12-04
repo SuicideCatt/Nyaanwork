@@ -5,7 +5,7 @@ module;
 #include <Nyaanwork/WindowSystem.hpp>
 
 #ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
-#include <vulkan/vulkan.hpp>
+	#include <vulkan/vulkan.hpp>
 #endif
 
 #include <vector>
@@ -62,9 +62,10 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		virtual void handle_tablet_on_surface(bool on_surface) = 0;
 		virtual void handle_tablet_data(f32 pressure, vec2<f32> tilt) = 0;
 
-		virtual void handle_dnd_enter_uri(::XCB::Window::ID source,
-										  i32 xdnd_version) = 0;
-		virtual void handle_dnd_enter_text(::XCB::Atom atom, ::XCB::Window::ID source,
+		virtual void handle_dnd_enter_uri(::XCB::Window::ID source, i32 xdnd_version)
+			= 0;
+		virtual void handle_dnd_enter_text(::XCB::Atom atom,
+										   ::XCB::Window::ID source,
 										   i32 xdnd_version) = 0;
 		virtual void handle_dnd_cancel() = 0;
 		virtual void handle_dnd_done_uri(const std::vector<Str>& uris) = 0;
@@ -79,49 +80,47 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 
 export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 {
-	class Window final
-		: public Base::Window, public HandleEventsI,
-		  public EnableSharedFromThis<Window>
+	class Window final : public Base::Window,
+						 public HandleEventsI,
+						 public EnableSharedFromThis<Window>
 	{
 	public:
 		Window(Ptr<Instance> instance, const Info& info);
 		~Window();
 
-		Ptr<Instance> native_instance() const
-			{ return m_instance; }
+		Ptr<Instance> native_instance() const { return m_instance; }
 		Ptr<Base::Instance> instance() const override;
 
-		::XCB::Window::ID xwindow() NYAAN_CNOEX
-			{ return m_xwindow; }
+		::XCB::Window::ID xwindow() NYAAN_CNOEX { return m_xwindow; }
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
+#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
 		Ptr<OpenGL::Surface>
-			create_opengl_surface(Ptr<OpenGL::Instance> instance) override
-			{ return make_shared<OpenGL::Surface>(instance, xwindow()); }
+		create_opengl_surface(Ptr<OpenGL::Instance> instance) override
+		{ return make_shared<OpenGL::Surface>(instance, xwindow()); }
 
 		Ptr<OpenGL::SurfaceContext>
-			create_opengl_surface_context(Ptr<OpenGL::Instance> instance,
-										  OpenGL::Context::Profile profile,
-										  vec2<u8> version) override
+		create_opengl_surface_context(Ptr<OpenGL::Instance> instance,
+									  OpenGL::Context::Profile profile,
+									  vec2<u8> version) override
 		{
-			return make_shared<OpenGL::SurfaceContext>(instance, profile,
-													   version, xwindow());
+			return make_shared<OpenGL::SurfaceContext>(instance, profile, version,
+													   xwindow());
 		}
-		#endif
+#endif
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
+#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
 		NYAAN_ND vk::SurfaceKHR
-			create_vulkan_surface(
-				vk::Instance instance,
-				vk::Optional<vk::AllocationCallbacks const> allocator = nullptr) override;
-		#endif
+		create_vulkan_surface(vk::Instance instance,
+							  vk::Optional<vk::AllocationCallbacks const> allocator
+							  = nullptr) override;
+#endif
 
 	private:
 		void title_impl(const Str& title) override;
 
-		#ifdef NYAANWORK_ASSET_IMAGE
+#ifdef NYAANWORK_ASSET_IMAGE
 		void icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon) override;
-		#endif
+#endif
 
 		void position_impl(Position position) override;
 		void resolution_impl(Resolution resolution) override;

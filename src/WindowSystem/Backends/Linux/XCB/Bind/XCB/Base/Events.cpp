@@ -19,7 +19,7 @@ export namespace XCB::Events
 {
 	enum class Flags : Nyaanwork::u32
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_EVENT_MASK, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_EVENT_MASK, X)
 
 		XCB_FLAG(key_press, KEY_PRESS),
 		XCB_FLAG(key_release, KEY_RELEASE),
@@ -47,7 +47,7 @@ export namespace XCB::Events
 		XCB_FLAG(color_map_change, COLOR_MAP_CHANGE),
 		XCB_FLAG(owner_grab_button, OWNER_GRAB_BUTTON),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 }
 
@@ -64,20 +64,20 @@ struct Nyaanwork::FlagTraits<XCB::Events::Flags>
 	static constexpr Flags mouse_focus = Type::enter_window | Type::leave_window;
 	static constexpr Flags focus = keyboard_focus | mouse_focus;
 
-	static constexpr Flags pointer = Type::pointer_motion | Type::pointer_motion_hint;
-	static constexpr Flags buttons_motion =
-		Type::button_1_motion | Type::button_2_motion
-		| Type::button_3_motion | Type::button_4_motion
-		| Type::button_5_motion | Type::button_motion;
+	static constexpr Flags pointer
+		= Type::pointer_motion | Type::pointer_motion_hint;
+	static constexpr Flags buttons_motion
+		= Type::button_1_motion | Type::button_2_motion | Type::button_3_motion
+		  | Type::button_4_motion | Type::button_5_motion | Type::button_motion;
 
-	static constexpr Flags substructure =
-		Type::substructure_notify | Type::substructure_redirect;
+	static constexpr Flags substructure
+		= Type::substructure_notify | Type::substructure_redirect;
 
-	static constexpr Flags all =
-		key | button | focus | pointer | buttons_motion | substructure
-		| Type::keymap_state | Type::exposure | Type::visibility_change
-		| Type::structure_notify | Type::resize_redirect | Type::property_change
-		| Type::color_map_change | Type::owner_grab_button;
+	static constexpr Flags all = key | button | focus | pointer | buttons_motion
+								 | substructure | Type::keymap_state | Type::exposure
+								 | Type::visibility_change | Type::structure_notify
+								 | Type::resize_redirect | Type::property_change
+								 | Type::color_map_change | Type::owner_grab_button;
 };
 
 export namespace XCB::Events
@@ -119,7 +119,7 @@ export namespace XCB::Events
 
 	namespace Response
 	{
-		#define XCB_RESPONSE(name, X) constexpr Nyaanwork::u8 name = XCB_##X
+#define XCB_RESPONSE(name, X) constexpr Nyaanwork::u8 name = XCB_##X
 
 		XCB_RESPONSE(focus_in, FOCUS_IN);
 		XCB_RESPONSE(focus_out, FOCUS_OUT);
@@ -131,6 +131,6 @@ export namespace XCB::Events
 		XCB_RESPONSE(selection_notify, SELECTION_NOTIFY);
 		XCB_RESPONSE(ge_generic, GE_GENERIC);
 
-		#undef XCB_RESPONSE
+#undef XCB_RESPONSE
 	};
 }

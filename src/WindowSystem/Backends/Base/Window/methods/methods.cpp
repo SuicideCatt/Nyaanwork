@@ -30,7 +30,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		title_impl(p_title = std::move(title));
 	}
 
-	#ifdef NYAANWORK_ASSET_IMAGE
+#ifdef NYAANWORK_ASSET_IMAGE
 	Asset::Image<Asset::Pixels::RGBA> Window::icon() const
 	{
 		auto l = shared_lock();
@@ -42,7 +42,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		auto l = unique_lock();
 		icon_impl(p_icon = std::move(icon));
 	}
-	#endif
+#endif
 
 	auto Window::position() const -> Position
 	{
@@ -102,8 +102,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 			resolution = min(p_resolution.max, resolution);
 			p_resolution.min = resolution;
 
-			auto curr_resolution = clamp(p_resolution.value,
-									 p_resolution.min, p_resolution.max);
+			auto curr_resolution
+				= clamp(p_resolution.value, p_resolution.min, p_resolution.max);
 			if ((change_curr = curr_resolution != p_resolution.value)) NYAAN_UNLIK
 				resolution_impl(curr_resolution);
 
@@ -132,8 +132,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 			resolution = max(p_resolution.min, resolution);
 			p_resolution.max = resolution;
 
-			auto curr_resolution = clamp(p_resolution.value,
-										 p_resolution.min, p_resolution.max);
+			auto curr_resolution
+				= clamp(p_resolution.value, p_resolution.min, p_resolution.max);
 			if ((change_curr = curr_resolution != p_resolution.value)) NYAAN_UNLIK
 				resolution_impl(curr_resolution);
 
@@ -282,7 +282,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 			p_state |= State::mouse_centralize;
 
 			if (mouse_focused_no_lock())
-				warp_mouse_impl(p_resolution.value/2_u16);
+				warp_mouse_impl(p_resolution.value / 2_u16);
 		}
 		else
 			p_state &= ~State::mouse_centralize;
@@ -324,7 +324,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 			show_mouse_impl(!mode);
 
 		if (mouse_focused_no_lock() && mode)
-			warp_mouse_impl(p_resolution.value/2_u16);
+			warp_mouse_impl(p_resolution.value / 2_u16);
 		// if (mode != show_mouse_no_lock())
 		// 	centralize_mouse_impl(mode);
 	}
@@ -385,39 +385,39 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 	}
 
 	bool Window::should_close_no_lock() NYAAN_CNOEX
-		{ return p_state & State::should_close; }
+	{ return p_state & State::should_close; }
 
 	bool Window::resizable_no_lock() NYAAN_CNOEX
-		{ return p_state & State::resizable; }
+	{ return p_state & State::resizable; }
 
 	bool Window::fullscreen_no_lock() NYAAN_CNOEX
-		{ return p_state & State::fullscreen; }
+	{ return p_state & State::fullscreen; }
 
 	bool Window::borderless_no_lock() NYAAN_CNOEX
-		{ return p_state & State::borderless; }
+	{ return p_state & State::borderless; }
 
 	bool Window::keyboard_focused_no_lock() NYAAN_CNOEX
-		{ return p_state & State::focus_keyboard; }
+	{ return p_state & State::focus_keyboard; }
 
 	bool Window::mouse_focused_no_lock() NYAAN_CNOEX
-		{ return p_state & State::focus_mouse; }
+	{ return p_state & State::focus_mouse; }
 
 	bool Window::minimized_no_lock() NYAAN_CNOEX
-		{ return p_state & State::minimized; }
+	{ return p_state & State::minimized; }
 
 	bool Window::show_mouse_no_lock() NYAAN_CNOEX
-		{ return p_state & State::mouse_show; }
+	{ return p_state & State::mouse_show; }
 
 	bool Window::grab_mouse_no_lock() NYAAN_CNOEX
-		{ return p_state & State::mouse_grab; }
+	{ return p_state & State::mouse_grab; }
 
 	bool Window::centralize_mouse_no_lock() NYAAN_CNOEX
-		{ return p_state & State::mouse_centralize; }
+	{ return p_state & State::mouse_centralize; }
 
 	bool Window::capture_mouse_no_lock() NYAAN_CNOEX
 	{
 		return !show_mouse_no_lock() && grab_mouse_no_lock()
-				&& centralize_mouse_no_lock();
+			   && centralize_mouse_no_lock();
 	}
 
 	usize Window::display_impl() const
@@ -431,14 +431,12 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 			vec2<i32> s = display.position;
 			auto e = vec2<i32>(display.position) + vec2<i32>(display.resolution);
 
-			auto pos = vec2<i32>(p_position) + vec2<i32>(p_resolution.value/2_u16);
+			auto pos = vec2<i32>(p_position) + vec2<i32>(p_resolution.value / 2_u16);
 
-			auto in_range = [](auto x, auto min, auto max)
-				{ return min <= x && x <= max; };
+			auto in_range
+				= [](auto x, auto min, auto max) { return min <= x && x <= max; };
 			auto in_range_vec = [&in_range](auto x, auto min, auto max)
-			{
-				return in_range(x.x, min.x, max.x) && in_range(x.y, min.y, max.y);
-			};
+			{ return in_range(x.x, min.x, max.x) && in_range(x.y, min.y, max.y); };
 
 			if (in_range_vec(pos, s, e))
 				return i;

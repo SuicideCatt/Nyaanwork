@@ -14,7 +14,7 @@ using Vertex = vec2<f32>;
 struct Data
 {
 	static constexpr StrV vertex =
-R"(#version 330 core
+		R"(#version 330 core
 layout (location = 0) in vec2 vertex_pos;
 
 void main()
@@ -23,7 +23,7 @@ void main()
 })";
 
 	static constexpr StrV fragment =
-R"(#version 330 core
+		R"(#version 330 core
 out vec4 fragment_color;
 
 void main()
@@ -41,8 +41,8 @@ void main()
 int main(int argc, char** argv)
 {
 	WindowSystem::Instance instance("nyaanwork_test");
-	auto gl_instance =
-		instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
+	auto gl_instance
+		= instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
 
 	auto window = instance->create_window({
 		.title = "HighOpenGL: Hello triangle",
@@ -61,25 +61,19 @@ int main(int argc, char** argv)
 
 	HOGL::StaticMesh<vec2<f32>, void> mesh(
 		context,
-		{
-			.type_size = sizeof(Vertex),
-			.attributes = {
-				{
-					.count = 2,
-					.type = HOGL::VertexDescriptor::AttributeDescriptor::Type::f32,
-				}
-			}
-		},
-		HOGL::PrimitiveTopology::triangles, Data::vertices
-	);
+		{.type_size = sizeof(Vertex),
+		 .attributes = {{
+			 .count = 2,
+			 .type = HOGL::VertexDescriptor::AttributeDescriptor::Type::f32,
+		 }}},
+		HOGL::PrimitiveTopology::triangles, Data::vertices);
 
 	HOGL::Shader::Program program;
 	{
 		HOGL::Shader::Module vertex(context, {.source = Data::vertex});
-		HOGL::Shader::Module fragment(context, {
-			.type = HOGL::Shader::Module::Type::fragment,
-			.source = Data::fragment
-		});
+		HOGL::Shader::Module fragment(context,
+									  {.type = HOGL::Shader::Module::Type::fragment,
+									   .source = Data::fragment});
 
 		HOGL::Shader::Program::Info program_info = {
 			.modules = {vertex, fragment},

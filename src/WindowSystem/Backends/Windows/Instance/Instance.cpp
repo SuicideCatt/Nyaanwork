@@ -6,8 +6,8 @@ module;
 #include <windows.h>
 
 #ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
-#define VK_USE_PLATFORM_WIN32_KHR
-#include <vulkan/vulkan.hpp>
+	#define VK_USE_PLATFORM_WIN32_KHR
+	#include <vulkan/vulkan.hpp>
 #endif
 
 #include <atomic>
@@ -53,24 +53,21 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 
 export namespace Nyaanwork::WindowSystem::Backends::Windows
 {
-	class Instance final
-		: public Base::Instance, public InstanceWindowInterface,
-		  public EnableSharedFromThis<Instance>
+	class Instance final : public Base::Instance,
+						   public InstanceWindowInterface,
+						   public EnableSharedFromThis<Instance>
 	{
 	public:
 		Instance(Opt<Str> class_name);
 		~Instance();
 
 		Str full_name() NYAAN_CNOEX override
-			{ return "Nyaanwork::WindowSystem::Backends::Windows"; }
-		Str short_name() NYAAN_CNOEX override
-			{ return "MS Windows"; }
+		{ return "Nyaanwork::WindowSystem::Backends::Windows"; }
+		Str short_name() NYAAN_CNOEX override { return "MS Windows"; }
 
-		Str instance_class_name() NYAAN_CNOEX
-			{ return  m_window_class; }
+		Str instance_class_name() NYAAN_CNOEX { return m_window_class; }
 
-		HINSTANCE handle() NYAAN_CNOEX
-			{ return m_handle; }
+		HINSTANCE handle() NYAAN_CNOEX { return m_handle; }
 
 		Ptr<Base::Window> create_window(const Base::Window::Info& info) override;
 		Ptr<Window> create_native_window(const Base::Window::Info& info);
@@ -87,35 +84,33 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 		Ptr<Window> mouse_focused_native_window();
 		Ptr<const Window> mouse_focused_native_window() const;
 
-		Str keyboard_layout() const override
-			{ return ""; }
+		Str keyboard_layout() const override { return ""; }
 
 		Displays displays() const override;
 
-		bool multiwindow_support() NYAAN_CNOEX override
-			{ return true; }
+		bool multiwindow_support() NYAAN_CNOEX override { return true; }
 
-		bool have_tablet() const override
-			{ return false; }
+		bool have_tablet() const override { return false; }
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
+#ifdef NYAANWORK_WINDOW_SYSTEM_OPENGL
 		Ptr<OpenGL::Instance>
-			create_opengl_instance(OpenGL::Instance::API api) override
-			{ return make_shared<OpenGL::Instance>(api, nullptr); }
-		#endif
+		create_opengl_instance(OpenGL::Instance::API api) override
+		{ return make_shared<OpenGL::Instance>(api, nullptr); }
+#endif
 
-		#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
+#ifdef NYAANWORK_WINDOW_SYSTEM_VULKAN
 		std::vector<const char*> vulkan_instance_extensions() const override
 		{
 			return {
-				vk::KHRSurfaceExtensionName, vk::KHRWin32SurfaceExtensionName,
+				vk::KHRSurfaceExtensionName,
+				vk::KHRWin32SurfaceExtensionName,
 			};
 		}
-		#endif
+#endif
 
 	private:
 		std::scoped_lock<std::mutex> lock() const
-			{ return std::scoped_lock(m_mutex); }
+		{ return std::scoped_lock(m_mutex); }
 
 		void handle_window_destory(Window* window) override
 		{
@@ -169,9 +164,11 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 		HINSTANCE m_handle;
 
 		std::unordered_map<Base::Window::Cursor,
-						   GetUPtr<ClearType<HCURSOR>, &DestroyCursor>> m_cursors;
+						   GetUPtr<ClearType<HCURSOR>, &DestroyCursor>>
+			m_cursors;
 
-		struct {
+		struct
+		{
 			Window* keyboard;
 			Window* mouse;
 		} m_windows;

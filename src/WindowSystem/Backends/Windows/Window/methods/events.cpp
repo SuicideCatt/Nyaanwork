@@ -1,7 +1,7 @@
 module;
 
-#include <windows.h>
 #include <mfobjects.h> // QWORD
+#include <windows.h>
 
 #include <mutex>
 #include <string>
@@ -25,7 +25,7 @@ namespace Nyaanwork::WindowSystem::Backends::Windows
 {
 	LRESULT windows_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 	{
-using Slots = Window::Slots;
+		using Slots = Window::Slots;
 
 		auto user_data = GetWindowLongPtr(hwnd, GWLP_USERDATA);
 
@@ -40,6 +40,7 @@ using Slots = Window::Slots;
 		using K = Codes::Key;
 		switch (key)
 		{
+			// clang-format off
 		case 0x001e: return K::a;
 		case 0x0030: return K::b;
 		case 0x002e: return K::c;
@@ -150,6 +151,7 @@ using Slots = Window::Slots;
 
 		default:
 			return nullopt;
+			// clang-format on
 		}
 	}
 }
@@ -169,191 +171,186 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 		switch (msg)
 		{
 		case WM_MOVE:
+		{
+			Window::Position pos = {LOWORD(lparam), HIWORD(lparam)};
+			if (position() != pos)
 			{
-				Window::Position pos = {LOWORD(lparam), HIWORD(lparam)};
-				if (position() != pos)
 				{
-					{
-						auto l = unique_lock();
-						p_position = pos;
-					}
-					signal_send<Slots::moved>(*this, pos);
+					auto l = unique_lock();
+					p_position = pos;
 				}
-
-				if (grab_mouse())
-					update_rect();
+				signal_send<Slots::moved>(*this, pos);
 			}
+
+			if (grab_mouse())
+				update_rect();
+		}
 			return 0;
 		case WM_SIZE:
+		{
+			switch (wparam)
 			{
-				switch (wparam)
-				{
-				case SIZE_MINIMIZED:
-					{
-						auto l = unique_lock();
-						p_state |= Window::State::minimized;
-					}
-					signal_send<Slots::minimized>(*this);
-					break;
-
-				case SIZE_RESTORED:
-					if (minimized())
-					{
-						{
-							auto l = unique_lock();
-							p_state &= ~Window::State::minimized;
-						}
-						signal_send<Slots::unminimized>(*this);
-					}
-					break;
-
-				default:
-					break;
-				}
-
-				RECT rect;
-				GetClientRect(handle(), &rect);
-				Window::Resolution res = {
-					rect.right - rect.left,
-					rect.bottom - rect.top,
-				};
-				if (resolution() != res)
-				{
-					{
-						auto l = unique_lock();
-						p_resolution.value = res;
-					}
-					signal_send<Slots::resized>(*this, res);
-				}
-
-				if (grab_mouse())
-					update_rect();
+			case SIZE_MINIMIZED:
+			{
+				auto l = unique_lock();
+				p_state |= Window::State::minimized;
 			}
+				signal_send<Slots::minimized>(*this);
+				break;
+
+			case SIZE_RESTORED:
+				if (minimized())
+				{
+					{
+						auto l = unique_lock();
+						p_state &= ~Window::State::minimized;
+					}
+					signal_send<Slots::unminimized>(*this);
+				}
+				break;
+
+			default:
+				break;
+			}
+
+			RECT rect;
+			GetClientRect(handle(), &rect);
+			Window::Resolution res = {
+				rect.right - rect.left,
+				rect.bottom - rect.top,
+			};
+			if (resolution() != res)
+			{
+				{
+					auto l = unique_lock();
+					p_resolution.value = res;
+				}
+				signal_send<Slots::resized>(*this, res);
+			}
+
+			if (grab_mouse())
+				update_rect();
+		}
 			return 0;
 
 		case WM_GETMINMAXINFO:
+		{
+			auto mmi = reinterpret_cast<MINMAXINFO*>(lparam);
+
+			Window::Resolution min, max;
+
+			if (fullscreen())
 			{
-				auto mmi = reinterpret_cast<MINMAXINFO*>(lparam);
-
-				Window::Resolution min, max;
-
-				if (fullscreen())
-				{
-					auto& i = *native_instance();
-					min = max =
-						i.displays().displays[display()].resolution;
-				}
-				else
-				{
-					auto l = shared_lock();
-					min = adjust_resolution(p_resolution.min,
-											m_style);
-					max = adjust_resolution(p_resolution.max,
-											m_style);
-				}
-
-				mmi->ptMinTrackSize = {min.x, min.y};
-				mmi->ptMaxTrackSize = {max.x, max.y};
+				auto& i = *native_instance();
+				min = max = i.displays().displays[display()].resolution;
 			}
+			else
+			{
+				auto l = shared_lock();
+				min = adjust_resolution(p_resolution.min, m_style);
+				max = adjust_resolution(p_resolution.max, m_style);
+			}
+
+			mmi->ptMinTrackSize = {min.x, min.y};
+			mmi->ptMaxTrackSize = {max.x, max.y};
+		}
 			return 0;
 
 		case WM_SETFOCUS:
 		case WM_KILLFOCUS:
+		{
+			bool focus = msg == WM_SETFOCUS;
 			{
-				bool focus = msg == WM_SETFOCUS;
 				{
-					{
-						auto l = unique_lock();
-						handle_focus(p_state, focus,
-									 Window::State::focus_keyboard);
-					}
+					auto l = unique_lock();
+					handle_focus(p_state, focus, Window::State::focus_keyboard);
+				}
 
-					if (grab_mouse())
-					{
-						if (mouse_focused() && focus)
-							update_rect();
-						else
-							ClipCursor(nullptr);
-					}
-
-					auto& i = *native_instance();
-					if (focus)
-					{
-						II.handle_keyboard_focus(this);
-						signal_send<Slots::focus_gained>(*this);
-					}
+				if (grab_mouse())
+				{
+					if (mouse_focused() && focus)
+						update_rect();
 					else
-					{
-						II.handle_keyboard_unfocus(this);
-						signal_send<Slots::focus_lost>(*this);
-					}
+						ClipCursor(nullptr);
+				}
+
+				auto& i = *native_instance();
+				if (focus)
+				{
+					II.handle_keyboard_focus(this);
+					signal_send<Slots::focus_gained>(*this);
+				}
+				else
+				{
+					II.handle_keyboard_unfocus(this);
+					signal_send<Slots::focus_lost>(*this);
 				}
 			}
+		}
 			return 0;
 
 		case WM_MOUSEMOVE:
-			{
-				auto l = unique_lock();
+		{
+			auto l = unique_lock();
 
-				auto old = p_input.mouse.position;
-				p_input.mouse.position = {LOWORD(lparam), HIWORD(lparam)};
-			}
+			auto old = p_input.mouse.position;
+			p_input.mouse.position = {LOWORD(lparam), HIWORD(lparam)};
+		}
 		case WM_MOUSELEAVE:
+		{
+			bool focus = msg == WM_MOUSEMOVE;
+			if (mouse_focused() != focus)
 			{
-				bool focus = msg == WM_MOUSEMOVE;
-				if (mouse_focused() != focus)
+				if (focus)
 				{
-					if (focus)
+					TRACKMOUSEEVENT ev;
+					ev.cbSize = sizeof(TRACKMOUSEEVENT);
+					ev.dwFlags = TME_LEAVE;
+					ev.hwndTrack = handle();
+					ev.dwHoverTime = HOVER_DEFAULT;
+					if (!TrackMouseEvent(&ev))
 					{
-						TRACKMOUSEEVENT ev;
-						ev.cbSize = sizeof(TRACKMOUSEEVENT);
-						ev.dwFlags = TME_LEAVE;
-						ev.hwndTrack = handle();
-						ev.dwHoverTime = HOVER_DEFAULT;
-						if (!TrackMouseEvent(&ev))
-						{
-							using namespace Error;
-							throw Exception(Code::fail_to_enable_mouse_tracking);
-						}
-					}
-
-					{
-						auto l = unique_lock();
-						handle_focus(p_state, focus,
-									 Window::State::focus_mouse);
-					}
-
-					if (grab_mouse())
-					{
-						if (keyboard_focused() && focus)
-							update_rect();
-						else
-							ClipCursor(nullptr);
-					}
-
-					if (!show_mouse())
-						show_mouse_impl(!focus);
-
-					auto& i = *native_instance();
-					if (focus)
-					{
-						II.handle_mouse_focus(this);
-						signal_send<Slots::mouse_enter>(*this);
-					}
-					else
-					{
-						II.handle_mouse_unfocus(this);
-						signal_send<Slots::mouse_leave>(*this);
+						using namespace Error;
+						throw Exception(Code::fail_to_enable_mouse_tracking);
 					}
 				}
+
+				{
+					auto l = unique_lock();
+					handle_focus(p_state, focus, Window::State::focus_mouse);
+				}
+
+				if (grab_mouse())
+				{
+					if (keyboard_focused() && focus)
+						update_rect();
+					else
+						ClipCursor(nullptr);
+				}
+
+				if (!show_mouse())
+					show_mouse_impl(!focus);
+
+				auto& i = *native_instance();
+				if (focus)
+				{
+					II.handle_mouse_focus(this);
+					signal_send<Slots::mouse_enter>(*this);
+				}
+				else
+				{
+					II.handle_mouse_unfocus(this);
+					signal_send<Slots::mouse_leave>(*this);
+				}
 			}
+		}
 			return 0;
 
 		case WM_SETCURSOR:
-			{
-				auto l = shared_lock();
-				SetCursor(m_cursor);
-			}
+		{
+			auto l = shared_lock();
+			SetCursor(m_cursor);
+		}
 			return TRUE;
 
 		case WM_CLOSE:
@@ -365,72 +362,70 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 			return 0;
 
 		case WM_DISPLAYCHANGE:
-			{
-				auto& i = *native_instance();
-				static_cast<InstanceWindowInterface&>(i).handle_displays_change();
-			}
+		{
+			auto& i = *native_instance();
+			static_cast<InstanceWindowInterface&>(i).handle_displays_change();
+		}
 			return 0;
 
 		case WM::title:
-			{
-				auto title = StringConvertor_WChar().convert(this->title());
-				SetWindowTextW(handle(), title.c_str());
-			}
+		{
+			auto title = StringConvertor_WChar().convert(this->title());
+			SetWindowTextW(handle(), title.c_str());
+		}
 			return 0;
 
 		case WM::posres:
+		{
+			UINT flags = 0;
+
+			if (wparam)
+				flags |= SWP_NOSIZE;
+
+			if (lparam)
+				flags |= SWP_NOREPOSITION | SWP_NOMOVE;
+
+			Position position;
+			Resolution resolution;
 			{
-				UINT flags = 0;
-
-				if (wparam)
-					flags |= SWP_NOSIZE;
-
-				if (lparam)
-					flags |= SWP_NOREPOSITION | SWP_NOMOVE;
-
-				Position position;
-				Resolution resolution;
-				{
-					auto l = shared_lock();
-					position = p_position;
-					resolution = adjust_resolution(p_resolution.value, m_style);
-				}
-
-				auto& [x, y] = position;
-				auto& [w, h] = resolution;
-				SetWindowPos(handle(), HWND_NOTOPMOST, x, y, w, h,
-							 flags | SWP_NOACTIVATE);
+				auto l = shared_lock();
+				position = p_position;
+				resolution = adjust_resolution(p_resolution.value, m_style);
 			}
+
+			auto& [x, y] = position;
+			auto& [w, h] = resolution;
+			SetWindowPos(handle(), HWND_NOTOPMOST, x, y, w, h,
+						 flags | SWP_NOACTIVATE);
+		}
 			return 0;
 
 		case WM::fullscreen:
-			{
-				auto& i = *native_instance();
-				auto [x, y] = i.displays().displays[display()].position;
-				auto [w, h] = resolution();
-				SetWindowPos(handle(), HWND_NOTOPMOST, x, y, w, h,
-							 SWP_NOACTIVATE);
-			}
+		{
+			auto& i = *native_instance();
+			auto [x, y] = i.displays().displays[display()].position;
+			auto [w, h] = resolution();
+			SetWindowPos(handle(), HWND_NOTOPMOST, x, y, w, h, SWP_NOACTIVATE);
+		}
 			return 0;
 
 		case WM::unfullscreen:
+		{
+			Position position;
+			Resolution resolution;
 			{
-				Position position;
-				Resolution resolution;
-				{
-					auto offset = GetSystemMetrics(SM_CYCAPTION);
+				auto offset = GetSystemMetrics(SM_CYCAPTION);
 
-					auto l = shared_lock();
-					position = m_unfullscreen.position;
-					position.y -= offset;
-					resolution = adjust_resolution(m_unfullscreen.resolution, m_style);
-				}
-
-				auto& [x, y] = position;
-				auto& [w, h] = resolution;
-				SetWindowPos(handle(), HWND_NOTOPMOST, x, y, w, h,
-							 SWP_NOACTIVATE);
+				auto l = shared_lock();
+				position = m_unfullscreen.position;
+				position.y -= offset;
+				resolution = adjust_resolution(m_unfullscreen.resolution, m_style);
 			}
+
+			auto& [x, y] = position;
+			auto& [w, h] = resolution;
+			SetWindowPos(handle(), HWND_NOTOPMOST, x, y, w, h, SWP_NOACTIVATE);
+		}
 			return 0;
 
 		default:
@@ -478,7 +473,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 				}
 				else if (count == static_cast<UINT>(-1))
 				{
-					vec.resize(max<UINT>(size, vec.size()*2));
+					vec.resize(max<UINT>(size, vec.size() * 2));
 					continue;
 				}
 
@@ -519,9 +514,9 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 				UPtr<BYTE[]> kstate(new BYTE[256]);
 				GetKeyboardState(kstate.get());
 
-				std::wstring wstr((4*sizeof(wchar_t))+1, '\0');
-				auto len = ToUnicode(keyboard.VKey, keyboard.MakeCode,
-									 kstate.get(), wstr.data(), wstr.size(), 0);
+				std::wstring wstr((4 * sizeof(wchar_t)) + 1, '\0');
+				auto len = ToUnicode(keyboard.VKey, keyboard.MakeCode, kstate.get(),
+									 wstr.data(), wstr.size(), 0);
 				wstr.resize(len);
 
 				auto str = StringConvertor_WChar().convert(wstr);
@@ -565,21 +560,19 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 
 		if (focus)
 		{
-			auto set_button =
-				[&flags=mouse.usButtonFlags,
-				 &state=m_raw.mouse.state](Codes::Button button,
-										   USHORT up, USHORT down)
-				{
-					if (flags & up)
-						state[button] = false;
-					else if (flags & down)
-						state[button] = true;
-				};
+			auto set_button
+				= [&flags = mouse.usButtonFlags, &state = m_raw.mouse.state](
+					  Codes::Button button, USHORT up, USHORT down)
+			{
+				if (flags & up)
+					state[button] = false;
+				else if (flags & down)
+					state[button] = true;
+			};
 
-			#define handle(name, num) \
-				set_button(Codes::Button::name, \
-						   RI_MOUSE_BUTTON_##num##_UP, \
-						   RI_MOUSE_BUTTON_##num##_DOWN)
+#define handle(name, num)                                                           \
+	set_button(Codes::Button::name, RI_MOUSE_BUTTON_##num##_UP,                     \
+			   RI_MOUSE_BUTTON_##num##_DOWN)
 
 			handle(left, 1);
 			handle(middle, 3);
@@ -589,15 +582,15 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 
 			auto data = static_cast<SHORT>(mouse.usButtonData);
 			if (mouse.usButtonFlags & RI_MOUSE_WHEEL)
-				 m_raw.mouse.wheel.y = static_cast<f32>(data) / 120.f;
+				m_raw.mouse.wheel.y = static_cast<f32>(data) / 120.f;
 			else if (mouse.usButtonFlags & RI_MOUSE_HWHEEL)
-				 m_raw.mouse.wheel.x = static_cast<f32>(data) / 120.f;
+				m_raw.mouse.wheel.x = static_cast<f32>(data) / 120.f;
 
 			m_raw.mouse.motion.x += mouse.lLastX;
 			m_raw.mouse.motion.y += mouse.lLastY;
 
 			if (centralize_mouse())
-				warp_mouse_impl(resolution()/2_u16);
+				warp_mouse_impl(resolution() / 2_u16);
 		}
 	}
 }

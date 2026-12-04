@@ -66,8 +66,8 @@ export namespace glm
 		-> std::basic_ostream<Char>&
 	{
 		using S = Symbols<Char>;
-		return out << S::open << vec.x << S::split << vec.y << S::split
-					<< vec.z << S::close;
+		return out << S::open << vec.x << S::split << vec.y << S::split << vec.z
+				   << S::close;
 	}
 
 	template<typename Char, is_arithmetic T, qualifier q>
@@ -75,28 +75,29 @@ export namespace glm
 		-> std::basic_ostream<Char>&
 	{
 		using S = Symbols<Char>;
-		return out << S::open << vec.x << S::split << vec.y << S::split
-					<< vec.z << S::split << vec.w << S::close;
+		return out << S::open << vec.x << S::split << vec.y << S::split << vec.z
+				   << S::split << vec.w << S::close;
 	}
 
 	template<size_t i, length_t l, is_arithmetic T, qualifier q>
-	requires (i < l)
+		requires(i < l)
 	constexpr T& get(vec<l, T, q>& vec) noexcept
-		{ return vec[i]; }
+	{ return vec[i]; }
 
 	template<size_t i, length_t l, is_arithmetic T, qualifier q>
-	requires (i < l)
+		requires(i < l)
 	constexpr T get(const vec<l, T, q>& vec) noexcept
-		{ return vec[i]; }
+	{ return vec[i]; }
 }
 
 export namespace std
 {
-	using std::tuple_size;
 	using std::tuple_element;
+	using std::tuple_size;
 
 	template<glm::length_t l, Nyaanwork::Types::is_arithmetic Type, glm::qualifier q>
-	struct tuple_size<glm::vec<l, Type, q>> : std::integral_constant<size_t, l> {};
+	struct tuple_size<glm::vec<l, Type, q>> : std::integral_constant<size_t, l>
+	{};
 
 	template<size_t i, glm::length_t l, Nyaanwork::Types::is_arithmetic Type,
 			 glm::qualifier q>
@@ -105,8 +106,8 @@ export namespace std
 		using type = Type;
 	};
 
-	template<glm::length_t l, Nyaanwork::Types::is_arithmetic T,
-			 glm::qualifier q, typename Char>
+	template<glm::length_t l, Nyaanwork::Types::is_arithmetic T, glm::qualifier q,
+			 typename Char>
 	struct formatter<glm::vec<l, T, q>, Char>
 	{
 		constexpr formatter()
@@ -191,13 +192,13 @@ export namespace std
 		}
 
 		template<typename Out, typename CharP>
-		FormatCnt<Out, CharP>::iterator
-			format(glm::vec<l, T, q> s, FormatCnt<Out, CharP>& ctx) const
+		FormatCnt<Out, CharP>::iterator format(glm::vec<l, T, q> s,
+											   FormatCnt<Out, CharP>& ctx) const
 		{
 			std::string str;
 
-			auto spliter = this->spliter == ','?
-				std::string_view(", ") : std::string_view(" ");
+			auto spliter = this->spliter == ',' ? std::string_view(", ")
+												: std::string_view(" ");
 
 			auto i = this->i;
 			if (i == 0)
@@ -207,7 +208,7 @@ export namespace std
 			static constexpr std::string_view vec3 = "{1}{0}{2}{0}{3}";
 			static constexpr std::string_view vec4 = "{1}{0}{2}{0}{3}{0}{4}";
 
-			switch(i)
+			switch (i)
 			{
 			case 1:
 				str = std::format("{}", s[id[0]]);
@@ -220,8 +221,8 @@ export namespace std
 				break;
 
 			default:
-				str = std::format(vec4, spliter, s[id[0]], s[id[1]],
-												 s[id[2]], s[id[3]]);
+				str = std::format(vec4, spliter, s[id[0]], s[id[1]], s[id[2]],
+								  s[id[3]]);
 				break;
 			}
 
@@ -244,5 +245,5 @@ export namespace Nyaanwork::Types
 
 	template<glm::length_t l, Nyaanwork::Types::is_arithmetic Type, glm::qualifier q>
 	std::string to_string(glm::vec<l, Type, q> vec)
-		{ return std::format("{}", vec); }
+	{ return std::format("{}", vec); }
 }

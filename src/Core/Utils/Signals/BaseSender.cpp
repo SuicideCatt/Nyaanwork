@@ -11,11 +11,12 @@ import Nyaanwork.Core.Utils.Types;
 namespace Nyaanwork::Utils
 {
 	template<typename T>
-	struct ScanTypes {};
+	struct ScanTypes
+	{};
 
 	template<typename... AArgs, typename... BArgs>
 	consteval bool check_params(ScanTypes<std::tuple<BArgs...>>)
-		{ return (std::is_convertible_v<AArgs, BArgs> && ...); }
+	{ return (std::is_convertible_v<AArgs, BArgs> && ...); }
 
 	// BaseSignalsSender for SlotInfo
 	template<is_scoped_enum _Slots, typename CallersContainer, typename... Infos>
@@ -57,10 +58,11 @@ namespace Nyaanwork::Utils
 
 	// BaseSignalsSender for SingleSlotInfo
 	template<is_scoped_enum _Slots, typename CallersContainer, typename SingleInfo>
-	requires SingleInfo::single
+		requires SingleInfo::single
 	class BaseSignalsSender<_Slots, CallersContainer, SingleInfo>
-		: private BaseSignalsConnector<_Slots, true, CallersContainer,
-							typename SingleInfo::template MultiSlotInfo<_Slots>>
+		: private BaseSignalsConnector<
+			  _Slots, true, CallersContainer,
+			  typename SingleInfo::template MultiSlotInfo<_Slots>>
 	{
 	private:
 		using Connector = BaseSignalsSender::BaseSignalsConnector;
@@ -79,7 +81,7 @@ namespace Nyaanwork::Utils
 	protected:
 		template<_Slots slot, typename... Args>
 		void signal_send(Args&&... args)
-			{ signal_send(slot, std::forward<Args>(args)...); }
+		{ signal_send(slot, std::forward<Args>(args)...); }
 
 		template<typename... Args>
 		void signal_send(_Slots slot, Args&&... args)

@@ -29,7 +29,8 @@ export namespace Nyaanwork::Asset
 		using const_reverse_iterator = TileView::const_reverse_iterator;
 
 		Tile(ImageView image, vec2<u16> offset, vec2<u16> resolution)
-			: m_view(image, offset, resolution) {}
+			: m_view(image, offset, resolution)
+		{}
 
 		Tile(const Tile&) = delete;
 		Tile& operator=(const Tile& oth)
@@ -62,80 +63,54 @@ export namespace Nyaanwork::Asset
 			return *this;
 		}
 
-		usize size() NYAAN_CNOEX
-			{ return m_view.size(); }
+		usize size() NYAAN_CNOEX { return m_view.size(); }
 
-		vec2<u16> offset() NYAAN_CNOEX
-			{ return m_view.offset(); }
-		vec2<u16> resolution() NYAAN_CNOEX
-			{ return m_view.resolution(); }
+		vec2<u16> offset() NYAAN_CNOEX { return m_view.offset(); }
+		vec2<u16> resolution() NYAAN_CNOEX { return m_view.resolution(); }
 
-		_Pixel& at(usize i) noexcept
-			{ return m_view.at(i); }
-		const _Pixel& at(usize i) NYAAN_CNOEX
-			{ return m_view.at(i); }
+		_Pixel& at(usize i) noexcept { return m_view.at(i); }
+		const _Pixel& at(usize i) NYAAN_CNOEX { return m_view.at(i); }
 
-		_Pixel& at(u16 x, u16 y) noexcept
-			{ return m_view.at(x, y); }
-		const _Pixel& at(u16 x, u16 y) NYAAN_CNOEX
-			{ return m_view.at(x, y); }
+		_Pixel& at(u16 x, u16 y) noexcept { return m_view.at(x, y); }
+		const _Pixel& at(u16 x, u16 y) NYAAN_CNOEX { return m_view.at(x, y); }
 
 		_Pixel& at(vec2<u16> position) noexcept
-			{ return m_view.at(position.x, position.y); }
+		{ return m_view.at(position.x, position.y); }
 		const _Pixel& at(vec2<u16> position) NYAAN_CNOEX
-			{ return m_view.at(position.x, position.y); }
+		{ return m_view.at(position.x, position.y); }
 
-		_Pixel& operator[](usize i) noexcept
-			{ return m_view[i]; }
-		const _Pixel& operator[](usize i) NYAAN_CNOEX
-			{ return m_view[i]; }
+		_Pixel& operator[](usize i) noexcept { return m_view[i]; }
+		const _Pixel& operator[](usize i) NYAAN_CNOEX { return m_view[i]; }
 
-		_Pixel& operator[](u16 x, u16 y) noexcept
-			{ return m_view[x, y]; }
-		const _Pixel& operator[](u16 x, u16 y) NYAAN_CNOEX
-			{ return m_view[x, y]; }
+		_Pixel& operator[](u16 x, u16 y) noexcept { return m_view[x, y]; }
+		const _Pixel& operator[](u16 x, u16 y) NYAAN_CNOEX { return m_view[x, y]; }
 
-		_Pixel& operator[](vec2<u16> position) noexcept
-			{ return m_view[position]; }
+		_Pixel& operator[](vec2<u16> position) noexcept { return m_view[position]; }
 		const _Pixel& operator[](vec2<u16> position) NYAAN_CNOEX
-			{ return m_view[position]; }
+		{ return m_view[position]; }
 
 		template<is_floating Float>
 		std::array<vec2<Float>, 4> texcoords() NYAAN_CNOEX
-			{ return m_view.template texcoords<Float>(); }
+		{ return m_view.template texcoords<Float>(); }
 
-		iterator begin() noexcept
-			{ return m_view.begin(); }
-		iterator end() noexcept
-			{ return m_view.end(); }
+		iterator begin() noexcept { return m_view.begin(); }
+		iterator end() noexcept { return m_view.end(); }
 
-		const_iterator begin() NYAAN_CNOEX
-			{ return m_view.begin(); }
-		const_iterator end() NYAAN_CNOEX
-			{ return m_view.end(); }
-		const_iterator cbegin() NYAAN_CNOEX
-			{ return begin(); }
-		const_iterator cend() NYAAN_CNOEX
-			{ return end(); }
+		const_iterator begin() NYAAN_CNOEX { return m_view.begin(); }
+		const_iterator end() NYAAN_CNOEX { return m_view.end(); }
+		const_iterator cbegin() NYAAN_CNOEX { return begin(); }
+		const_iterator cend() NYAAN_CNOEX { return end(); }
 
-		reverse_iterator rbegin() noexcept
-			{ return m_view.rbegin(); }
-		reverse_iterator rend() noexcept
-			{ return m_view.rend(); }
+		reverse_iterator rbegin() noexcept { return m_view.rbegin(); }
+		reverse_iterator rend() noexcept { return m_view.rend(); }
 
-		const_reverse_iterator rbegin() NYAAN_CNOEX
-			{ return m_view.rbegin(); }
-		const_reverse_iterator rend() NYAAN_CNOEX
-			{ return m_view.rend(); }
-		const_reverse_iterator crbegin() NYAAN_CNOEX
-			{ return rbegin(); }
-		const_reverse_iterator crend() NYAAN_CNOEX
-			{ return rend(); }
+		const_reverse_iterator rbegin() NYAAN_CNOEX { return m_view.rbegin(); }
+		const_reverse_iterator rend() NYAAN_CNOEX { return m_view.rend(); }
+		const_reverse_iterator crbegin() NYAAN_CNOEX { return rbegin(); }
+		const_reverse_iterator crend() NYAAN_CNOEX { return rend(); }
 
-		Image create_image()
-			{ return m_view.create_image(); }
-		Ptr<Image> create_image_ptr()
-			{ return m_view.create_image_ptr(); }
+		Image create_image() { return m_view.create_image(); }
+		Ptr<Image> create_image_ptr() { return m_view.create_image_ptr(); }
 
 	private:
 		TileView m_view;
@@ -150,8 +125,7 @@ export namespace Nyaanwork::Asset
 export namespace std
 {
 	template<Nyaanwork::Asset::Pixels::is_pixel Pixel>
-	void swap(Nyaanwork::Asset::Tile<Pixel>& a,
-			  Nyaanwork::Asset::Tile<Pixel>& b)
+	void swap(Nyaanwork::Asset::Tile<Pixel>& a, Nyaanwork::Asset::Tile<Pixel>& b)
 	{
 		using namespace Nyaanwork;
 		using namespace Nyaanwork::Asset;

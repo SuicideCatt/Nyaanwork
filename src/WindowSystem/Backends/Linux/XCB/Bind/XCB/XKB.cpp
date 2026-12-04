@@ -24,9 +24,8 @@ export namespace XCB::XKB
 	using ID = Nyaanwork::u32;
 
 	using Version = Nyaanwork::vec2<Nyaanwork::u16>;
-	constexpr Version min_version = {
-		XKB_X11_MIN_MAJOR_XKB_VERSION, XKB_X11_MIN_MINOR_XKB_VERSION
-	};
+	constexpr Version min_version
+		= {XKB_X11_MIN_MAJOR_XKB_VERSION, XKB_X11_MIN_MINOR_XKB_VERSION};
 
 	Context init_extension(Connection* c,
 						   Nyaanwork::vec2<Nyaanwork::u16> version = min_version,
@@ -42,11 +41,9 @@ export namespace XCB::XKB
 			y_out = &y;
 		}
 
-		bool success =
-			xkb_x11_setup_xkb_extension(c, version.x, version.y,
-										XKB_X11_SETUP_XKB_EXTENSION_NO_FLAGS,
-										x_out, y_out,
-										base_event_out, base_error_out);
+		bool success = xkb_x11_setup_xkb_extension(
+			c, version.x, version.y, XKB_X11_SETUP_XKB_EXTENSION_NO_FLAGS, x_out,
+			y_out, base_event_out, base_error_out);
 
 		using namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::Error;
 		if (!success) NYAAN_UNLIK
@@ -73,14 +70,14 @@ export namespace XCB::XKB
 	}
 
 	State create_state(const Keymap& km, Connection* c, ID device_id)
-		{ return State(xkb_x11_state_new_from_device(km.get(), c, device_id)); }
+	{ return State(xkb_x11_state_new_from_device(km.get(), c, device_id)); }
 }
 
 export namespace XCB::XKB::Events
 {
 	enum class Flags : Nyaanwork::u16
 	{
-		#define XKB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_XKB_EVENT_TYPE, X)
+#define XKB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_XKB_EVENT_TYPE, X)
 
 		XKB_FLAG(new_keyboard_notify, NEW_KEYBOARD_NOTIFY),
 		XKB_FLAG(map_notify, MAP_NOTIFY),
@@ -95,12 +92,12 @@ export namespace XCB::XKB::Events
 		XKB_FLAG(access_x_notify, ACCESS_X_NOTIFY),
 		XKB_FLAG(extension_device_notify, EXTENSION_DEVICE_NOTIFY),
 
-		#undef XKB_FLAG
+#undef XKB_FLAG
 	};
 
 	enum class DeviceID : Nyaanwork::u16
 	{
-		#define XKB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_XKB_ID, X)
+#define XKB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_XKB_ID, X)
 
 		XKB_FLAG(use_core_kbd, USE_CORE_KBD),
 		XKB_FLAG(use_core_ptr, USE_CORE_PTR),
@@ -110,7 +107,7 @@ export namespace XCB::XKB::Events
 		XKB_FLAG(all_xi_id, ALL_XI_ID),
 		XKB_FLAG(xi_none, XI_NONE),
 
-		#undef XKB_FLAG
+#undef XKB_FLAG
 	};
 
 	namespace Response
@@ -128,25 +125,24 @@ struct Nyaanwork::FlagTraits<XCB::XKB::Events::Flags>
 {
 	static constexpr bool is_bit_type = true;
 
-	static constexpr Flags all =
-		Type::new_keyboard_notify | Type::map_notify | Type::state_notify
-			| Type::controls_notify | Type::indicator_state_notify
-			| Type::indicator_map_notify | Type::names_notify
-			| Type::compat_map_notify | Type::bell_notify | Type::action_message
-			| Type::access_x_notify | Type::extension_device_notify;
+	static constexpr Flags all
+		= Type::new_keyboard_notify | Type::map_notify | Type::state_notify
+		  | Type::controls_notify | Type::indicator_state_notify
+		  | Type::indicator_map_notify | Type::names_notify | Type::compat_map_notify
+		  | Type::bell_notify | Type::action_message | Type::access_x_notify
+		  | Type::extension_device_notify;
 };
 
 export namespace XCB::XKB::Events
 {
 	using FlagsT = Nyaanwork::Flags<Flags>;
 
-	void select(Connection *c, DeviceID device_spec,
-				FlagsT affect_which, FlagsT clear, FlagsT select_all,
-				FlagsT affect_map, FlagsT map,
+	void select(Connection* c, DeviceID device_spec, FlagsT affect_which,
+				FlagsT clear, FlagsT select_all, FlagsT affect_map, FlagsT map,
 				const void* details = nullptr) noexcept
 	{
 		xcb_xkb_select_events(c, static_cast<Nyaanwork::u16>(device_spec),
-							  affect_which, clear,
-							  select_all, affect_map, map, details);
+							  affect_which, clear, select_all, affect_map, map,
+							  details);
 	}
 }

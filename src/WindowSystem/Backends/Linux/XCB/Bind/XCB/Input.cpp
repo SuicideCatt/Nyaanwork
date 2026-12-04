@@ -15,10 +15,10 @@ import Nyaanwork.Core.Utils.Ptr;
 
 namespace XCB::Input
 {
-	enum class EventFlags
-		: Nyaanwork::EnumTraits<xcb_input_xi_event_mask_t>::MaskType
+	enum class EventFlags : Nyaanwork::EnumTraits<
+		xcb_input_xi_event_mask_t>::MaskType
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_XI_EVENT_MASK, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_XI_EVENT_MASK, X)
 
 		XCB_FLAG(device_changed, DEVICE_CHANGED),
 		XCB_FLAG(key_press, KEY_PRESS),
@@ -47,7 +47,7 @@ namespace XCB::Input
 		XCB_FLAG(barrier_hit, BARRIER_HIT),
 		XCB_FLAG(barrier_leave, BARRIER_LEAVE),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 }
 
@@ -57,16 +57,16 @@ struct Nyaanwork::FlagTraits<XCB::Input::EventFlags>
 {
 	static constexpr bool is_bit_type = true;
 
-	static constexpr Flags device =
-		Type::device_changed | Type::hierarchy | Type::property;
+	static constexpr Flags device
+		= Type::device_changed | Type::hierarchy | Type::property;
 
 	static constexpr Flags key = Type::key_press | Type::key_release;
 	static constexpr Flags button = Type::button_press | Type::button_release;
 	static constexpr Flags kb = key | button;
 
 	static constexpr Flags raw_key = Type::raw_key_press | Type::raw_key_release;
-	static constexpr Flags raw_button =
-		Type::raw_button_press | Type::raw_button_release;
+	static constexpr Flags raw_button
+		= Type::raw_button_press | Type::raw_button_release;
 	static constexpr Flags raw_kb = raw_key | raw_button;
 
 	static constexpr Flags all_kb = kb | raw_kb;
@@ -78,15 +78,15 @@ struct Nyaanwork::FlagTraits<XCB::Input::EventFlags>
 	static constexpr Flags all_motion = Type::motion | Type::raw_motion;
 
 	static constexpr Flags touch = Type::touch_begin | Type::touch_update
-									| Type::touch_end | Type::touch_ownership;
-	static constexpr Flags raw_touch = Type::raw_touch_begin | Type::raw_touch_update
-										| Type::raw_touch_end;
+								   | Type::touch_end | Type::touch_ownership;
+	static constexpr Flags raw_touch
+		= Type::raw_touch_begin | Type::raw_touch_update | Type::raw_touch_end;
 	static constexpr Flags all_touch = touch | raw_touch;
 
 	static constexpr Flags barrier = Type::barrier_hit | Type::barrier_leave;
 
-	static constexpr Flags all =
-		all_kb | focus | all_motion | all_touch | barrier | device;
+	static constexpr Flags all
+		= all_kb | focus | all_motion | all_touch | barrier | device;
 };
 
 export namespace XCB::Input
@@ -119,8 +119,7 @@ export namespace XCB::Input
 
 	enum class DeviceClassType : Nyaanwork::u16
 	{
-		#define XCB_FLAG(name, X) \
-			XCB_FLAG_HELPER(name, XCB_INPUT_DEVICE_CLASS_TYPE, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_DEVICE_CLASS_TYPE, X)
 
 		XCB_FLAG(key, KEY),
 		XCB_FLAG(button, BUTTON),
@@ -129,25 +128,25 @@ export namespace XCB::Input
 		XCB_FLAG(touch, TOUCH),
 		XCB_FLAG(gesture, GESTURE),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 
 	enum class ValuatorMode : Nyaanwork::u8
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_VALUATOR_MODE, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_VALUATOR_MODE, X)
 
 		XCB_FLAG(relative, RELATIVE),
 		XCB_FLAG(absolute, ABSOLUTE),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 
 	using HierarchyInfo = xcb_input_hierarchy_info_t;
 
-	enum class HierarchyFlags
-		: Nyaanwork::EnumTraits<xcb_input_hierarchy_mask_t>::MaskType
+	enum class HierarchyFlags : Nyaanwork::EnumTraits<
+		xcb_input_hierarchy_mask_t>::MaskType
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_HIERARCHY_MASK, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_HIERARCHY_MASK, X)
 
 		XCB_FLAG(master_added, MASTER_ADDED),
 		XCB_FLAG(master_removed, MASTER_REMOVED),
@@ -158,37 +157,37 @@ export namespace XCB::Input
 		XCB_FLAG(device_enabled, DEVICE_ENABLED),
 		XCB_FLAG(device_disabled, DEVICE_DISABLED),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 }
 
 export constexpr bool operator==(Nyaanwork::u16 a,
 								 XCB::Input::DeviceClassType b) noexcept
-	{ return a == Nyaanwork::EnumTraits<XCB::Input::DeviceClassType>::cast(b); }
+{ return a == Nyaanwork::EnumTraits<XCB::Input::DeviceClassType>::cast(b); }
 export constexpr bool operator==(XCB::Input::DeviceClassType a,
 								 Nyaanwork::u16 b) noexcept
-	{ return b == a; }
+{ return b == a; }
 
 export constexpr bool operator==(xcb_input_device_class_type_t a,
 								 XCB::Input::DeviceClassType b) noexcept
-	{ return a == Nyaanwork::EnumTraits<XCB::Input::DeviceClassType>::cast(b); }
+{ return a == Nyaanwork::EnumTraits<XCB::Input::DeviceClassType>::cast(b); }
 export constexpr bool operator==(XCB::Input::DeviceClassType a,
 								 xcb_input_device_class_type_t b) noexcept
-	{ return b == a; }
+{ return b == a; }
 
 export constexpr bool operator==(Nyaanwork::u8 a,
 								 XCB::Input::ValuatorMode b) noexcept
-	{ return a == Nyaanwork::EnumTraits<XCB::Input::ValuatorMode>::cast(b); }
+{ return a == Nyaanwork::EnumTraits<XCB::Input::ValuatorMode>::cast(b); }
 export constexpr bool operator==(XCB::Input::ValuatorMode a,
 								 Nyaanwork::u8 b) noexcept
-	{ return b == a; }
+{ return b == a; }
 
 export constexpr bool operator==(xcb_input_valuator_mode_t a,
 								 XCB::Input::ValuatorMode b) noexcept
-	{ return a == Nyaanwork::EnumTraits<XCB::Input::ValuatorMode>::cast(b); }
+{ return a == Nyaanwork::EnumTraits<XCB::Input::ValuatorMode>::cast(b); }
 export constexpr bool operator==(XCB::Input::ValuatorMode a,
 								 xcb_input_valuator_mode_t b) noexcept
-	{ return b == a; }
+{ return b == a; }
 
 export template<>
 struct Nyaanwork::FlagTraits<XCB::Input::HierarchyFlags>
@@ -198,7 +197,7 @@ struct Nyaanwork::FlagTraits<XCB::Input::HierarchyFlags>
 
 	static constexpr Flags master = Type::master_added | Type::master_removed;
 	static constexpr Flags slave = Type::slave_added | Type::slave_removed
-									| Type::slave_attached | Type::slave_detached;
+								   | Type::slave_attached | Type::slave_detached;
 	static constexpr Flags device = Type::device_enabled | Type::device_disabled;
 
 	static constexpr Flags add = Type::slave_added | Type::device_enabled;
@@ -210,99 +209,79 @@ struct Nyaanwork::FlagTraits<XCB::Input::HierarchyFlags>
 namespace XCB::Helper
 {
 	template<>
-	struct View<xcb_input_raw_motion_event_t>
-		: private xcb_input_raw_motion_event_t
+	struct View<xcb_input_raw_motion_event_t> : private xcb_input_raw_motion_event_t
 	{
 		using Type = xcb_input_raw_motion_event_t;
 
 		View() = delete;
 
-		Type* get() noexcept
-			{ return static_cast<Type*>(this); }
-		const Type* get() NYAAN_CNOEX
-			{ return static_cast<const Type*>(this); }
+		Type* get() noexcept { return static_cast<Type*>(this); }
+		const Type* get() NYAAN_CNOEX { return static_cast<const Type*>(this); }
 
-		Type& operator*() noexcept
-			{ return *get(); }
-		const Type& operator*() NYAAN_CNOEX
-			{ return *get(); }
+		Type& operator*() noexcept { return *get(); }
+		const Type& operator*() NYAAN_CNOEX { return *get(); }
 
-		Type* operator->() noexcept
-			{ return get(); }
-		const Type* operator->() NYAAN_CNOEX
-			{ return get(); }
+		Type* operator->() noexcept { return get(); }
+		const Type* operator->() NYAAN_CNOEX { return get(); }
 
 		std::span<Input::fp3232 const> axisvalues() NYAAN_CNOEX
 		{
-			return std::span(
-				xcb_input_raw_button_press_axisvalues_raw(get()),
-				xcb_input_raw_button_press_axisvalues_length(get())
-			);
+			return std::span(xcb_input_raw_button_press_axisvalues_raw(get()),
+							 xcb_input_raw_button_press_axisvalues_length(get()));
 		}
 
 		std::span<Nyaanwork::u32 const> valuator_mask() NYAAN_CNOEX
 		{
-			return std::span(
-				xcb_input_raw_button_press_valuator_mask(get()),
-				xcb_input_raw_button_press_valuator_mask_length(get())
-			);
+			return std::span(xcb_input_raw_button_press_valuator_mask(get()),
+							 xcb_input_raw_button_press_valuator_mask_length(get()));
 		}
 
-		using Type::response_type;
-		using Type::extension;
-		using Type::sequence;
-		using Type::length;
-		using Type::event_type;
-		using Type::deviceid;
-		using Type::time;
 		using Type::detail;
-		using Type::sourceid;
-		using Type::valuators_len;
+		using Type::deviceid;
+		using Type::event_type;
+		using Type::extension;
 		using Type::flags;
 		using Type::full_sequence;
+		using Type::length;
+		using Type::response_type;
+		using Type::sequence;
+		using Type::sourceid;
+		using Type::time;
+		using Type::valuators_len;
 	};
 
 	template<>
-	struct View<xcb_input_hierarchy_event_t>
-		: private xcb_input_hierarchy_event_t
+	struct View<xcb_input_hierarchy_event_t> : private xcb_input_hierarchy_event_t
 	{
 		using Type = xcb_input_hierarchy_event_t;
 
 		View() = delete;
 
-		Type* get() noexcept
-			{ return static_cast<Type*>(this); }
-		const Type* get() NYAAN_CNOEX
-			{ return static_cast<const Type*>(this); }
+		Type* get() noexcept { return static_cast<Type*>(this); }
+		const Type* get() NYAAN_CNOEX { return static_cast<const Type*>(this); }
 
-		Type& operator*() noexcept
-			{ return *get(); }
-		const Type& operator*() NYAAN_CNOEX
-			{ return *get(); }
+		Type& operator*() noexcept { return *get(); }
+		const Type& operator*() NYAAN_CNOEX { return *get(); }
 
-		Type* operator->() noexcept
-			{ return get(); }
-		const Type* operator->() NYAAN_CNOEX
-			{ return get(); }
+		Type* operator->() noexcept { return get(); }
+		const Type* operator->() NYAAN_CNOEX { return get(); }
 
 		std::span<Input::HierarchyInfo const> infos() NYAAN_CNOEX
 		{
-			return std::span(
-				xcb_input_hierarchy_infos(get()),
-				xcb_input_hierarchy_infos_length(get())
-			);
-		};
+			return std::span(xcb_input_hierarchy_infos(get()),
+							 xcb_input_hierarchy_infos_length(get()));
+		}
 
-		using Type::response_type;
-		using Type::extension;
-		using Type::sequence;
-		using Type::length;
-		using Type::event_type;
 		using Type::deviceid;
-		using Type::time;
+		using Type::event_type;
+		using Type::extension;
 		using Type::flags;
-		using Type::num_infos;
 		using Type::full_sequence;
+		using Type::length;
+		using Type::num_infos;
+		using Type::response_type;
+		using Type::sequence;
+		using Type::time;
 	};
 }
 
@@ -324,8 +303,8 @@ export namespace XCB::Input
 
 		struct Response
 		{
-			#define XCB_INPUT_RESPONSE(name, X) \
-				static constexpr Nyaanwork::u16 name = XCB_INPUT_##X;
+#define XCB_INPUT_RESPONSE(name, X)                                                 \
+	static constexpr Nyaanwork::u16 name = XCB_INPUT_##X;
 
 			XCB_INPUT_RESPONSE(key_press, KEY_PRESS)
 			XCB_INPUT_RESPONSE(raw_key_press, RAW_KEY_PRESS)
@@ -337,15 +316,15 @@ export namespace XCB::Input
 			XCB_INPUT_RESPONSE(hierarchy, HIERARCHY)
 			XCB_INPUT_RESPONSE(property, PROPERTY)
 
-			#undef XCB_INPUT_RESPONSE
+#undef XCB_INPUT_RESPONSE
 		};
 
 		Events(DeviceID device, Nyaanwork::Flags<Flags> events) noexcept
-			: head(device, sizeof(Flags) / sizeof(Nyaanwork::u32)),
-			  events(events) {}
+			: head(device, sizeof(Flags) / sizeof(Nyaanwork::u32)), events(events)
+		{}
 
-		void select(Connection *c, Window::ID window) noexcept
-			{ xcb_input_xi_select_events(c, window, 1, &head); }
+		void select(Connection* c, Window::ID window) noexcept
+		{ xcb_input_xi_select_events(c, window, 1, &head); }
 
 		xcb_input_event_mask_t head = {};
 		Nyaanwork::Flags<Flags> events = {};
@@ -356,37 +335,33 @@ export namespace XCB::Input::Property
 {
 	enum class Flag : Nyaanwork::u8
 	{
-		#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_PROPERTY_FLAG, X)
+#define XCB_FLAG(name, X) XCB_FLAG_HELPER(name, XCB_INPUT_PROPERTY_FLAG, X)
 
 		XCB_FLAG(deleted, DELETED),
 		XCB_FLAG(created, CREATED),
 		XCB_FLAG(modified, MODIFIED),
 
-		#undef XCB_FLAG
+#undef XCB_FLAG
 	};
 
 	XCB_REQUEST_TYPE(GetProperty, xcb_input_xi_get_property);
-	template<Nyaanwork::is_integral Type,
-			 is_atom AtomProp, is_atom AtomType = Atoms>
-	requires (sizeof(Type) <= 4)
+	template<Nyaanwork::is_integral Type, is_atom AtomProp, is_atom AtomType = Atoms>
+		requires(sizeof(Type) <= 4)
 	Nyaanwork::Pair<GetProperty::Reply, std::span<Type const>>
-		get_property(Connection* c, DeviceID id,
-					 AtomProp property, AtomType type = Atoms::any,
-					 bool delete_ = false)
+	get_property(Connection* c, DeviceID id, AtomProp property,
+				 AtomType type = Atoms::any, bool delete_ = false)
 	{
 		using GP = GetProperty;
 		Nyaanwork::Pair<GetProperty::Reply, std::span<Type const>> res;
 		auto& [r, s] = res;
 
-		r = GP::request_reply(c, id, false,
-							  static_cast<Atom>(property), static_cast<Atom>(type),
-							  0, 0);
-		r = GP::request_reply(c, id, delete_,
-							  static_cast<Atom>(property), static_cast<Atom>(type),
-							  0, r->bytes_after);
+		r = GP::request_reply(c, id, false, static_cast<Atom>(property),
+							  static_cast<Atom>(type), 0, 0);
+		r = GP::request_reply(c, id, delete_, static_cast<Atom>(property),
+							  static_cast<Atom>(type), 0, r->bytes_after);
 
 		using namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::Error;
-		if (r->format != sizeof(Type)*8)
+		if (r->format != sizeof(Type) * 8)
 			throw Exception(Code::wrong_format);
 
 		auto raw = xcb_input_xi_get_property_items(r.get());
@@ -398,17 +373,17 @@ export namespace XCB::Input::Property
 
 export constexpr bool operator==(Nyaanwork::u8 a,
 								 XCB::Input::Property::Flag b) noexcept
-	{ return a == Nyaanwork::EnumTraits<XCB::Input::Property::Flag>::cast(b); }
+{ return a == Nyaanwork::EnumTraits<XCB::Input::Property::Flag>::cast(b); }
 export constexpr bool operator==(XCB::Input::Property::Flag a,
 								 Nyaanwork::u8 b) noexcept
-	{ return b == a; }
+{ return b == a; }
 
 export constexpr bool operator==(xcb_input_property_flag_t a,
 								 XCB::Input::Property::Flag b) noexcept
-	{ return a == Nyaanwork::EnumTraits<XCB::Input::Property::Flag>::cast(b); }
+{ return a == Nyaanwork::EnumTraits<XCB::Input::Property::Flag>::cast(b); }
 export constexpr bool operator==(XCB::Input::Property::Flag a,
 								 xcb_input_property_flag_t b) noexcept
-	{ return b == a; }
+{ return b == a; }
 
 export namespace XCB::Input::Request
 {
@@ -428,8 +403,7 @@ export namespace XCB::Helper
 
 		using Type = element_type;
 
-		View(unique_ptr reply = nullptr)
-			: unique_ptr(std::move(reply)) {}
+		View(unique_ptr reply = nullptr) : unique_ptr(std::move(reply)) {}
 
 		View(const View&) = delete;
 		View& operator=(const View&) = delete;
@@ -454,10 +428,8 @@ export namespace XCB::Helper
 			if (!*this) NYAAN_UNLIK
 				return {};
 
-			return std::span(
-				xcb_input_list_input_devices_devices(get()),
-				xcb_input_list_input_devices_devices_length(get())
-			);
+			return std::span(xcb_input_list_input_devices_devices(get()),
+							 xcb_input_list_input_devices_devices_length(get()));
 		}
 	};
 
@@ -471,17 +443,15 @@ export namespace XCB::Helper
 
 		View() = default;
 
-		View(Type& class_)
-			: m_class(class_) {}
+		View(Type& class_) : m_class(class_) {}
 
-		Type* get() NYAAN_CNOEX
-			{ return m_class.get(); }
+		Type* get() NYAAN_CNOEX { return m_class.get(); }
 
 		const Type& operator*() NYAAN_CNOEX(!Nyaanwork::is_debug)
-			{ return *m_class; }
+		{ return *m_class; }
 
 		const Type* operator->() NYAAN_CNOEX(!Nyaanwork::is_debug)
-			{ return m_class.operator->(); }
+		{ return m_class.operator->(); }
 
 		void unpack(Input::DeviceClassData& data) NYAAN_CNOEX
 		{
@@ -506,17 +476,14 @@ export namespace XCB::Helper
 
 		View() = default;
 
-		View(Type& info)
-			: m_info(info) {}
+		View(Type& info) : m_info(info) {}
 
-		Type* get() NYAAN_CNOEX
-			{ return m_info.get(); }
+		Type* get() NYAAN_CNOEX { return m_info.get(); }
 
-		const Type& operator*() NYAAN_CNOEX(!Nyaanwork::is_debug)
-			{ return *m_info; }
+		const Type& operator*() NYAAN_CNOEX(!Nyaanwork::is_debug) { return *m_info; }
 
 		const Type* operator->() NYAAN_CNOEX(!Nyaanwork::is_debug)
-			{ return m_info.operator->(); }
+		{ return m_info.operator->(); }
 
 		Input::DeviceClasses classes() NYAAN_CNOEX
 		{
@@ -539,8 +506,7 @@ export namespace XCB::Helper
 
 		using Type = element_type;
 
-		View(unique_ptr reply = nullptr)
-			: unique_ptr(std::move(reply)) {}
+		View(unique_ptr reply = nullptr) : unique_ptr(std::move(reply)) {}
 
 		View(const View&) = delete;
 		View& operator=(const View&) = delete;

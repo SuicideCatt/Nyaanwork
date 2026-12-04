@@ -20,8 +20,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 		: Base::Instance(class_name),
 		  m_window_class(std::format("{}{{{}}}", window_class_name(),
 									 SAFETY::get().add_instance(*this))),
-		  m_handle(get_executable_module()),
-		  m_displays_changed(true)
+		  m_handle(get_executable_module()), m_displays_changed(true)
 	{
 		WNDCLASSEXA wnd_class = {
 			.cbSize = sizeof(WNDCLASSEXA),

@@ -9,9 +9,9 @@ using namespace Nyaanwork::Asset;
 using namespace Nyaanwork::Asset::Pixels;
 
 template<typename NA, typename A>
-requires (!is_contains_alpha<NA> && is_contains_alpha<A>
-		&& ((is_single_color<NA> && is_single_color<A>)
-			|| (is_multi_color<NA> && is_multi_color<A>)))
+	requires(!is_contains_alpha<NA> && is_contains_alpha<A>
+			 && ((is_single_color<NA> && is_single_color<A>)
+				 || (is_multi_color<NA> && is_multi_color<A>)))
 void test_convert(const NA& na, const A& a)
 {
 	using ONA = std::conditional_t<is_single_color<NA>, RGB, R>;
@@ -45,7 +45,7 @@ void test_convert(const NA& na, const A& a)
 
 int main(int argc, char** argv)
 {
-	#define FMT(fmt, pixel) std::println("{} -> " fmt, fmt, pixel)
+#define FMT(fmt, pixel) std::println("{} -> " fmt, fmt, pixel)
 
 	static constexpr R r = 0xF0;
 	std::println("R r = {0} -> (#{0:0>2x})", r.hex());
@@ -198,10 +198,10 @@ int main(int argc, char** argv)
 
 	std::println();
 
-	#undef FMT
+#undef FMT
 
-	#define FMT(space, color) std::println("{} -> {}: {}", #space, #color, \
-										   Colors<space>::color)
+#define FMT(space, color)                                                           \
+	std::println("{} -> {}: {}", #space, #color, Colors<space>::color)
 
 	FMT(R, black);
 	FMT(R, white);
@@ -267,18 +267,18 @@ int main(int argc, char** argv)
 	FMT(RGBA, null);
 	std::println();
 
-	#undef FMT
+#undef FMT
 
 	test_convert(R(0xF0), RA(R(0xF0), 0x88));
 	test_convert(RGB(0xF0F1F2), RGBA(RGB(0xF0F1F2), 0x88));
 
-	static constexpr auto c1 = Colors<R>::convert(RA(0xFF88)); // 0x88
-	static constexpr auto c2 = Colors<R>::convert(RGB(0xFFFFFF)); // 0x55
+	static constexpr auto c1 = Colors<R>::convert(RA(0xFF88));		 // 0x88
+	static constexpr auto c2 = Colors<R>::convert(RGB(0xFFFFFF));	 // 0x55
 	static constexpr auto c3 = Colors<R>::convert(RGBA(0xFFFFFFFF)); // 0x55
 	static constexpr auto c4 = Colors<R>::convert(RGBA(0xFFFFFF88)); // 0x2D
 
-	static constexpr auto c5 = Colors<RA>::convert(R(0xFF)); // 0xFFFF
-	static constexpr auto c6 = Colors<RA>::convert(RGB(0xFFFFFF)); // 0x55FF
+	static constexpr auto c5 = Colors<RA>::convert(R(0xFF));		  // 0xFFFF
+	static constexpr auto c6 = Colors<RA>::convert(RGB(0xFFFFFF));	  // 0x55FF
 	static constexpr auto c7 = Colors<RA>::convert(RGBA(0xFFFFFFFF)); // 0x55FF
 	static constexpr auto c8 = Colors<RA>::convert(RGBA(0xFFFFFF88)); // 0x55FF
 

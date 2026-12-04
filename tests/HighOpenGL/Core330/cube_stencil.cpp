@@ -32,7 +32,7 @@ struct ScreenVertex
 struct Data
 {
 	static constexpr StrV vertex =
-R"(#version 330 core
+		R"(#version 330 core
 layout (location = 0) in vec3 vertex_pos;
 layout (location = 1) in vec3 vertex_color;
 
@@ -57,7 +57,7 @@ void main()
 })";
 
 	static constexpr StrV vertex_screen =
-R"(#version 330 core
+		R"(#version 330 core
 layout (location = 0) in vec2 vertex_pos;
 layout (location = 1) in vec2 vertex_uv;
 
@@ -81,7 +81,7 @@ void main()
 })";
 
 	static constexpr StrV fragment =
-R"(#version 330 core
+		R"(#version 330 core
 out vec4 fragment_color;
 
 in VS_OUT
@@ -95,7 +95,7 @@ void main()
 })";
 
 	static constexpr StrV fragment_screen =
-R"(#version 330 core
+		R"(#version 330 core
 out vec4 fragment_color;
 
 in VS_OUT
@@ -160,6 +160,7 @@ void main()
 		};
 
 		static constexpr std::array indices = {
+			// clang-format off
 			0_u8, 4_u8, 6_u8,
 			3_u8, 2_u8, 6_u8,
 			6_u8, 4_u8, 5_u8,
@@ -172,6 +173,7 @@ void main()
 			7_u8, 6_u8, 5_u8,
 			5_u8, 1_u8, 7_u8,
 			2_u8, 0_u8, 6_u8,
+			// clang-format on
 		};
 	};
 
@@ -185,8 +187,10 @@ void main()
 		};
 
 		static constexpr std::array indices = {
+			// clang-format off
 			0_u8, 1_u8, 2_u8,
 			1_u8, 3_u8, 2_u8,
+			// clang-format on
 		};
 	};
 };
@@ -194,8 +198,8 @@ void main()
 int main(int argc, char** argv)
 {
 	WindowSystem::Instance instance("nyaanwork_test");
-	auto gl_instance =
-		instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
+	auto gl_instance
+		= instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
 
 	auto window = instance->create_window({
 		.title = "HighOpenGL: Cube3D and friend: Stencil test",
@@ -231,9 +235,9 @@ int main(int argc, char** argv)
 			  color(context, texture_info, {8, 8}, {}),
 			  depth(context, texture_info, {8, 8}, {}),
 			  framebuffer(context, FramebufferInfo{
-					.colors = {color},
-					.depth = depth,
-				})
+									   .colors = {color},
+									   .depth = depth,
+								   })
 		{
 			using S = W::Slots;
 			window->signal_connect<S::resized>(
@@ -250,7 +254,7 @@ int main(int argc, char** argv)
 			if (updated) [[unlikely]]
 			{
 				std::lock_guard l(mutex);
-				auto res = resolution*multiplier;
+				auto res = resolution * multiplier;
 				color.update<true, false>(res, {});
 				depth.update(res, {});
 				updated = false;
@@ -307,22 +311,17 @@ int main(int argc, char** argv)
 		HOGL::StaticMesh<Vertex, u8> mesh;
 	} cube;
 
-	screen.mesh = {
-		context, screen.vertex_descriptor,
-		HOGL::PrimitiveTopology::triangles, Data::Square()
-	};
+	screen.mesh = {context, screen.vertex_descriptor,
+				   HOGL::PrimitiveTopology::triangles, Data::Square()};
 
-	cube.mesh = {
-		context, cube.vertex_descriptor,
-		HOGL::PrimitiveTopology::triangles, Data::Cube()
-	};
+	cube.mesh = {context, cube.vertex_descriptor, HOGL::PrimitiveTopology::triangles,
+				 Data::Cube()};
 
 	{
 		HOGL::Shader::Module vertex(context, {.source = Data::vertex_screen});
-		HOGL::Shader::Module fragment(context, {
-			.type = HOGL::Shader::Module::Type::fragment,
-			.source = Data::fragment_screen
-		});
+		HOGL::Shader::Module fragment(context,
+									  {.type = HOGL::Shader::Module::Type::fragment,
+									   .source = Data::fragment_screen});
 
 		HOGL::Shader::Program::Info program_info = {
 			.modules = {vertex, fragment},
@@ -355,10 +354,9 @@ int main(int argc, char** argv)
 		program_info.uniform_layout.textures = {};
 
 		vertex = {context, {.source = Data::vertex}};
-		fragment = {context, {
-			.type = HOGL::Shader::Module::Type::fragment,
-			.source = Data::fragment
-		}};
+		fragment = {context,
+					{.type = HOGL::Shader::Module::Type::fragment,
+					 .source = Data::fragment}};
 
 		cube.program = {context, program_info};
 	}
@@ -378,7 +376,8 @@ int main(int argc, char** argv)
 		.flags = C::color | C::depth | C::stencil,
 	});
 
-	auto matrix1 = rotate(Matrix4<f32>(1.f), radians(43.f), vec3<f32>(1.f, 0.f, 1.f));
+	auto matrix1
+		= rotate(Matrix4<f32>(1.f), radians(43.f), vec3<f32>(1.f, 0.f, 1.f));
 	matrix1 = rotate(matrix1, radians(34.f), vec3<f32>(0.f, 1.f, 0.f));
 
 	auto matrix2 = scale(matrix1, vec3<f32>(0.6f, 0.6f, 2.f));
@@ -388,7 +387,7 @@ int main(int argc, char** argv)
 		if (screen.update()) [[unlikely]]
 		{
 			vec2<f32> res = screen.resolution;
-			f32 aspect = res.x/res.y;
+			f32 aspect = res.x / res.y;
 
 			ubo->view = translate(Matrix4<f32>(1.f), vec3<f32>(0.f, 0.f, -2.5f));
 			ubo->projection = perspective(radians(70.f), aspect, 0.1f, 100.f);
@@ -398,7 +397,7 @@ int main(int argc, char** argv)
 		}
 
 		cmd_buf.bind_framebuffer(screen.framebuffer);
-		cmd_buf.viewport(screen.resolution*multiplier);
+		cmd_buf.viewport(screen.resolution * multiplier);
 		cmd_buf.clear();
 
 		cmd_buf.bind_shader_program(cube.program);
@@ -406,11 +405,7 @@ int main(int argc, char** argv)
 
 		cmd_buf.stencil(
 			HOGL::CommandBuffer::StencilFace::front,
-			{
-				.compare = HOGL::DepthStencilCompare::always,
-				.reference = 0x01
-			}
-		);
+			{.compare = HOGL::DepthStencilCompare::always, .reference = 0x01});
 		cmd_buf.stencil_mask(HOGL::CommandBuffer::StencilFace::front, 0xFF);
 		cmd_buf->set("model", matrix2);
 		cmd_buf.bind_mesh(cube.mesh);
@@ -418,11 +413,7 @@ int main(int argc, char** argv)
 
 		cmd_buf.stencil(
 			HOGL::CommandBuffer::StencilFace::front,
-			{
-				.compare = HOGL::DepthStencilCompare::not_equal,
-				.reference = 0x01
-			}
-		);
+			{.compare = HOGL::DepthStencilCompare::not_equal, .reference = 0x01});
 		cmd_buf.stencil_mask(HOGL::CommandBuffer::StencilFace::front, 0);
 		cmd_buf->set("model", matrix1);
 		cmd_buf.bind_mesh(cube.mesh);

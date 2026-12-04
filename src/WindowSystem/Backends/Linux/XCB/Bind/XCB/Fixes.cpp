@@ -11,9 +11,9 @@ import :Bind.XCB.Helper;
 export namespace XCB::Fixes
 {
 	void show(Connection* c, Window::ID window) noexcept
-		{ xcb_xfixes_show_cursor(c, window); }
+	{ xcb_xfixes_show_cursor(c, window); }
 	void hide(Connection* c, Window::ID window) noexcept
-		{ xcb_xfixes_hide_cursor(c, window); }
+	{ xcb_xfixes_hide_cursor(c, window); }
 }
 
 export namespace XCB::Fixes::Request

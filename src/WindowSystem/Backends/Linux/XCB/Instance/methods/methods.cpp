@@ -134,16 +134,15 @@ namespace Nyaanwork::WindowSystem::Backends::Linux::XCB::InstanceBlocks
 export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 {
 	Ptr<Base::Window> Instance::create_window(const Base::Window::Info& info)
-		{ return create_native_window(info); }
+	{ return create_native_window(info); }
 
 	Ptr<Window> Instance::create_native_window(const Base::Window::Info& info)
-		{ return make_shared<Window>(shared_from_this(), info); }
+	{ return make_shared<Window>(shared_from_this(), info); }
 
-	Ptr<Base::Window> Instance::focused_window()
-		{ return focused_native_window(); }
+	Ptr<Base::Window> Instance::focused_window() { return focused_native_window(); }
 
 	Ptr<const Base::Window> Instance::focused_window() const
-		{ return focused_native_window(); }
+	{ return focused_native_window(); }
 
 	Ptr<Window> Instance::focused_native_window()
 	{
@@ -162,10 +161,10 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 	}
 
 	Ptr<Base::Window> Instance::mouse_focused_window()
-		{ return mouse_focused_native_window(); }
+	{ return mouse_focused_native_window(); }
 
 	Ptr<const Base::Window> Instance::mouse_focused_window() const
-		{ return mouse_focused_native_window(); }
+	{ return mouse_focused_native_window(); }
 
 	Ptr<Window> Instance::mouse_focused_native_window()
 	{
@@ -224,29 +223,29 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 
 				auto& display = displays.emplace_back();
 
-				if (xwayland()? primary == i : primary == outputs[i])
-					primary_i = displays.size()-1;
+				if (xwayland() ? primary == i : primary == outputs[i])
+					primary_i = displays.size() - 1;
 
 				display.name = output.name();
 
 				auto& crtc = crtc_package.get();
 
 				display.size.mm = {output->mm_width, output->mm_height};
-				display.size.inch =
-					length(vec2<f128>(display.size.mm)) * 0.03937007874;
+				display.size.inch
+					= length(vec2<f128>(display.size.mm)) * 0.03937007874;
 
 				display.position = {crtc->x, crtc->y};
 				display.resolution = {crtc->width, crtc->height};
 
-				const auto& mode = modes[
-					std::ranges::find(modes, crtc->mode, &ModeInfo::id) - modes.begin()
-				];
+				const auto& mode
+					= modes[std::ranges::find(modes, crtc->mode, &ModeInfo::id)
+							- modes.begin()];
 
 				f64 dot_clock = mode.dot_clock;
 				u64 total = mode.htotal * mode.vtotal;
 				f64 total_f64 = total;
 
-				display.refresh_rate = total? round(dot_clock / total_f64) : 0.0;
+				display.refresh_rate = total ? round(dot_clock / total_f64) : 0.0;
 			}
 		}
 
@@ -272,7 +271,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 		m_windows.all.erase(window.xwindow());
 		m_thread.no_windows = m_windows.all.empty();
 
-		auto clean_focused = [window=&window](auto& focused)
+		auto clean_focused = [window = &window](auto& focused)
 		{
 			if (focused == window)
 				focused = nullptr;

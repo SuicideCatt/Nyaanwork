@@ -23,14 +23,14 @@ export namespace Nyaanwork
 
 	public:
 		StringConvertor(std::locale locale = std::locale(LOCALE))
-			: m_locale(std::move(locale)),
-			  m_facet(std::use_facet<CodeCvt>(m_locale)) {}
+			: m_locale(std::move(locale)), m_facet(std::use_facet<CodeCvt>(m_locale))
+		{}
 
 		Str convert(std::basic_string_view<BigChar> wstr)
-			{ return convert<BigChar, char, &CodeCvt::out>(wstr); }
+		{ return convert<BigChar, char, &CodeCvt::out>(wstr); }
 
 		std::basic_string<BigChar> convert(StrV str)
-			{ return convert<char, BigChar, &CodeCvt::in>(str); }
+		{ return convert<char, BigChar, &CodeCvt::in>(str); }
 
 	private:
 		template<typename I, typename O, auto method>
@@ -38,7 +38,7 @@ export namespace Nyaanwork
 		{
 			static constexpr usize factor = sizeof(I);
 
-			std::basic_string<O> out(in.size()*factor+1, '\0');
+			std::basic_string<O> out(in.size() * factor + 1, '\0');
 
 			std::mbstate_t state = {};
 			const I* from_next;

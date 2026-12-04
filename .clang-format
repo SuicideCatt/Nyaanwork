@@ -1,0 +1,80 @@
+---
+# BasedOnStyle: LLVM
+BasedOnStyle: GNU
+Language: Cpp
+Standard: c++23
+
+ColumnLimit: 85
+UseTab: Always
+TabWidth: 4
+IndentWidth: 4
+ContinuationIndentWidth: 4
+
+# FixNamespaceComments: false
+NamespaceIndentation: All
+
+AllowShortBlocksOnASingleLine: Always
+AlwaysBreakAfterDefinitionReturnType: None
+BreakAfterReturnType: None
+# AllowShortFunctionsOnASingleLine: All
+# BreakBeforeBinaryOperators: All
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterExternBlock: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterObjCDeclaration: true
+  AfterStruct: true
+  AfterUnion: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeLambdaBody: true
+  BeforeWhile: true
+  IndentBraces: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+  SplitEmptyNamespace: true
+
+AccessModifierOffset: -4
+# EmptyLineAfterAccessModifier: Never
+# IndentAccessModifiers: false
+
+SpaceAfterTemplateKeyword: false
+BreakTemplateDeclarations: Yes
+
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+
+IndentPPDirectives: BeforeHash
+
+AttributeMacros:
+  - __capability
+  - NYAAN_ND
+  - NYAAN_ND_ML
+  - NYAAN_ND_MSG
+  - NYAAN_LIK
+  - NYAAN_UNLIK
+  - NYAAN_CNOEX
+
+SpacesInContainerLiterals: false
+SpaceBeforeParens: Custom
+SpaceBeforeParensOptions:
+  AfterControlStatements: true
+  AfterForeachMacros: true
+  AfterFunctionDefinitionName: false
+  AfterFunctionDeclarationName: false
+  AfterIfMacros: true
+  AfterNot: false
+  AfterOverloadedOperator: false
+  AfterPlacementOperator: true
+  AfterRequiresInClause: false
+  AfterRequiresInExpression: false
+  BeforeNonEmptyParentheses: false
+
+Cpp11BracedListStyle: FunctionCall
+
+RemoveSemicolon: true

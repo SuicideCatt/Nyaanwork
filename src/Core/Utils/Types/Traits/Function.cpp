@@ -39,9 +39,9 @@ namespace Nyaanwork::Utils
 	struct FunctionTraitsT;
 
 	template<typename Res, typename... Args>
-	struct FunctionTraitsT<Res(*)(Args...)> : GetArgs<Args...>
+	struct FunctionTraitsT<Res (*)(Args...)> : GetArgs<Args...>
 	{
-		using Ptr = Res(*)(Args...);
+		using Ptr = Res (*)(Args...);
 
 		using Result = Res;
 
@@ -49,10 +49,10 @@ namespace Nyaanwork::Utils
 	};
 
 	template<typename Res, typename... Args>
-	struct FunctionTraitsT<Res(*)(Args...) noexcept>
-		: FunctionTraitsT<Res(*)(Args...)>
+	struct FunctionTraitsT<Res (*)(Args...) noexcept>
+		: FunctionTraitsT<Res (*)(Args...)>
 	{
-		using Ptr = Res(*)(Args...) noexcept;
+		using Ptr = Res (*)(Args...) noexcept;
 
 		static constexpr bool is_noexcept = true;
 	};
@@ -62,20 +62,22 @@ namespace Nyaanwork::Utils
 
 	template<typename Res, typename... Args>
 	struct GetFunctionTraitsT<false, Res, Args...>
-		: FunctionTraitsT<Res(*)(Args...)> {};
+		: FunctionTraitsT<Res (*)(Args...)>
+	{};
 
 	template<typename Res, typename... Args>
 	struct GetFunctionTraitsT<true, Res, Args...>
-		: FunctionTraitsT<Res(*)(Args...) noexcept> {};
+		: FunctionTraitsT<Res (*)(Args...) noexcept>
+	{};
 
 	template<typename Signature>
 	struct MethodTraitsT;
 
 	template<typename _Owner, typename Res, typename... Args>
-	struct MethodTraitsT<Res(_Owner::*)(Args...)> : GetArgs<Args...>
+	struct MethodTraitsT<Res (_Owner::*)(Args...)> : GetArgs<Args...>
 	{
 		using Owner = _Owner;
-		using Ptr = Res(Owner::*)(Args...);
+		using Ptr = Res (Owner::*)(Args...);
 
 		using Result = Res;
 
@@ -84,52 +86,56 @@ namespace Nyaanwork::Utils
 	};
 
 	template<typename Owner, typename Res, typename... Args>
-	struct MethodTraitsT<Res(Owner::*)(Args...) const>
-		: MethodTraitsT<Res(Owner::*)(Args...)>
+	struct MethodTraitsT<Res (Owner::*)(Args...) const>
+		: MethodTraitsT<Res (Owner::*)(Args...)>
 	{
-		using Ptr = Res(Owner::*)(Args...) const;
+		using Ptr = Res (Owner::*)(Args...) const;
 
 		static constexpr bool is_const = true;
 	};
 
 	template<typename Owner, typename Res, typename... Args>
-	struct MethodTraitsT<Res(Owner::*)(Args...) noexcept>
-		: MethodTraitsT<Res(Owner::*)(Args...)>
+	struct MethodTraitsT<Res (Owner::*)(Args...) noexcept>
+		: MethodTraitsT<Res (Owner::*)(Args...)>
 	{
-		using Ptr = Res(Owner::*)(Args...) noexcept;
+		using Ptr = Res (Owner::*)(Args...) noexcept;
 
 		static constexpr bool is_noexcept = true;
 	};
 
 	template<typename Owner, typename Res, typename... Args>
-	struct MethodTraitsT<Res(Owner::*)(Args...) const noexcept>
-		: MethodTraitsT<Res(Owner::*)(Args...)>
+	struct MethodTraitsT<Res (Owner::*)(Args...) const noexcept>
+		: MethodTraitsT<Res (Owner::*)(Args...)>
 	{
-		using Ptr = Res(Owner::*)(Args...) const noexcept;
+		using Ptr = Res (Owner::*)(Args...) const noexcept;
 
 		static constexpr bool is_const = true;
 		static constexpr bool is_noexcept = true;
 	};
 
-	template<bool is_const, bool is_noexept,
-			 typename Owner, typename Res, typename... Args>
+	template<bool is_const, bool is_noexept, typename Owner, typename Res,
+			 typename... Args>
 	struct GetMethodTraitsT;
 
 	template<typename Owner, typename Res, typename... Args>
 	struct GetMethodTraitsT<false, false, Owner, Res, Args...>
-		: MethodTraitsT<Res(Owner::*)(Args...)> {};
+		: MethodTraitsT<Res (Owner::*)(Args...)>
+	{};
 
 	template<typename Owner, typename Res, typename... Args>
 	struct GetMethodTraitsT<true, false, Owner, Res, Args...>
-		: MethodTraitsT<Res(Owner::*)(Args...) const> {};
+		: MethodTraitsT<Res (Owner::*)(Args...) const>
+	{};
 
 	template<typename Owner, typename Res, typename... Args>
 	struct GetMethodTraitsT<false, true, Owner, Res, Args...>
-		: MethodTraitsT<Res(Owner::*)(Args...) noexcept> {};
+		: MethodTraitsT<Res (Owner::*)(Args...) noexcept>
+	{};
 
 	template<typename Owner, typename Res, typename... Args>
 	struct GetMethodTraitsT<true, true, Owner, Res, Args...>
-		: MethodTraitsT<Res(Owner::*)(Args...) const noexcept> {};
+		: MethodTraitsT<Res (Owner::*)(Args...) const noexcept>
+	{};
 }
 
 export namespace Nyaanwork::Utils
@@ -149,21 +155,21 @@ export namespace Nyaanwork::Utils
 	template<bool is_noexept, typename Res, typename... Args>
 	using GetFunctionPtr = GetFunctionTraits<is_noexept, Res, Args...>::Ptr;
 
-	template<bool is_const, bool is_noexept,
-			 typename Owner, typename Res, typename... Args>
-	using GetMethodTraits = GetMethodTraitsT<is_const, is_noexept,
-											 Owner, Res, Args...>;
+	template<bool is_const, bool is_noexept, typename Owner, typename Res,
+			 typename... Args>
+	using GetMethodTraits
+		= GetMethodTraitsT<is_const, is_noexept, Owner, Res, Args...>;
 
-	template<bool is_const, bool is_noexept,
-			 typename Owner, typename Res, typename... Args>
-	using GetMethodPtr = GetMethodTraits<is_const, is_noexept,
-										 Owner, Res, Args...>::Ptr;
+	template<bool is_const, bool is_noexept, typename Owner, typename Res,
+			 typename... Args>
+	using GetMethodPtr
+		= GetMethodTraits<is_const, is_noexept, Owner, Res, Args...>::Ptr;
 
 	template<typename Owner, auto method>
-	concept is_method_pointer_from =
-		std::same_as<Owner, typename MethodTraits<method>::Owner>;
+	concept is_method_pointer_from
+		= std::same_as<Owner, typename MethodTraits<method>::Owner>;
 
 	template<typename Owner, typename Method>
-	concept is_method_pointer_type_from =
-		std::same_as<Owner, typename MethodTraitsT<Method>::Owner>;
+	concept is_method_pointer_type_from
+		= std::same_as<Owner, typename MethodTraitsT<Method>::Owner>;
 }

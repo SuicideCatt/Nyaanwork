@@ -20,7 +20,7 @@ struct Vertex
 struct Data
 {
 	static constexpr StrV vertex =
-R"(#version 330 core
+		R"(#version 330 core
 layout (location = 0) in vec2 vertex_pos;
 layout (location = 1) in vec2 vertex_uv;
 
@@ -46,7 +46,7 @@ void main()
 })";
 
 	static constexpr StrV fragment =
-R"(#version 330 core
+		R"(#version 330 core
 out vec4 fragment_color;
 
 in VS_OUT
@@ -71,8 +71,10 @@ void main()
 		};
 
 		static constexpr std::array indices = {
+			// clang-format off
 			0_u8, 1_u8, 2_u8,
 			1_u8, 3_u8, 2_u8,
+			// clang-format on
 		};
 	};
 };
@@ -80,8 +82,8 @@ void main()
 int main(int argc, char** argv)
 {
 	WindowSystem::Instance instance("nyaanwork_test");
-	auto gl_instance =
-		instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
+	auto gl_instance
+		= instance->create_opengl_instance(WindowSystem::OpenGL::Instance::API::gl);
 
 	auto window = instance->create_window({
 		.title = "HighOpenGL: Texture",
@@ -98,33 +100,29 @@ int main(int argc, char** argv)
 	context.swap_interval(1);
 	context.make_current(surface);
 
-	HOGL::VertexDescriptor vertex_descriptor = {
-		.type_size = sizeof(Vertex),
-		.attributes = {
-			{
-				.count = 2,
-				.type = HOGL::VertexDescriptor::AttributeDescriptor::Type::f32,
-			},
-			{
-				.offset = offsetof(Vertex, uv),
-				.count = 2,
-				.type = HOGL::VertexDescriptor::AttributeDescriptor::Type::f32,
-			}
-		}
-	};
+	HOGL::VertexDescriptor vertex_descriptor
+		= {.type_size = sizeof(Vertex),
+		   .attributes
+		   = {{
+				  .count = 2,
+				  .type = HOGL::VertexDescriptor::AttributeDescriptor::Type::f32,
+			  },
+			  {
+				  .offset = offsetof(Vertex, uv),
+				  .count = 2,
+				  .type = HOGL::VertexDescriptor::AttributeDescriptor::Type::f32,
+			  }}};
 
-	HOGL::StaticMesh<Vertex, u8> square(
-		context, vertex_descriptor,
-		HOGL::PrimitiveTopology::triangles, Data::Square()
-	);
+	HOGL::StaticMesh<Vertex, u8> square(context, vertex_descriptor,
+										HOGL::PrimitiveTopology::triangles,
+										Data::Square());
 
 	HOGL::Shader::Program program;
 	{
 		HOGL::Shader::Module vertex(context, {.source = Data::vertex});
-		HOGL::Shader::Module fragment(context, {
-			.type = HOGL::Shader::Module::Type::fragment,
-			.source = Data::fragment
-		});
+		HOGL::Shader::Module fragment(context,
+									  {.type = HOGL::Shader::Module::Type::fragment,
+									   .source = Data::fragment});
 
 		HOGL::Shader::Program::Info program_info = {
 			.modules = {vertex, fragment},
@@ -146,12 +144,14 @@ int main(int argc, char** argv)
 
 	using RGB = Asset::Pixels::RGB;
 	using RGBA = Asset::Pixels::RGBA;
+	// clang-format off
 	Asset::Image<RGB> image({4, 4}, {
 		0xFF0000, 0xFF0000, 0x00FF00, 0x00FF00,
 		0xFF0000, 0xFF0000, 0x00FF00, 0x00FF00,
 		0x0000FF, 0x0000FF, 0xFFFFFF, 0xFFFFFF,
 		0x0000FF, 0x0000FF, 0xFFFFFF, 0xFFFFFF,
 	});
+	// clang-format on
 
 	HOGL::Texture2D<RGB> texture(context, {
 		.filter = {
@@ -173,14 +173,16 @@ int main(int argc, char** argv)
 		cmd_buf.bind_shader_program(program);
 		{
 			vec2<f32> res = window->resolution();
-			f32 aspect = res.x/res.y;
+			f32 aspect = res.x / res.y;
 
 			f32 scale = 2.f;
 			vec2<f32> lr = scale * vec2<f32>(-1.f, 1.f);
-			vec2<f32> td = lr/aspect;
+			vec2<f32> td = lr / aspect;
 
-			cmd_buf->set("camera.projection", ortho(lr.x, lr.y, td.x, td.y, 0.1f, 100.f));
-			cmd_buf->set("camera.view", translate(Matrix4<f32>(1.f), vec3<f32>(0.f, 0.f, -10.f)));
+			cmd_buf->set("camera.projection",
+						 ortho(lr.x, lr.y, td.x, td.y, 0.1f, 100.f));
+			cmd_buf->set("camera.view",
+						 translate(Matrix4<f32>(1.f), vec3<f32>(0.f, 0.f, -10.f)));
 		}
 
 		cmd_buf->set("model", Matrix4<f32>(1.f));

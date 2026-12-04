@@ -17,8 +17,7 @@ export namespace XCB::Cursor
 	using Cursor = xcb_cursor_t;
 
 	class Context final
-		: private Nyaanwork::GetUPtr<xcb_cursor_context_t,
-									 &xcb_cursor_context_free>
+		: private Nyaanwork::GetUPtr<xcb_cursor_context_t, &xcb_cursor_context_free>
 	{
 	public:
 		using unique_ptr::element_type;
@@ -56,9 +55,9 @@ export namespace XCB::Cursor
 		using unique_ptr::operator->;
 
 		Cursor load(const Nyaanwork::Str& name) noexcept
-			{ return xcb_cursor_load_cursor(get(), name.c_str()); }
+		{ return xcb_cursor_load_cursor(get(), name.c_str()); }
 
 		static void destory(Connection* c, Cursor cursor) noexcept
-			{ xcb_free_cursor(c, cursor); }
+		{ xcb_free_cursor(c, cursor); }
 	};
 }
