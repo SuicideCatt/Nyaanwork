@@ -123,7 +123,7 @@ export namespace Nyaanwork::Input
 
 		auto upd_axis = [this](auto& cont)
 		{
-			bool clamp = true;
+			bool global_clamp = true;
 			for (auto& [name, axis] : cont)
 			{
 				using Data = decltype(cont[""].data);
@@ -132,6 +132,7 @@ export namespace Nyaanwork::Input
 				Data value = Data();
 				for (auto& [combination, min, max, size] : axis.combinations)
 				{
+					bool clamp = true;
 					Data combination_value = Data();
 
 					for (usize i = 0; i < size; ++i)
@@ -139,13 +140,13 @@ export namespace Nyaanwork::Input
 						auto& [value, code] = combination[i];
 
 						std::visit(
-							[this, &clamp, &combination_value,
+							[this, &global_clamp, &clamp, &combination_value,
 							 value](const auto& code)
 							{
 								if constexpr (std::same_as<ClearType<decltype(code)>,
 														   Codes::Mouse>)
 								{
-									clamp = false;
+									global_clamp = clamp = false;
 									switch (code)
 									{
 									case Codes::Mouse::x:
@@ -177,7 +178,7 @@ export namespace Nyaanwork::Input
 								   : combination_value;
 				}
 
-				axis.data = clamp ? Math::clamp(value, axis.min, axis.max) : value;
+				axis.data = global_clamp ? Math::clamp(value, axis.min, axis.max) : value;
 			}
 		};
 
