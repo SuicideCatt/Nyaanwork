@@ -2,8 +2,8 @@ module;
 
 #include <Core/Defines.hpp>
 
-#include <shellscalingapi.h>
 #include <windows.h>
+#include <shellscalingapi.h>
 
 export module Nyaanwork.WindowSystem.Backends.Windows:Instance.methods.methods;
 import :Instance.decl;

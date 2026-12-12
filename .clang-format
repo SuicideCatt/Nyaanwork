@@ -78,3 +78,17 @@ SpaceBeforeParensOptions:
 Cpp11BracedListStyle: FunctionCall
 
 RemoveSemicolon: true
+
+IncludeCategories:
+  - Regex: '^"(Nyaanwork|Core)/'
+    Priority: 1
+    SortPriority: 1
+    CaseSensitive: true
+  - Regex: 'windows.h'
+    Priority: 1
+    SortPriority: 1
+    CaseSensitive: true
+  - Regex: '.*'
+    Priority: 2
+    SortPriority: 2
+    CaseSensitive: false

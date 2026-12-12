@@ -1,7 +1,7 @@
 module;
 
-#include <mfobjects.h> // QWORD
 #include <windows.h>
+#include <mfobjects.h> // QWORD
 
 #include <mutex>
 #include <string>

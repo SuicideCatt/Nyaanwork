@@ -6,8 +6,8 @@ module;
 	#include <limits.h>
 	#include <unistd.h>
 #elif defined(_WIN64)
-	#include <psapi.h>
 	#include <windows.h>
+	#include <psapi.h>
 #endif
 
 #include <filesystem>
