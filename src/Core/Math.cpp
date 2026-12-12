@@ -127,6 +127,18 @@ export namespace Nyaanwork::Math
 	using glm::scale;
 	using glm::translate;
 
+	template<is_floating T, typename U, glm::qualifier q>
+	NYAAN_ND glm::vec<3, T, q>
+	project(const glm::vec<3, T, q>& position, const glm::mat<4, 4, T, q>& view,
+			const glm::mat<4, 4, T, q>& proj, const glm::vec<4, U, q>& viewport)
+	{ return glm::project(position, view, proj, viewport); }
+
+	template<is_floating T, typename U, glm::qualifier q>
+	NYAAN_ND glm::vec<3, T, q>
+	unproject(const glm::vec<3, T, q>& screen, const glm::mat<4, 4, T, q>& view,
+			  const glm::mat<4, 4, T, q>& proj, const glm::vec<4, U, q>& viewport)
+	{ return glm::unProject(screen, view, proj, viewport); }
+
 	template<is_floating T, glm::qualifier q>
 	NYAAN_ND glm::mat<4, 4, T, q> look_at(const glm::vec<3, T, q>& eye,
 										  const glm::vec<3, T, q>& center,
