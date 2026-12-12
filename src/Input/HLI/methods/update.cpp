@@ -178,7 +178,8 @@ export namespace Nyaanwork::Input
 								   : combination_value;
 				}
 
-				axis.data = global_clamp ? Math::clamp(value, axis.min, axis.max) : value;
+				axis.data
+					= global_clamp ? Math::clamp(value, axis.min, axis.max) : value;
 			}
 		};
 
