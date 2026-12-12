@@ -18,7 +18,7 @@ import Nyaanwork.HighOpenGL.Exception;
 
 export namespace Nyaanwork::HighOpenGL::Core330
 {
-	template<typename _Type>
+	template<typename _Type, bool dynamic>
 #ifndef NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS
 		requires(sizeof(_Type) <= Context::static_limits.uniform_block_size)
 #endif
@@ -48,7 +48,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 			gl.GenBuffers(1, &m_id);
 			gl.BindBuffer(GL_UNIFORM_BUFFER, get());
-			gl.BufferData(GL_UNIFORM_BUFFER, sizeof(Type), nullptr, GL_STATIC_DRAW);
+			gl.BufferData(GL_UNIFORM_BUFFER, sizeof(Type), nullptr,
+						  dynamic ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW);
 			gl.BindBuffer(GL_UNIFORM_BUFFER, 0);
 		}
 
@@ -132,4 +133,10 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		GLuint m_id = 0;
 		Type m_data;
 	};
+
+	template<typename Type>
+	using StaticUniformBuffer = UniformBuffer<Type, false>;
+
+	template<typename Type>
+	using DynamicUniformBuffer = UniformBuffer<Type, true>;
 }

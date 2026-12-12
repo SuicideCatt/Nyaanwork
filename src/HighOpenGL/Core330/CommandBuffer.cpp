@@ -487,8 +487,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			}
 		}
 
-		template<typename Type>
-		void bind_uniform_buffer(PtrContainer<UniformBuffer<Type>> buffer,
+		template<typename Type, bool dynamic>
+		void bind_uniform_buffer(PtrContainer<UniformBuffer<Type, dynamic>> buffer,
 								 u8 slot) noexcept(noexcept(buffer->bind(slot)))
 		{
 			if constexpr (is_debug)
@@ -509,13 +509,13 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			}
 		}
 
-		template<typename Type>
-		void bind_uniform_buffer(UniformBuffer<Type>& buffer,
+		template<typename Type, bool dynamic>
+		void bind_uniform_buffer(UniformBuffer<Type, dynamic>& buffer,
 								 u8 slot) noexcept(noexcept(buffer.bind(slot)))
 		{ bind_uniform_buffer(PtrContainer(buffer), slot); }
 
-		template<typename Type>
-		void bind_uniform_buffer(UniformBuffer<Type>* buffer,
+		template<typename Type, bool dynamic>
+		void bind_uniform_buffer(UniformBuffer<Type, dynamic>* buffer,
 								 u8 slot) noexcept(noexcept(buffer->bind(slot)))
 		{ bind_uniform_buffer(PtrContainer(buffer), slot); }
 

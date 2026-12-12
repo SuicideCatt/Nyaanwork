@@ -519,7 +519,7 @@ int main(int argc, char** argv)
 		Matrix4<f32> view;
 	};
 
-	HOGL::UniformBuffer<Camera> ubo(context);
+	HOGL::StaticUniformBuffer<Camera> ubo(context);
 
 	HOGL::CommandBuffer cmd_buf(surface, context);
 	cmd_buf.clear_config({
