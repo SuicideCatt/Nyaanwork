@@ -117,13 +117,6 @@ namespace Nyaanwork::HighOpenGL::Core330
 		return {get(wrap.x), get(wrap.y)};
 	}
 
-	template<Asset::Pixels::is_pixel Pixel>
-	constexpr GLenum to_gl()
-	{
-		static constexpr std::array formats = {GL_RED, GL_RG, GL_RGB, GL_RGBA};
-		return formats[static_cast<u8>(Pixel::channels)];
-	}
-
 	template<typename Vec>
 		requires(std::same_as<Vec, vec2<f32>> || std::same_as<Vec, vec3<f32>>
 				 || std::same_as<Vec, vec4<f32>>)
@@ -136,14 +129,15 @@ namespace Nyaanwork::HighOpenGL::Core330
 	}
 
 	template<typename T>
-		requires(std::same_as<T, f32> || std::same_as<T, vec2<f32>>
-				 || std::same_as<T, vec3<f32>> || std::same_as<T, vec4<f32>>)
+		requires(std::same_as<T, f32>)
 	constexpr PairOf<GLenum> to_gl()
+	{ return {GL_R32F, GL_RED}; }
+
+	template<Asset::Pixels::is_pixel Pixel>
+	constexpr GLenum to_gl()
 	{
-		if constexpr (std::same_as<f32, T>)
-			return {GL_R32F, GL_RED};
-		else
-			return vec_to_gl_format<T>();
+		static constexpr std::array formats = {GL_RED, GL_RG, GL_RGB, GL_RGBA};
+		return formats[static_cast<u8>(Pixel::channels)];
 	}
 
 	class Texture2D_Impl
