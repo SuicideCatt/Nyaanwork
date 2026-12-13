@@ -282,5 +282,11 @@ int main(int argc, char** argv)
 	static constexpr auto c7 = Colors<RA>::convert(RGBA(0xFFFFFFFF)); // 0x55FF
 	static constexpr auto c8 = Colors<RA>::convert(RGBA(0xFFFFFF88)); // 0x55FF
 
+	static constexpr RA vec_ra = vec2<u8>{0xF0, 0xF1};
+	static constexpr RGB vec_rgb = vec3<u8>{0xF0, 0xF1, 0xF2};
+	static constexpr RGBA vec_rgba = vec4<u8>{0xF0, 0xF1, 0xF2, 0xF3};
+
+	std::println("vecs to colors: {} {} {}", vec_ra, vec_rgb, vec_rgba);
+
 	return 0;
 }

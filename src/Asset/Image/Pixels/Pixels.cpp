@@ -68,6 +68,7 @@ export namespace Nyaanwork::Asset::Pixels
 		{}
 
 		constexpr RA(u8 r, u8 a) noexcept : r(r), a(a) {}
+		constexpr RA(vec2<u8> vec) noexcept : r(vec.x), a(vec.y) {}
 
 		constexpr RA(R r, u8 a = 255) noexcept;
 		constexpr RA(RGB rgb, u8 a = 255) noexcept;
@@ -113,6 +114,7 @@ export namespace Nyaanwork::Asset::Pixels
 		{}
 
 		constexpr RGB(u8 r, u8 g, u8 b) noexcept : r(r), g(g), b(b) {}
+		constexpr RGB(vec3<u8> vec) noexcept : r(vec.x), g(vec.y), b(vec.z) {}
 
 		constexpr RGB(R r) noexcept;
 		constexpr RGB(RA ra) noexcept;
@@ -157,6 +159,9 @@ export namespace Nyaanwork::Asset::Pixels
 		{}
 
 		constexpr RGBA(u8 r, u8 g, u8 b, u8 a) noexcept : r(r), g(g), b(b), a(a) {}
+		constexpr RGBA(vec4<u8> vec) noexcept
+			: r(vec.x), g(vec.y), b(vec.z), a(vec.w)
+		{}
 
 		constexpr RGBA(R r, u8 a = 255) noexcept;
 		constexpr RGBA(RA ra) noexcept;
