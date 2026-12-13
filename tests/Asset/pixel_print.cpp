@@ -276,11 +276,19 @@ int main(int argc, char** argv)
 	static constexpr auto c2 = Colors<R>::convert(RGB(0xFFFFFF));	 // 0x55
 	static constexpr auto c3 = Colors<R>::convert(RGBA(0xFFFFFFFF)); // 0x55
 	static constexpr auto c4 = Colors<R>::convert(RGBA(0xFFFFFF88)); // 0x2D
+	static_assert(c1 == R(0x88));
+	static_assert(c2 == R(0x55));
+	static_assert(c3 == R(0x55));
+	static_assert(c4 == R(0x2D));
 
 	static constexpr auto c5 = Colors<RA>::convert(R(0xFF));		  // 0xFFFF
 	static constexpr auto c6 = Colors<RA>::convert(RGB(0xFFFFFF));	  // 0x55FF
 	static constexpr auto c7 = Colors<RA>::convert(RGBA(0xFFFFFFFF)); // 0x55FF
-	static constexpr auto c8 = Colors<RA>::convert(RGBA(0xFFFFFF88)); // 0x55FF
+	static constexpr auto c8 = Colors<RA>::convert(RGBA(0xFFFFFF88)); // 0x5588
+	static_assert(c5 == RA(0xFFFF));
+	static_assert(c6 == RA(0x55FF));
+	static_assert(c7 == RA(0x55FF));
+	static_assert(c8 == RA(0x5588));
 
 	static constexpr RA vec_ra = vec2<u8>{0xF0, 0xF1};
 	static constexpr RGB vec_rgb = vec3<u8>{0xF0, 0xF1, 0xF2};
