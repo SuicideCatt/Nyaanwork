@@ -12,33 +12,68 @@ template<typename NA, typename A>
 	requires(!is_contains_alpha<NA> && is_contains_alpha<A>
 			 && ((is_single_color<NA> && is_single_color<A>)
 				 || (is_multi_color<NA> && is_multi_color<A>)))
+void test_naive_convert(const NA& na, const A& a)
+{
+	using ONA = std::conditional_t<is_single_color<NA>, RGB, R>;
+	using OA = std::conditional_t<is_single_color<A>, RGBA, RA>;
+
+	{
+		std::println("  {:l}, {:l}", na, a);
+		std::println("  convert to no alpha");
+		ONA from_na = na;
+		ONA from_a = a;
+		std::println("    {:l}", from_na);
+		std::println("    {:l}", from_a);
+		std::println("    convert back");
+		std::println("      {:l}", NA(from_na));
+		std::println("      {:l}", NA(from_a));
+	}
+
+	{
+		std::println("  {:l}, {:l}", na, a);
+		std::println("  convert with alpha");
+		OA from_na = na;
+		OA from_a = a;
+		std::println("    {:l}", from_na);
+		std::println("    {:l}", from_a);
+		std::println("    convert back");
+		std::println("      {:l}", A(from_na));
+		std::println("      {:l}", A(from_a));
+	}
+	std::println();
+}
+
+template<typename NA, typename A>
+	requires(!is_contains_alpha<NA> && is_contains_alpha<A>
+			 && ((is_single_color<NA> && is_single_color<A>)
+				 || (is_multi_color<NA> && is_multi_color<A>)))
 void test_convert(const NA& na, const A& a)
 {
 	using ONA = std::conditional_t<is_single_color<NA>, RGB, R>;
 	using OA = std::conditional_t<is_single_color<A>, RGBA, RA>;
 
 	{
-		std::println("{:l}, {:l}", na, a);
-		std::println("convert to no alpha");
+		std::println("  {:l}, {:l}", na, a);
+		std::println("  convert to no alpha");
 		auto from_na = Colors<ONA>::convert(na);
 		auto from_a = Colors<ONA>::convert(a);
-		std::println("  {:l}", from_na);
-		std::println("  {:l}", from_a);
-		std::println("  convert back");
-		std::println("    {:l}", Colors<NA>::convert(from_na));
-		std::println("    {:l}", Colors<NA>::convert(from_a));
+		std::println("    {:l}", from_na);
+		std::println("    {:l}", from_a);
+		std::println("    convert back");
+		std::println("      {:l}", Colors<NA>::convert(from_na));
+		std::println("      {:l}", Colors<NA>::convert(from_a));
 	}
 
 	{
-		std::println("{:l}, {:l}", na, a);
-		std::println("convert with alpha", a);
+		std::println("  {:l}, {:l}", na, a);
+		std::println("  convert with alpha");
 		auto from_na = Colors<OA>::convert(na);
 		auto from_a = Colors<OA>::convert(a);
-		std::println("  {:l}", from_na);
-		std::println("  {:l}", from_a);
-		std::println("  convert back");
-		std::println("    {:l}", Colors<A>::convert(from_na));
-		std::println("    {:l}", Colors<A>::convert(from_a));
+		std::println("    {:l}", from_na);
+		std::println("    {:l}", from_a);
+		std::println("    convert back");
+		std::println("      {:l}", Colors<A>::convert(from_na));
+		std::println("      {:l}", Colors<A>::convert(from_a));
 	}
 	std::println();
 }
@@ -269,6 +304,49 @@ int main(int argc, char** argv)
 
 #undef FMT
 
+	std::println("naive convert");
+	test_naive_convert(R(0xF0), RA(R(0xF0), 0x88));
+	test_naive_convert(RGB(0xF0F1F2), RGBA(RGB(0xF0F1F2), 0x88));
+
+	static constexpr R nc1 = RA(0xFF88);	   // 0x88
+	static constexpr R nc2 = RGB(0xFFFFFF);	   // 0xFF
+	static constexpr R nc3 = RGBA(0xFFFFFFFF); // 0xFF
+	static constexpr R nc4 = RGBA(0xFFFFFF88); // 0x88
+	static_assert(nc1 == R(0x88));
+	static_assert(nc2 == R(0xFF));
+	static_assert(nc3 == R(0xFF));
+	static_assert(nc4 == R(0x88));
+
+	static constexpr RA nc5 = R(0xFF);			// 0xFFFF
+	static constexpr RA nc6 = RGB(0xFFFFFF);	// 0xFFFF
+	static constexpr RA nc7 = RGBA(0xFFFFFFFF); // 0xFFFF
+	static constexpr RA nc8 = RGBA(0xFFFFFF88); // 0xFF88
+	static_assert(nc5 == RA(0xFFFF));
+	static_assert(nc6 == RA(0xFFFF));
+	static_assert(nc7 == RA(0xFFFF));
+	static_assert(nc8 == RA(0xFF88));
+
+	static constexpr RGB nc9 = R(0xFF);			  // 0xFFFFFF
+	static constexpr RGB nc10 = RA(0xFF88);		  // 0x888888
+	static constexpr RGB nc11 = RGBA(0xFFFFFFFF); // 0xFFFFFF
+	static constexpr RGB nc12 = RGBA(0xFFFFFF88); // 0x888888
+	static_assert(nc9 == RGB(0xFFFFFF));
+	static_assert(nc10 == RGB(0x888888));
+	static_assert(nc11 == RGB(0xFFFFFF));
+	static_assert(nc12 == RGB(0x888888));
+
+	static constexpr RGBA nc13 = R(0xFF);		   // 0xFFFFFFFF
+	static constexpr RGBA nc14 = RA(0xFF88);	   // 0xFFFFFF88
+	static constexpr RGBA nc15 = RGB(0xFFFFFF);	   // 0xFFFFFFFF
+	static constexpr RGBA nc16 = RGBA(0xFFFFFFFF); // 0xFFFFFFFF
+	static constexpr RGBA nc17 = RGBA(0xFFFFFF88); // 0xFFFFFF88
+	static_assert(nc13 == RGBA(0xFFFFFFFF));
+	static_assert(nc14 == RGBA(0xFFFFFF88));
+	static_assert(nc15 == RGBA(0xFFFFFFFF));
+	static_assert(nc16 == RGBA(0xFFFFFFFF));
+	static_assert(nc17 == RGBA(0xFFFFFF88));
+
+	std::println("convert");
 	test_convert(R(0xF0), RA(R(0xF0), 0x88));
 	test_convert(RGB(0xF0F1F2), RGBA(RGB(0xF0F1F2), 0x88));
 
@@ -289,6 +367,28 @@ int main(int argc, char** argv)
 	static_assert(c6 == RA(0x55FF));
 	static_assert(c7 == RA(0x55FF));
 	static_assert(c8 == RA(0x5588));
+
+	static constexpr auto c9 = Colors<RGB>::convert(R(0xFF));			// 0xFFFFFF
+	static constexpr auto c10 = Colors<RGB>::convert(RA(0xFF88));		// 0x888888
+	static constexpr auto c11 = Colors<RGB>::convert(RGBA(0xFFFFFFFF)); // 0xFFFFFF
+	static constexpr auto c12 = Colors<RGB>::convert(RGBA(0xFFFFFF88)); // 0x888888
+	static_assert(c9 == RGB(0xFFFFFF));
+	static_assert(c10 == RGB(0x888888));
+	static_assert(c11 == RGB(0xFFFFFF));
+	static_assert(c12 == RGB(0x888888));
+
+	static constexpr auto c13 = Colors<RGBA>::convert(R(0xFF));		  // 0xFFFFFFFF
+	static constexpr auto c14 = Colors<RGBA>::convert(RA(0xFF88));	  // 0xFFFFFF88
+	static constexpr auto c15 = Colors<RGBA>::convert(RGB(0xFFFFFF)); // 0xFFFFFFFF
+	static constexpr auto c16
+		= Colors<RGBA>::convert(RGBA(0xFFFFFFFF)); // 0xFFFFFFFF
+	static constexpr auto c17
+		= Colors<RGBA>::convert(RGBA(0xFFFFFF88)); // 0xFFFFFF88
+	static_assert(c13 == RGBA(0xFFFFFFFF));
+	static_assert(c14 == RGBA(0xFFFFFF88));
+	static_assert(c15 == RGBA(0xFFFFFFFF));
+	static_assert(c16 == RGBA(0xFFFFFFFF));
+	static_assert(c17 == RGBA(0xFFFFFF88));
 
 	static constexpr RA vec_ra = vec2<u8>{0xF0, 0xF1};
 	static constexpr RGB vec_rgb = vec3<u8>{0xF0, 0xF1, 0xF2};
