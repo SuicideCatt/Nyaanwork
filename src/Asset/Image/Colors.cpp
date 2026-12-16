@@ -17,13 +17,18 @@ export namespace Nyaanwork::Asset::ITU_R
 	constexpr vec3<f64> rdefault = r2020;
 }
 
+export namespace Nyaanwork::Asset
+{
+	template<Pixels::is_pixel Pixel>
+	struct Colors;
+}
+
 namespace Nyaanwork::Asset
 {
 	template<Pixels::is_pixel Pixel>
 	struct BaseColors;
 
-	template<typename Pixel>
-		requires(Pixels::is_single_color<Pixel>)
+	template<Pixels::is_single_color Pixel>
 	struct BaseColors<Pixel>
 	{
 		static constexpr vec3<f64> convert_weights = ITU_R::rdefault;
@@ -35,10 +40,20 @@ namespace Nyaanwork::Asset
 		static constexpr Pixel light_gray = Pixels::R(0xD3);
 
 		static constexpr Pixel null = Pixel(0);
+
+		template<typename Input, typename Output,
+				 typename OutputVT = std::iterator_traits<Output>::value_type>
+			requires(std::same_as<OutputVT, Pixel>)
+		constexpr static void convert(const Input i_begin, const Input i_end,
+									  Output o_begin,
+									  vec3<f64> weights = convert_weights) noexcept
+		{
+			for (auto itr = i_begin; itr != i_end; ++itr)
+				*(o_begin++) = Colors<Pixel>::convert(*itr, weights);
+		}
 	};
 
-	template<typename Pixel>
-		requires(Pixels::is_multi_color<Pixel>)
+	template<Pixels::is_multi_color Pixel>
 	struct BaseColors<Pixel>
 	{
 		static constexpr vec3<f64> convert_weights = ITU_R::rdefault;
@@ -95,22 +110,17 @@ namespace Nyaanwork::Asset
 
 export namespace Nyaanwork::Asset
 {
-	template<Pixels::is_pixel Pixel>
-	struct Colors;
-
 	template<>
 	struct Colors<Pixels::R> : BaseColors<Pixels::R>
 	{
 		using Pixel = Pixels::R;
 
-		template<Pixels::is_pixel _Pixel>
-			requires(Pixels::is_single_color<_Pixel>)
+		template<Pixels::is_single_color _Pixel>
 		constexpr static Pixel convert(_Pixel pixel,
 									   vec3<f64> weights = convert_weights) noexcept
 		{ return pixel; }
 
-		template<Pixels::is_pixel _Pixel>
-			requires(!Pixels::is_single_color<_Pixel>)
+		template<Pixels::is_multi_color _Pixel>
 		constexpr static Pixel convert(_Pixel pixel,
 									   vec3<f64> weights = convert_weights) noexcept
 		{
@@ -119,16 +129,7 @@ export namespace Nyaanwork::Asset
 			return static_cast<u8>((r + g + b) / 3_f64);
 		}
 
-		template<typename Input, typename Output,
-				 typename OutputVT = std::iterator_traits<Output>::value_type>
-			requires(std::same_as<OutputVT, Pixel>)
-		constexpr static void convert(const Input i_begin, const Input i_end,
-									  Output o_begin,
-									  vec3<f64> weights = convert_weights) noexcept
-		{
-			for (auto itr = i_begin; itr != i_end; ++itr)
-				*(o_begin++) = convert(*itr, weights);
-		}
+		using BaseColors::convert;
 	};
 
 	template<>
@@ -136,14 +137,12 @@ export namespace Nyaanwork::Asset
 	{
 		using Pixel = Pixels::RA;
 
-		template<Pixels::is_pixel _Pixel>
-			requires(Pixels::is_single_color<_Pixel>)
+		template<Pixels::is_single_color _Pixel>
 		constexpr static Pixel convert(_Pixel pixel,
 									   vec3<f64> weights = convert_weights) noexcept
 		{ return pixel; }
 
-		template<Pixels::is_pixel _Pixel>
-			requires(!Pixels::is_single_color<_Pixel>)
+		template<Pixels::is_multi_color _Pixel>
 		constexpr static Pixel convert(_Pixel pixel,
 									   vec3<f64> weights = convert_weights) noexcept
 		{
@@ -155,16 +154,7 @@ export namespace Nyaanwork::Asset
 			};
 		}
 
-		template<typename Input, typename Output,
-				 typename OutputVT = std::iterator_traits<Output>::value_type>
-			requires(std::same_as<OutputVT, Pixel>)
-		constexpr static void convert(const Input i_begin, const Input i_end,
-									  Output o_begin,
-									  vec3<f64> weights = convert_weights) noexcept
-		{
-			for (auto itr = i_begin; itr != i_end; ++itr)
-				*(o_begin++) = convert(*itr, weights);
-		}
+		using BaseColors::convert;
 	};
 
 	template<>
