@@ -41,6 +41,11 @@ namespace Nyaanwork::Asset
 
 		static constexpr Pixel null = Pixel(0);
 
+		template<Pixels::is_single_color _Pixel>
+		constexpr static Pixel convert(_Pixel pixel,
+									   vec3<f64> weights = convert_weights) noexcept
+		{ return pixel; }
+
 		template<typename Input, typename Output,
 				 typename OutputVT = std::iterator_traits<Output>::value_type>
 			requires(std::same_as<OutputVT, Pixel>)
@@ -115,10 +120,7 @@ export namespace Nyaanwork::Asset
 	{
 		using Pixel = Pixels::R;
 
-		template<Pixels::is_single_color _Pixel>
-		constexpr static Pixel convert(_Pixel pixel,
-									   vec3<f64> weights = convert_weights) noexcept
-		{ return pixel; }
+		using BaseColors::convert;
 
 		template<Pixels::is_multi_color _Pixel>
 		constexpr static Pixel convert(_Pixel pixel,
@@ -128,8 +130,6 @@ export namespace Nyaanwork::Asset
 			auto [r, g, b] = vec3<f64>(rgb.r, rgb.g, rgb.b) * weights;
 			return static_cast<u8>((r + g + b) / 3_f64);
 		}
-
-		using BaseColors::convert;
 	};
 
 	template<>
@@ -137,10 +137,7 @@ export namespace Nyaanwork::Asset
 	{
 		using Pixel = Pixels::RA;
 
-		template<Pixels::is_single_color _Pixel>
-		constexpr static Pixel convert(_Pixel pixel,
-									   vec3<f64> weights = convert_weights) noexcept
-		{ return pixel; }
+		using BaseColors::convert;
 
 		template<Pixels::is_multi_color _Pixel>
 		constexpr static Pixel convert(_Pixel pixel,
@@ -153,8 +150,6 @@ export namespace Nyaanwork::Asset
 				rgba.a,
 			};
 		}
-
-		using BaseColors::convert;
 	};
 
 	template<>
