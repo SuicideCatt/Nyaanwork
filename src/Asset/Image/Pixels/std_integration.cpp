@@ -238,21 +238,16 @@ struct std::formatter<Pixel, Char>
 
 		if (quoted)
 		{
-			char f, s;
 			switch (type)
 			{
 			case 'h':
-				f = '#';
-				s = '\0';
+				str = std::format("#{}", std::move(str));
 				break;
 			case 'f':
 			case 'd':
-				f = '{';
-				s = '}';
+				str = std::format("{{{}}}", std::move(str));
 				break;
 			}
-
-			str = std::format("{}{}{}", f, std::move(str), s);
 		}
 
 		return std::ranges::copy(str, ctx.out()).out;
