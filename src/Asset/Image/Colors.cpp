@@ -42,14 +42,14 @@ namespace Nyaanwork::Asset
 		static constexpr Pixel null = Pixel(0);
 
 		template<Pixels::is_single_color _Pixel>
-		constexpr static Pixel convert(_Pixel pixel,
+		static constexpr Pixel convert(_Pixel pixel,
 									   vec3<f64> weights = convert_weights) noexcept
 		{ return pixel; }
 
 		template<typename Input, typename Output,
 				 typename OutputVT = std::iterator_traits<Output>::value_type>
 			requires(std::same_as<OutputVT, Pixel>)
-		constexpr static void convert(const Input i_begin, const Input i_end,
+		static constexpr void convert(const Input i_begin, const Input i_end,
 									  Output o_begin,
 									  vec3<f64> weights = convert_weights) noexcept
 		{
@@ -96,14 +96,14 @@ namespace Nyaanwork::Asset
 		static constexpr Pixel null = Pixel(0);
 
 		template<Pixels::is_pixel _Pixel>
-		constexpr static Pixel convert(_Pixel pixel,
+		static constexpr Pixel convert(_Pixel pixel,
 									   vec3<f64> weights = convert_weights) noexcept
 		{ return pixel; }
 
 		template<typename Input, typename Output,
 				 typename OutputVT = std::iterator_traits<Output>::value_type>
 			requires(std::same_as<OutputVT, Pixel>)
-		constexpr static void convert(const Input i_begin, const Input i_end,
+		static constexpr void convert(const Input i_begin, const Input i_end,
 									  Output o_begin,
 									  vec3<f64> weights = convert_weights) noexcept
 		{
@@ -123,7 +123,7 @@ export namespace Nyaanwork::Asset
 		using BaseColors::convert;
 
 		template<Pixels::is_multi_color _Pixel>
-		constexpr static Pixel convert(_Pixel pixel,
+		static constexpr Pixel convert(_Pixel pixel,
 									   vec3<f64> weights = convert_weights) noexcept
 		{
 			const Pixels::RGB& rgb = pixel;
@@ -140,7 +140,7 @@ export namespace Nyaanwork::Asset
 		using BaseColors::convert;
 
 		template<Pixels::is_multi_color _Pixel>
-		constexpr static Pixel convert(_Pixel pixel,
+		static constexpr Pixel convert(_Pixel pixel,
 									   vec3<f64> weights = convert_weights) noexcept
 		{
 			const Pixels::RGBA& rgba = pixel;

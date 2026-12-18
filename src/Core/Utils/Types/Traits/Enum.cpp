@@ -27,10 +27,10 @@ export namespace Nyaanwork::Utils
 		using Type = _Type;
 		using MaskType = std::underlying_type_t<_Type>;
 
-		constexpr static MaskType cast(Type e) noexcept
+		static constexpr MaskType cast(Type e) noexcept
 		{ return static_cast<MaskType>(e); }
 
-		constexpr static Type cast(MaskType e) noexcept
+		static constexpr Type cast(MaskType e) noexcept
 		{ return static_cast<Type>(e); }
 
 		static MaskType* cast_ptr(Type* e) noexcept
