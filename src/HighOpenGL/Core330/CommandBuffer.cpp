@@ -1,10 +1,12 @@
 module;
 
 #include <Core/Defines.hpp>
+#include <Nyaanwork/Asset.hpp>
 
 #include <OpenGL/Core330/gl.h>
 
 #include <unordered_map>
+#include <variant>
 
 export module Nyaanwork.HighOpenGL.Core330:CommandBuffer;
 import :Checks;
@@ -15,12 +17,15 @@ import :Shader;
 import :Texture2D;
 import :UniformBuffer;
 
-import Nyaanwork.Asset.Image;
 import Nyaanwork.Core.Types;
 import Nyaanwork.Core.Utils.Flags;
 import Nyaanwork.HighOpenGL.Exception;
 import Nyaanwork.WindowSystem.Backends.Base;
 import Nyaanwork.WindowSystem.OpenGL;
+
+#ifdef NYAANWORK_ASSET_IMAGE
+import Nyaanwork.Asset.Image;
+#endif
 
 namespace Nyaanwork
 {
@@ -85,7 +90,12 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 			Opt<Utils::Flags<Flags>> flags = nullopt;
 
-			Opt<Asset::Pixels::RGBA> color = nullopt;
+#ifdef NYAANWORK_ASSET_IMAGE
+			std::variant<NullOpt, vec4<u8>, vec4<GLfloat>, Asset::Pixels::RGBA> color
+				= nullopt;
+#else
+			std::variant<NullOpt, vec4<u8>, vec4<GLfloat>> color = nullopt;
+#endif
 			Opt<GLclampd> depth = nullopt;
 			Opt<GLint> stencil = nullopt;
 		};
@@ -116,11 +126,29 @@ export namespace Nyaanwork::HighOpenGL::Core330
 					m_clear.flags |= GL_STENCIL_BUFFER_BIT;
 			}
 
-			if (clear.color && *clear.color != m_clear.config.color)
+			Opt<vec4<GLfloat>> color;
+			switch (clear.color.index())
 			{
-				m_clear.config.color = *clear.color;
-				auto [r, g, b, a]
-					= static_cast<vec4<GLclampf>>(m_clear.config.color);
+			case 1:
+				color = vec4<GLfloat>(std::get<1>(clear.color)) / 255.f;
+				break;
+			case 2:
+				color = std::get<2>(clear.color);
+				break;
+
+#ifdef NYAANWORK_ASSET_IMAGE
+			case 3:
+				color = static_cast<vec4<GLfloat>>(std::get<3>(clear.color));
+				break;
+#endif
+
+			default:
+				break;
+			}
+
+			if (color && *color != m_clear.config.color)
+			{
+				const auto& [r, g, b, a] = m_clear.config.color = *color;
 				gl.ClearColor(r, g, b, a);
 			}
 
@@ -379,15 +407,19 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		Shader::Program* operator->() noexcept(!is_debug)
 		{ return m_shader.program.ptr(); }
 
-		void blend_constant(Asset::Pixels::RGBA color)
+		void blend_constant(vec4<GLfloat> color)
 		{
 			if (color != m_blend_constant)
 			{
-				auto [r, g, b, a]
-					= static_cast<vec4<GLfloat>>(m_blend_constant = color);
+				const auto& [r, g, b, a] = m_blend_constant = color;
 				m_gl->BlendColor(r, g, b, a);
 			}
 		}
+
+#ifdef NYAANWORK_ASSET_IMAGE
+		void blend_constant(Asset::Pixels::RGBA color)
+		{ blend_constant(static_cast<vec4<GLfloat>>(color)); }
+#endif
 
 		void stencil_mask(Flags<StencilFace> faces, u8 mask)
 		{
@@ -721,7 +753,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			GLbitfield flags = 0;
 			struct
 			{
-				Asset::Pixels::RGBA color = Asset::Colors<Asset::Pixels::RGBA>::null;
+				vec4<GLfloat> color = {0.f, 0.f, 0.f, 0.f};
 				GLint stencil = 0;
 				GLclampd depth = 1.0;
 			} config;
@@ -733,8 +765,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			WindowSystem::Backends::Base::Window::Resolution resolution = {0, 0};
 		} m_viewport;
 
-		Asset::Pixels::RGBA m_blend_constant
-			= Asset::Colors<Asset::Pixels::RGBA>::null;
+		vec4<GLfloat> m_blend_constant = {0.f, 0.f, 0.f, 0.f};
 		GLuint m_framebuffer = 0;
 
 		struct

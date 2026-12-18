@@ -33,7 +33,8 @@ nyaanwork_add_module_with_config(ImGUI NYAANWORK_IMGUI
 								 DEPENDS Core WindowSystem
 								 BINARY imgui)
 nyaanwork_add_module_with_config(HighOpenGL NYAANWORK_HIGH_OPENGL
-								 DEPENDS Core Asset WindowSystem
+								 DEPENDS Core WindowSystem
+								 OPTIONAL Asset
 								 BINARY glad_core330)
 
 include(cmake/scan.cmake)

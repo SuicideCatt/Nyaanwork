@@ -24,7 +24,7 @@ Alt: **HOGL**
 ## Depends
 ### Nyaanwork modules
 - Core
-- Asset (``Nyaanwork.Asset.Image``)
+- Asset *optional(``Nyaanwork.Asset.Image``)*
 - WindowSystem
   (``Nyaanwork.WindowSystem.OpenGL``, ``Nyaanwork.WindowSystem.Backends.Base``)
 

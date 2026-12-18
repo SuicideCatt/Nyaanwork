@@ -11,7 +11,6 @@ export module Nyaanwork.HighOpenGL.Core330:Framebuffer;
 import :Context;
 import :Texture2D;
 
-import Nyaanwork.Asset.Image;
 import Nyaanwork.Core.Types;
 import Nyaanwork.Core.Utils.Ptr;
 import Nyaanwork.HighOpenGL.Exception;

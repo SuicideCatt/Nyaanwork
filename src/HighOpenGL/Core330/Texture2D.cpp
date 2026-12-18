@@ -1,6 +1,7 @@
 module;
 
 #include <Core/Defines.hpp>
+#include <Nyaanwork/Asset.hpp>
 #include <Nyaanwork/HighOpenGL.hpp>
 
 #include <OpenGL/Core330/gl.h>
@@ -14,10 +15,13 @@ export module Nyaanwork.HighOpenGL.Core330:Texture2D;
 import :Checks;
 import :Context;
 
-import Nyaanwork.Asset.Image;
 import Nyaanwork.Core.Types;
 import Nyaanwork.Core.Utils.Ptr;
 import Nyaanwork.HighOpenGL.Exception;
+
+#ifdef NYAANWORK_ASSET_IMAGE
+import Nyaanwork.Asset.Image;
+#endif
 
 export namespace Nyaanwork::HighOpenGL::Core330
 {
@@ -117,28 +121,71 @@ namespace Nyaanwork::HighOpenGL::Core330
 		return {get(wrap.x), get(wrap.y)};
 	}
 
-	template<typename Vec>
-		requires(std::same_as<Vec, vec2<f32>> || std::same_as<Vec, vec3<f32>>
-				 || std::same_as<Vec, vec4<f32>>)
-	constexpr PairOf<GLenum> to_gl()
+	template<typename T>
+	struct GetChannelType
 	{
-		static constexpr std::array formats
-			= {PairOf<GLenum>(GL_RG32F, GL_RG), PairOf<GLenum>(GL_RGB32F, GL_RGB),
-			   PairOf<GLenum>(GL_RGBA32F, GL_RGBA)};
-		return formats[Vec::length() - 2];
+		using Type = T;
+	};
+
+	template<auto l, typename T>
+	struct GetChannelType<vec<l, T>> : GetChannelType<T>
+	{};
+
+	template<typename T>
+	static constexpr GLenum to_gl_type_id()
+	{
+		if constexpr (std::same_as<T, f32>)
+			return GL_FLOAT;
+		else if constexpr (std::same_as<T, u8>)
+			return GL_UNSIGNED_BYTE;
+		else
+			static_assert(false, "type not supported");
 	}
 
 	template<typename T>
-		requires(std::same_as<T, f32>)
-	constexpr PairOf<GLenum> to_gl()
-	{ return {GL_R32F, GL_RED}; }
+		requires(std::same_as<T, f32> || std::same_as<T, vec2<f32>>
+				 || std::same_as<T, vec3<f32>> || std::same_as<T, vec4<f32>>)
+	static constexpr PairOf<GLenum> to_gl()
+	{
+		if constexpr (std::same_as<T, f32>)
+		{
+			return {GL_R32F, GL_RED};
+		}
+		else
+		{
+			static constexpr std::array formats = {
+				PairOf<GLenum>(GL_RG32F, GL_RG), PairOf<GLenum>(GL_RGB32F, GL_RGB),
+				PairOf<GLenum>(GL_RGBA32F, GL_RGBA)};
+			return formats[T::length() - 2];
+		}
+	}
 
+	template<typename T>
+		requires(std::same_as<T, u8> || std::same_as<T, vec2<u8>>
+				 || std::same_as<T, vec3<u8>> || std::same_as<T, vec4<u8>>)
+	static constexpr PairOf<GLenum> to_gl()
+	{
+		if constexpr (std::same_as<T, u8>)
+		{
+			return {GL_RED, GL_RED};
+		}
+		else
+		{
+			static constexpr std::array formats
+				= {PairOf<GLenum>(GL_RG, GL_RG), PairOf<GLenum>(GL_RGB, GL_RGB),
+				   PairOf<GLenum>(GL_RGBA, GL_RGBA)};
+			return formats[T::length() - 2];
+		}
+	}
+
+#ifdef NYAANWORK_ASSET_IMAGE
 	template<Asset::Pixels::is_pixel Pixel>
 	constexpr GLenum to_gl()
 	{
 		static constexpr std::array formats = {GL_RED, GL_RG, GL_RGB, GL_RGBA};
 		return formats[static_cast<u8>(Pixel::channels)];
 	}
+#endif
 
 	class Texture2D_Impl
 	{
@@ -375,6 +422,9 @@ export namespace Nyaanwork::HighOpenGL::Core330
 	class Texture2D<DepthStencil> final : private Texture2D_Impl
 	{
 	public:
+		using Type = DepthStencil;
+		using ChannelType = Pair<f32, u8>;
+
 		using Info = Texture2D_Impl::Info;
 
 		Texture2D() = default;
@@ -437,9 +487,9 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 		template<bool bind = true, bool unbind = true>
-		Asset::Image<Asset::Pixels::R> read_stencil() noexcept(!is_debug)
+		std::vector<u8> read_stencil() noexcept(!is_debug)
 		{
-			Asset::Image<Asset::Pixels::R> image(p_resolution);
+			std::vector<u8> image(p_resolution.x * p_resolution.y);
 
 			Texture2D_Impl::read<bind, unbind>(GL_STENCIL_INDEX, GL_UNSIGNED_BYTE,
 											   image.data());
@@ -448,14 +498,21 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 	};
 
-	// HDR
-	template<typename Type>
-		requires(std::same_as<Type, f32> || std::same_as<Type, vec2<f32>>
-				 || std::same_as<Type, vec3<f32>> || std::same_as<Type, vec4<f32>>)
-	class Texture2D<Type> final : private Texture2D_Impl
+	template<typename _Type>
+		requires((std::same_as<_Type, u8> || std::same_as<_Type, vec2<u8>>
+				  || std::same_as<_Type, vec3<u8>> || std::same_as<_Type, vec4<u8>>)
+				 || (std::same_as<_Type, f32> || std::same_as<_Type, vec2<f32>>
+					 || std::same_as<_Type, vec3<f32>>
+					 || std::same_as<_Type, vec4<f32>>))
+	class Texture2D<_Type> final : private Texture2D_Impl
 	{
+	public:
+		using Type = _Type;
+		using ChannelType = GetChannelType<_Type>::Type;
+
 	private:
-		static constexpr PairOf<GLenum> format = to_gl<Type>();
+		static constexpr PairOf<GLenum> format = to_gl<_Type>();
+		static constexpr GLenum channel_type = to_gl_type_id<ChannelType>();
 
 	public:
 		using Info = Texture2D_Impl::Info;
@@ -463,13 +520,13 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		Texture2D() = default;
 
 		Texture2D(PtrContainer<Context> context, const Info& info,
-				  vec2<u16> resolution, std::span<f32 const> memory)
+				  vec2<u16> resolution, std::span<_Type const> memory)
 			: Texture2D_Impl(context, info, {
 					.resolution = resolution,
 					.format = format.first,
 					.memory = {
 						.format = format.second,
-						.type = GL_FLOAT,
+						.type = channel_type,
 						.data = memory.data(),
 					},
 				})
@@ -493,14 +550,14 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 		template<bool bind = true, bool unbind = true>
 		void update(vec2<u16> resolution,
-					std::span<f32 const> memory) noexcept(!is_debug)
+					std::span<_Type const> memory) noexcept(!is_debug)
 		{
 			Texture2D_Impl::update<bind, unbind>({
 				.resolution = resolution,
 				.format = format.first,
 				.memory = {
 					.format = format.second,
-					.type = GL_FLOAT,
+					.type = channel_type,
 					.data = memory.data(),
 				},
 			});
@@ -509,25 +566,35 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		using Texture2D_Impl::bind;
 
 		template<bool bind = true, bool unbind = true>
-		std::vector<Type> read() noexcept(!is_debug)
+		std::vector<_Type> read() noexcept(!is_debug)
 		{
-			std::vector<Type> image(p_resolution.x * p_resolution.y);
+			std::vector<_Type> image(p_resolution.x * p_resolution.y);
 
-			Texture2D_Impl::read<bind, unbind>(format.second, GL_FLOAT,
+			Texture2D_Impl::read<bind, unbind>(format.second, channel_type,
 											   image.data());
 
 			return image;
 		}
 	};
 
+	template class Texture2D<u8>;
+	template class Texture2D<vec2<u8>>;
+	template class Texture2D<vec3<u8>>;
+	template class Texture2D<vec4<u8>>;
+
 	template class Texture2D<f32>;
 	template class Texture2D<vec2<f32>>;
 	template class Texture2D<vec3<f32>>;
 	template class Texture2D<vec4<f32>>;
 
+#ifdef NYAANWORK_ASSET_IMAGE
 	template<Asset::Pixels::is_pixel Pixel>
 	class Texture2D<Pixel> final : private Texture2D_Impl
 	{
+	public:
+		using Type = Pixel;
+		using ChannelType = u8;
+
 	private:
 		static constexpr auto format = to_gl<Pixel>();
 
@@ -607,4 +674,5 @@ export namespace Nyaanwork::HighOpenGL::Core330
 	template class Texture2D<Asset::Pixels::RA>;
 	template class Texture2D<Asset::Pixels::RGB>;
 	template class Texture2D<Asset::Pixels::RGBA>;
+#endif
 }
