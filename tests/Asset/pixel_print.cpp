@@ -1,3 +1,5 @@
+#include <Nyaanwork/Asset.hpp>
+
 #include <iostream>
 #include <print>
 
@@ -308,38 +310,38 @@ int main(int argc, char** argv)
 	test_naive_convert(R(0xF0), RA(R(0xF0), 0x88));
 	test_naive_convert(RGB(0xF0F1F2), RGBA(RGB(0xF0F1F2), 0x88));
 
-	static constexpr R nc1 = RA(0xFF88);	   // 0x88
-	static constexpr R nc2 = RGB(0xFFFFFF);	   // 0xFF
-	static constexpr R nc3 = RGBA(0xFFFFFFFF); // 0xFF
-	static constexpr R nc4 = RGBA(0xFFFFFF88); // 0x88
+	static constexpr R nc1 = RA(0xFF88);
+	static constexpr R nc2 = RGB(0xFFFFFF);
+	static constexpr R nc3 = RGBA(0xFFFFFFFF);
+	static constexpr R nc4 = RGBA(0xFFFFFF88);
 	static_assert(nc1 == R(0x88));
 	static_assert(nc2 == R(0xFF));
 	static_assert(nc3 == R(0xFF));
 	static_assert(nc4 == R(0x88));
 
-	static constexpr RA nc5 = R(0xFF);			// 0xFFFF
-	static constexpr RA nc6 = RGB(0xFFFFFF);	// 0xFFFF
-	static constexpr RA nc7 = RGBA(0xFFFFFFFF); // 0xFFFF
-	static constexpr RA nc8 = RGBA(0xFFFFFF88); // 0xFF88
+	static constexpr RA nc5 = R(0xFF);
+	static constexpr RA nc6 = RGB(0xFFFFFF);
+	static constexpr RA nc7 = RGBA(0xFFFFFFFF);
+	static constexpr RA nc8 = RGBA(0xFFFFFF88);
 	static_assert(nc5 == RA(0xFFFF));
 	static_assert(nc6 == RA(0xFFFF));
 	static_assert(nc7 == RA(0xFFFF));
 	static_assert(nc8 == RA(0xFF88));
 
-	static constexpr RGB nc9 = R(0xFF);			  // 0xFFFFFF
-	static constexpr RGB nc10 = RA(0xFF88);		  // 0x888888
-	static constexpr RGB nc11 = RGBA(0xFFFFFFFF); // 0xFFFFFF
-	static constexpr RGB nc12 = RGBA(0xFFFFFF88); // 0x888888
+	static constexpr RGB nc9 = R(0xFF);
+	static constexpr RGB nc10 = RA(0xFF88);
+	static constexpr RGB nc11 = RGBA(0xFFFFFFFF);
+	static constexpr RGB nc12 = RGBA(0xFFFFFF88);
 	static_assert(nc9 == RGB(0xFFFFFF));
 	static_assert(nc10 == RGB(0x888888));
 	static_assert(nc11 == RGB(0xFFFFFF));
 	static_assert(nc12 == RGB(0x888888));
 
-	static constexpr RGBA nc13 = R(0xFF);		   // 0xFFFFFFFF
-	static constexpr RGBA nc14 = RA(0xFF88);	   // 0xFFFFFF88
-	static constexpr RGBA nc15 = RGB(0xFFFFFF);	   // 0xFFFFFFFF
-	static constexpr RGBA nc16 = RGBA(0xFFFFFFFF); // 0xFFFFFFFF
-	static constexpr RGBA nc17 = RGBA(0xFFFFFF88); // 0xFFFFFF88
+	static constexpr RGBA nc13 = R(0xFF);
+	static constexpr RGBA nc14 = RA(0xFF88);
+	static constexpr RGBA nc15 = RGB(0xFFFFFF);
+	static constexpr RGBA nc16 = RGBA(0xFFFFFFFF);
+	static constexpr RGBA nc17 = RGBA(0xFFFFFF88);
 	static_assert(nc13 == RGBA(0xFFFFFFFF));
 	static_assert(nc14 == RGBA(0xFFFFFF88));
 	static_assert(nc15 == RGBA(0xFFFFFFFF));
@@ -350,40 +352,73 @@ int main(int argc, char** argv)
 	test_convert(R(0xF0), RA(R(0xF0), 0x88));
 	test_convert(RGB(0xF0F1F2), RGBA(RGB(0xF0F1F2), 0x88));
 
-	static constexpr auto c1 = Colors<R>::convert(RA(0xFF88));		 // 0x88
-	static constexpr auto c2 = Colors<R>::convert(RGB(0xFFFFFF));	 // 0x55
-	static constexpr auto c3 = Colors<R>::convert(RGBA(0xFFFFFFFF)); // 0x55
-	static constexpr auto c4 = Colors<R>::convert(RGBA(0xFFFFFF88)); // 0x2D
+	auto rgb_to_r = [](RGB rgb, vec3<f64> weights = ITU_R::rdefault) -> R
+	{
+		auto [r, g, b] = vec3<f64>(rgb.r, rgb.g, rgb.b) * weights;
+		return static_cast<u8>((r + g + b) / 3_f64);
+	};
+
+	auto rgba_to_r = [](RGBA rgba) -> R
+	{
+		f64 a = rgba.a / 255_f64;
+
+		rgba.r *= a;
+		rgba.g *= a;
+		rgba.b *= a;
+
+		auto [r, g, b] = vec3<f64>(rgba.r, rgba.g, rgba.b) * ITU_R::rdefault;
+		return static_cast<u8>((r + g + b) / 3_f64);
+	};
+
+	auto rgba_to_ra = [rgb_to_r](RGBA rgba)
+	{
+		return RA(rgb_to_r(RGB(rgba.r, rgba.g, rgba.b)), rgba.a);
+	};
+
+	static constexpr auto c1 = Colors<R>::convert(RA(0xFF88));
+	static constexpr auto c2 = Colors<R>::convert(RGB(0xFFFFFF));
+	static constexpr auto c3 = Colors<R>::convert(RGBA(0xFFFFFFFF));
+	static constexpr auto c4 = Colors<R>::convert(RGBA(0xFFFFFF88));
 	static_assert(c1 == R(0x88));
-	static_assert(c2 == R(0x55));
-	static_assert(c3 == R(0x55));
-	static_assert(c4 == R(0x2D));
+	static_assert(c2 == R(rgb_to_r(0xFFFFFF)));
+	static_assert(c3 == R(rgb_to_r(0xFFFFFF)));
+	static_assert(c4 == R(rgba_to_r(0xFFFFFF88)));
 
-	static constexpr auto c5 = Colors<RA>::convert(R(0xFF));		  // 0xFFFF
-	static constexpr auto c6 = Colors<RA>::convert(RGB(0xFFFFFF));	  // 0x55FF
-	static constexpr auto c7 = Colors<RA>::convert(RGBA(0xFFFFFFFF)); // 0x55FF
-	static constexpr auto c8 = Colors<RA>::convert(RGBA(0xFFFFFF88)); // 0x5588
+#define CHECK(hex, itu_r) \
+	static_assert(Colors<R>::convert(RGB(hex), ITU_R::itu_r) == rgb_to_r(RGB(hex), ITU_R::itu_r))
+
+	CHECK(0xFFFFFF, r2020);
+	CHECK(0xFFFFFF, r709);
+	CHECK(0xFFFFFF, r601);
+	CHECK(0xFFFFFF, none);
+
+#undef CHECK
+
+	static constexpr auto c5 = Colors<RA>::convert(R(0xFF));
+	static constexpr auto c6 = Colors<RA>::convert(RGB(0xFFFFFF));
+	static constexpr auto c7 = Colors<RA>::convert(RGBA(0xFFFFFFFF));
+	static constexpr auto c8 = Colors<RA>::convert(RGBA(0xFFFFFF88));
 	static_assert(c5 == RA(0xFFFF));
-	static_assert(c6 == RA(0x55FF));
-	static_assert(c7 == RA(0x55FF));
-	static_assert(c8 == RA(0x5588));
+	static_assert(c6 == RA(rgb_to_r(0xFFFFFF)));
+	static_assert(c7 == RA(rgb_to_r(0xFFFFFF)));
+	static_assert(c8 == RA(rgba_to_ra(0xFFFFFF88)));
 
-	static constexpr auto c9 = Colors<RGB>::convert(R(0xFF));			// 0xFFFFFF
-	static constexpr auto c10 = Colors<RGB>::convert(RA(0xFF88));		// 0x888888
-	static constexpr auto c11 = Colors<RGB>::convert(RGBA(0xFFFFFFFF)); // 0xFFFFFF
-	static constexpr auto c12 = Colors<RGB>::convert(RGBA(0xFFFFFF88)); // 0x888888
+	static constexpr auto c9 = Colors<RGB>::convert(R(0xFF));
+	static constexpr auto c10 = Colors<RGB>::convert(RA(0xFF88));
+	static constexpr auto c11 = Colors<RGB>::convert(RGBA(0xFFFFFFFF));
+	static constexpr auto c12 = Colors<RGB>::convert(RGBA(0xFFFFFF88));
 	static_assert(c9 == RGB(0xFFFFFF));
 	static_assert(c10 == RGB(0x888888));
 	static_assert(c11 == RGB(0xFFFFFF));
 	static_assert(c12 == RGB(0x888888));
 
-	static constexpr auto c13 = Colors<RGBA>::convert(R(0xFF));		  // 0xFFFFFFFF
-	static constexpr auto c14 = Colors<RGBA>::convert(RA(0xFF88));	  // 0xFFFFFF88
-	static constexpr auto c15 = Colors<RGBA>::convert(RGB(0xFFFFFF)); // 0xFFFFFFFF
+	static constexpr auto c13 = Colors<RGBA>::convert(R(0xFF));
+	static constexpr auto c14 = Colors<RGBA>::convert(RA(0xFF88));
+	static constexpr auto c15 = Colors<RGBA>::convert(RGB(0xFFFFFF));
 	static constexpr auto c16
-		= Colors<RGBA>::convert(RGBA(0xFFFFFFFF)); // 0xFFFFFFFF
+		= Colors<RGBA>::convert(RGBA(0xFFFFFFFF));
 	static constexpr auto c17
-		= Colors<RGBA>::convert(RGBA(0xFFFFFF88)); // 0xFFFFFF88
+		= Colors<RGBA>::convert(RGBA(0xFFFFFF88));
 	static_assert(c13 == RGBA(0xFFFFFFFF));
 	static_assert(c14 == RGBA(0xFFFFFF88));
 	static_assert(c15 == RGBA(0xFFFFFFFF));

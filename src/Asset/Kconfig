@@ -7,6 +7,21 @@ config NYAANWORK_ASSET_IMAGE
 	default y
 	depends on NYAANWORK_ASSET
 
+choice NYAANWORK_ASSET_IMAGE_ITU_R
+	prompt "Default ITU recommendation"
+	default NYAANWORK_ASSET_IMAGE_ITU_R_r2020
+	depends on NYAANWORK_ASSET_IMAGE
+
+	config NYAANWORK_ASSET_IMAGE_ITU_R_none
+		bool "none"
+	config NYAANWORK_ASSET_IMAGE_ITU_R_r601
+		bool "601"
+	config NYAANWORK_ASSET_IMAGE_ITU_R_r709
+		bool "709"
+	config NYAANWORK_ASSET_IMAGE_ITU_R_r2020
+		bool "2020"
+endchoice
+
 config NYAANWORK_ASSET_TILE
 	bool "TileView, Tile, TileSet"
 	default y

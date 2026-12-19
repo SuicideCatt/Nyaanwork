@@ -1,5 +1,7 @@
 module;
 
+#include <Nyaanwork/Asset.hpp>
+
 #include <concepts>
 #include <iterator>
 
@@ -10,11 +12,13 @@ import Nyaanwork.Core.Types;
 
 export namespace Nyaanwork::Asset::ITU_R
 {
+	constexpr vec3<f64> none = {1.0, 1.0, 1.0};
+
 	constexpr vec3<f64> r601 = {0.299, 0.587, 0.114};
 	constexpr vec3<f64> r709 = {0.2126, 0.7152, 0.0722};
 	constexpr vec3<f64> r2020 = {0.2627, 0.678, 0.0593};
 
-	constexpr vec3<f64> rdefault = r2020;
+	constexpr vec3<f64> rdefault = NYAANWORK_ASSET_IMAGE_ITU_R;
 }
 
 export namespace Nyaanwork::Asset
