@@ -1,3 +1,5 @@
+#include <Nyaanwork/Input.hpp>
+
 #include <chrono>
 #include <print>
 #include <thread>
@@ -43,21 +45,31 @@ int main(int argc, char** argv)
 		using P2D = Axis2D::Param;
 
 		hli->action_add("test", Action(Key::l));
+#if NYAANWORK_INPUT_COMBINATIONS_COUNT > 1
 		hli->action_slot("test", 1, Action(Button::left));
+#endif
 
 		hli->axis_add<vec2<f32>>("test");
 
+#if NYAANWORK_INPUT_COMBINATION_SIZE >= 4
 		auto s0 = Axis2D(P2D(Key::w, {0.f, 1.f}), P2D(Key::s, {0.f, -1.f}),
 						 P2D(Key::a, {-1.f, 0.f}), P2D(Key::d, {1.f, 0.f}));
+		hli->axis_slot("test", 0, s0);
+
+	#if NYAANWORK_INPUT_COMBINATIONS_COUNT > 1
 		auto s1 = Axis2D(P2D(Key::up, {0.f, 1.f}), P2D(Key::down, {0.f, -1.f}),
 						 P2D(Key::left, {-1.f, 0.f}), P2D(Key::right, {1.f, 0.f}));
-
-		hli->axis_slot("test", 0, s0);
 		hli->axis_slot("test", 1, s1);
+	#endif
+#endif
 
 		hli->axis_add<f32>("zoom",
-						   Axis1D(P1D(Key::equals, 1.f), P1D(Key::minus, -1.f)),
-						   Axis1D(P1D(Key::num_0, 5.f), P1D(Key::num_9, -5.f)));
+						   Axis1D(P1D(Key::equals, 1.f), P1D(Key::minus, -1.f))
+#if NYAANWORK_INPUT_COMBINATIONS_COUNT > 1
+							   ,
+						   Axis1D(P1D(Key::num_0, 5.f), P1D(Key::num_9, -5.f))
+#endif
+		);
 
 		hli->axis_add<vec2<f32>>(
 			"mouse", Axis2D(P2D(Mouse::x, {1.f, 0.f}), P2D(Mouse::y, {0.f, -1.f})));

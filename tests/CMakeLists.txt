@@ -64,14 +64,26 @@ if (CONFIG_NYAANWORK_TESTS_HIGH_OPENGL AND CONFIG_NYAANWORK_HIGH_OPENGL_CORE330)
 	if (CONFIG_NYAANWORK_ASSET_IMAGE)
 		nyaanwork_add_texec(HighOpenGL/Core330 triangle)
 		nyaanwork_add_texec(HighOpenGL/Core330 multi_mesh)
-		nyaanwork_add_texec(HighOpenGL/Core330 texture)
-		nyaanwork_add_texec(HighOpenGL/Core330 framebuffer)
-		nyaanwork_add_texec(HighOpenGL/Core330 uniform_buffer_multi_mesh)
-		nyaanwork_add_texec(HighOpenGL/Core330 nyaanwork_logo)
-		nyaanwork_add_texec(HighOpenGL/Core330 cube)
-		nyaanwork_add_texec(HighOpenGL/Core330 cube_blend)
-		nyaanwork_add_texec(HighOpenGL/Core330 cube_stencil)
+
+		if (CONFIG_NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS OR
+			NYAANWORK_HIGH_OPENGL_CORE330_TEXTURE_SIZE GREATER_EQUAL 4)
+			nyaanwork_add_texec(HighOpenGL/Core330 texture)
+			nyaanwork_add_texec(HighOpenGL/Core330 framebuffer)
+		endif()
+
+		if (CONFIG_NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS OR
+			CONFIG_NYAANWORK_HIGH_OPENGL_CORE330_UNIFORM_BLOCK_SIZE GREATER_EQUAL 128)
+			nyaanwork_add_texec(HighOpenGL/Core330 uniform_buffer_multi_mesh)
+			nyaanwork_add_texec(HighOpenGL/Core330 nyaanwork_logo)
+			nyaanwork_add_texec(HighOpenGL/Core330 cube)
+			nyaanwork_add_texec(HighOpenGL/Core330 cube_blend)
+			nyaanwork_add_texec(HighOpenGL/Core330 cube_stencil)
+		endif()
+
 	endif()
 
-	nyaanwork_add_texec(HighOpenGL/Core330 texture_no_asset)
+	if (CONFIG_NYAANWORK_HIGH_OPENGL_CORE330_DYNAMIC_LIMITS OR
+		NYAANWORK_HIGH_OPENGL_CORE330_TEXTURE_SIZE GREATER_EQUAL 4)
+		nyaanwork_add_texec(HighOpenGL/Core330 texture_no_asset)
+	endif()
 endif()
