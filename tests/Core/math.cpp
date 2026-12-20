@@ -50,6 +50,10 @@ int main(int argc, char** argv)
 	static_assert(libm_pow(2, 8) == 256.0);
 	static_assert(libm_pow(1, 20) == 1.0);
 
+	static constexpr auto p3 = libm_pow(vec3<f64>(2, 8, 0.1), vec3<f64>(4, 1, 2));
+	static_assert(p3.x == 16.0);
+	static_assert(p3.y == 8.0);
+
 	static constexpr usize test_count = 1000000;
 	std::mt19937_64 gen(std::random_device{}());
 	std::uniform_real_distribution<f64> urd(-10.0, 10.0);

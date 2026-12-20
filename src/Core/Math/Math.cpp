@@ -91,6 +91,14 @@ export namespace Nyaanwork::Math
 	using glm::pow;
 	using glm::sqrt;
 
+	template<glm::length_t l, glm::qualifier q>
+	NYAAN_ND constexpr glm::vec<l, f64, q>
+	libm_pow(const glm::vec<l, f64, q>& vec, const glm::vec<l, f64, q>& exp) noexcept
+	{
+		return glm::detail::functor2<glm::vec, l, f64, q>::call(
+			[](f64 x, f64 y) noexcept { return libm_pow(x, y); }, vec, exp);
+	}
+
 	NYAAN_ND constexpr f32 q_rsqrt(f32 x) noexcept
 	{
 		f32 x2 = x * 0.5;
