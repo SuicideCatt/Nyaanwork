@@ -171,7 +171,7 @@ int main(int argc, char** argv)
 
 	using Asset::Pixels::RGB;
 	// clang-format off
-	Asset::Image<RGB> image({4, 4}, {
+	Asset::Image<RGB<u8>> image({4, 4}, {
 		0xFF0000, 0xFF0000, 0x00FF00, 0x00FF00,
 		0xFF0000, 0xFF0000, 0x00FF00, 0x00FF00,
 		0x0000FF, 0x0000FF, 0xFFFFFF, 0xFFFFFF,
@@ -179,13 +179,13 @@ int main(int argc, char** argv)
 	});
 	// clang-format on
 
-	HOGL::Texture2D<RGB> texture(context, {
+	HOGL::Texture2D<RGB<u8>> texture(context, {
 		.filter = {
 			.mag = HOGL::Filter::Type::nearest,
 		},
 	}, image);
 
-	HOGL::Texture2D<RGB> color(context, {
+	HOGL::Texture2D<RGB<u8>> color(context, {
 		.filter = {
 			.mag = HOGL::Filter::Type::linear,
 		},
@@ -199,7 +199,7 @@ int main(int argc, char** argv)
 		.target = HOGL::TextureTarget::framebuffer,
 	}, window->resolution(), {});
 
-	HOGL::Framebuffer::Info<RGB> framebuffer_info = {
+	HOGL::Framebuffer::Info<RGB<u8>> framebuffer_info = {
 		.colors = {color},
 		.depth = depth,
 	};
@@ -208,7 +208,7 @@ int main(int argc, char** argv)
 	HOGL::CommandBuffer cmd_buf(surface, context);
 	cmd_buf.clear_config({
 		.flags = HOGL::CommandBuffer::Clear::Flags::color,
-		.color = Asset::Colors<Asset::Pixels::RGBA>::dark_gray,
+		.color = Asset::Colors<Asset::Pixels::RGBA<u8>>::dark_gray,
 	});
 
 	using W = WindowSystem::Window;

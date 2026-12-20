@@ -54,7 +54,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Linux::XCB
 	}
 
 #ifdef NYAANWORK_ASSET_IMAGE
-	void Window::icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon)
+	void Window::icon_impl(const Asset::Image<Asset::Pixels::RGBA<u8>>& icon)
 	{
 		std::vector<u32> buffer(icon.size() + 2);
 

@@ -21,7 +21,7 @@ using SimpleVertex = vec2<f32>;
 struct Vertex
 {
 	vec2<f32> position;
-	vec3<f32> color;
+	RGB<f32> color;
 };
 
 struct ScreenVertex
@@ -148,175 +148,175 @@ void main()
 		// body
 		Vertex{
 			vec2<f32>(0.1787109375, 0.8505859375),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(0.8212890625, 0.8505859375),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(0.5, 0.4189453125),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 
 		// finger1
 		Vertex{
 			vec2<f32>(0.0380859375, 0.3408203125),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 		Vertex{
 			vec2<f32>(0.099609375, 0.564453125),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 		Vertex{
 			vec2<f32>(0.1796875, 0.4228515625),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 
 		Vertex{
 			vec2<f32>(0.0830078125, 0.3525390625),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 		Vertex{
 			vec2<f32>(0.1904296875, 0.4150390625),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 		Vertex{
 			vec2<f32>(0.2412109375, 0.4072265625),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 
 		Vertex{
 			vec2<f32>(0.1923828125, 0.42578125),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(0.24609375, 0.4189453125),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(0.125, 0.5419921875),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 
 		// finger4 (hmirrored finger1)
 		Vertex{
 			vec2<f32>(1 - 0.0380859375, 0.3408203125),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.099609375, 0.564453125),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.1796875, 0.4228515625),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 
 		Vertex{
 			vec2<f32>(1 - 0.0830078125, 0.3525390625),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.1904296875, 0.4150390625),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.2412109375, 0.4072265625),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 
 		Vertex{
 			vec2<f32>(1 - 0.1923828125, 0.42578125),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.24609375, 0.4189453125),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.125, 0.5419921875),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 
 		// finger2
 		Vertex{
 			vec2<f32>(0.328125, 0.0869140625),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 		Vertex{
 			vec2<f32>(0.2880859375, 0.3369140625),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 		Vertex{
 			vec2<f32>(0.3759765625, 0.2646484375),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 
 		Vertex{
 			vec2<f32>(0.341796875, 0.091796875),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 		Vertex{
 			vec2<f32>(0.3876953125, 0.2626953125),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 		Vertex{
 			vec2<f32>(0.462890625, 0.2890625),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 
 		Vertex{
 			vec2<f32>(0.3828125, 0.2744140625),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(0.4541015625, 0.2998046875),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(0.3017578125, 0.341796875),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 
 		// finger3 (hmirrored finger2)
 		Vertex{
 			vec2<f32>(1 - 0.328125, 0.0869140625),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.2880859375, 0.3369140625),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.3759765625, 0.2646484375),
-			static_cast<vec3<f32>>(RGB(255, 184, 200)),
+			RGB<u8>(255, 184, 200),
 		},
 
 		Vertex{
 			vec2<f32>(1 - 0.341796875, 0.091796875),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.3876953125, 0.2626953125),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.462890625, 0.2890625),
-			static_cast<vec3<f32>>(RGB(255, 240, 255)),
+			RGB<u8>(255, 240, 255),
 		},
 
 		Vertex{
 			vec2<f32>(1 - 0.3828125, 0.2744140625),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.4541015625, 0.2998046875),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 		Vertex{
 			vec2<f32>(1 - 0.3017578125, 0.341796875),
-			static_cast<vec3<f32>>(RGB(203, 108, 130)),
+			RGB<u8>(203, 108, 130),
 		},
 	};
 
@@ -361,8 +361,8 @@ int main(int argc, char** argv)
 
 	using W = WindowSystem::Window;
 
-	using FramebufferInfo = HOGL::Framebuffer::Info<RGB>;
-	static constexpr HOGL::Texture2D<RGB>::Info texture_info
+	using FramebufferInfo = HOGL::Framebuffer::Info<RGB<f32>>;
+	static constexpr HOGL::Texture2D<RGB<f32>>::Info texture_info
 	{
 		.filter = {
 			.mag = HOGL::Filter::Type::linear,
@@ -407,7 +407,7 @@ int main(int argc, char** argv)
 		W::Resolution resolution;
 		std::mutex mutex;
 
-		HOGL::Texture2D<RGB> color;
+		HOGL::Texture2D<RGB<f32>> color;
 		HOGL::Framebuffer framebuffer;
 
 		HOGL::VertexDescriptor vertex_descriptor = {
@@ -524,7 +524,7 @@ int main(int argc, char** argv)
 	HOGL::CommandBuffer cmd_buf(surface, context);
 	cmd_buf.clear_config({
 		.flags = HOGL::CommandBuffer::Clear::Flags::color,
-		.color = Asset::Colors<Asset::Pixels::RGBA>::dark_gray,
+		.color = Asset::Colors<Asset::Pixels::RGB<u8>>::dark_gray,
 	});
 
 	auto logo_matrix = translate(Matrix4<f32>(1.f), vec3<f32>(-0.5f, 0.5f, 0.f));

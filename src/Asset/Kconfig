@@ -22,6 +22,17 @@ choice NYAANWORK_ASSET_IMAGE_ITU_R
 		bool "2020"
 endchoice
 
+choice NYAANWORK_ASSET_IMAGE_TONEMAPPER
+	prompt "Default tonemapper"
+	default NYAANWORK_ASSET_IMAGE_TONEMAPPER_none_none
+	depends on NYAANWORK_ASSET_IMAGE
+
+	config NYAANWORK_ASSET_IMAGE_TONEMAPPER_None_none
+		bool "none"
+	config NYAANWORK_ASSET_IMAGE_TONEMAPPER_Hable_Uncharted2_filmic
+		bool "Hable: Uncharted 2 filmic"
+endchoice
+
 config NYAANWORK_ASSET_TILE
 	bool "TileView, Tile, TileSet"
 	default y

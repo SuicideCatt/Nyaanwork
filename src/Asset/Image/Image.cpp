@@ -137,8 +137,13 @@ export namespace Nyaanwork::Asset
 		std::vector<_Pixel> m_memory;
 	};
 
-	template class Image<Pixels::R>;
-	template class Image<Pixels::RA>;
-	template class Image<Pixels::RGB>;
-	template class Image<Pixels::RGBA>;
+	template class Image<Pixels::R<u8>>;
+	template class Image<Pixels::RA<u8>>;
+	template class Image<Pixels::RGB<u8>>;
+	template class Image<Pixels::RGBA<u8>>;
+
+	template class Image<Pixels::R<f32>>;
+	template class Image<Pixels::RA<f32>>;
+	template class Image<Pixels::RGB<f32>>;
+	template class Image<Pixels::RGBA<f32>>;
 }

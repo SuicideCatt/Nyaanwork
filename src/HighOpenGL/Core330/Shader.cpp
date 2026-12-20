@@ -1,6 +1,7 @@
 module;
 
 #include <Core/Defines.hpp>
+#include <Nyaanwork/Asset.hpp>
 
 #include <OpenGL/Core330/gl.h>
 
@@ -17,6 +18,10 @@ import :VertexDescriptor;
 import Nyaanwork.Core.Types;
 import Nyaanwork.Core.Utils.Ptr;
 import Nyaanwork.HighOpenGL.Exception;
+
+#ifdef NYAANWORK_ASSET_IMAGE
+import Nyaanwork.Asset.Image;
+#endif
 
 // Nyaanwork.Core.Utils.Signals:List
 namespace Nyaanwork::HighOpenGL::Core330::Shader::Meta
@@ -91,7 +96,20 @@ namespace Nyaanwork::HighOpenGL::Core330::Shader
 		Meta::UniformTableElement<f32, &GladGLContext::Uniform1fv>,
 		Meta::UniformTableElement<vec2<f32>, &GladGLContext::Uniform2fv, f32>,
 		Meta::UniformTableElement<vec3<f32>, &GladGLContext::Uniform3fv, f32>,
-		Meta::UniformTableElement<vec4<f32>, &GladGLContext::Uniform4fv, f32>>;
+		Meta::UniformTableElement<vec4<f32>, &GladGLContext::Uniform4fv, f32>
+
+#ifdef NYAANWORK_ASSET_IMAGE
+		,
+		Meta::UniformTableElement<Asset::Pixels::R<f32>, &GladGLContext::Uniform1fv,
+								  f32>,
+		Meta::UniformTableElement<Asset::Pixels::RA<f32>, &GladGLContext::Uniform2fv,
+								  f32>,
+		Meta::UniformTableElement<Asset::Pixels::RGB<f32>,
+								  &GladGLContext::Uniform3fv, f32>,
+		Meta::UniformTableElement<Asset::Pixels::RGBA<f32>,
+								  &GladGLContext::Uniform4fv, f32>
+#endif
+		>;
 
 	template<typename Type>
 	concept uniform_table_contain_type

@@ -88,7 +88,7 @@ int main(int argc, char** argv)
 	HOGL::CommandBuffer cmd_buf(surface, context);
 	cmd_buf.clear_config({
 		.flags = HOGL::CommandBuffer::Clear::Flags::color,
-		.color = Asset::Colors<Asset::Pixels::RGBA>::magenta,
+		.color = Asset::Colors<Asset::Pixels::RGB<u8>>::magenta,
 	});
 
 	while (!window->should_close())

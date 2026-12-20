@@ -142,8 +142,8 @@ int main(int argc, char** argv)
 		program = {context, program_info};
 	}
 
-	using RGB = Asset::Pixels::RGB;
-	using RGBA = Asset::Pixels::RGBA;
+	using RGB = Asset::Pixels::RGB<u8>;
+	using RGBA = Asset::Pixels::RGBA<u8>;
 	// clang-format off
 	Asset::Image<RGB> image({4, 4}, {
 		0xFF0000, 0xFF0000, 0x00FF00, 0x00FF00,
@@ -162,7 +162,7 @@ int main(int argc, char** argv)
 	HOGL::CommandBuffer cmd_buf(surface, context);
 	cmd_buf.clear_config({
 		.flags = HOGL::CommandBuffer::Clear::Flags::color,
-		.color = Asset::Colors<Asset::Pixels::RGBA>::dark_gray,
+		.color = Asset::Colors<Asset::Pixels::RGB<u8>>::dark_gray,
 	});
 
 	while (!window->should_close())

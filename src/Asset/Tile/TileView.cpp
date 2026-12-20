@@ -174,10 +174,15 @@ namespace Nyaanwork::Asset
 		i16 m_x;
 	};
 
-	template class Iterator<Pixels::R>;
-	template class Iterator<Pixels::RA>;
-	template class Iterator<Pixels::RGB>;
-	template class Iterator<Pixels::RGBA>;
+	template class Iterator<Pixels::R<u8>>;
+	template class Iterator<Pixels::RA<u8>>;
+	template class Iterator<Pixels::RGB<u8>>;
+	template class Iterator<Pixels::RGBA<u8>>;
+
+	template class Iterator<Pixels::R<f32>>;
+	template class Iterator<Pixels::RA<f32>>;
+	template class Iterator<Pixels::RGB<f32>>;
+	template class Iterator<Pixels::RGBA<f32>>;
 }
 
 export namespace Nyaanwork::Asset
@@ -359,8 +364,13 @@ export namespace Nyaanwork::Asset
 		vec2<u16> m_offset, m_resolution;
 	};
 
-	template class TileView<Pixels::R>;
-	template class TileView<Pixels::RA>;
-	template class TileView<Pixels::RGB>;
-	template class TileView<Pixels::RGBA>;
+	template class TileView<Pixels::R<u8>>;
+	template class TileView<Pixels::RA<u8>>;
+	template class TileView<Pixels::RGB<u8>>;
+	template class TileView<Pixels::RGBA<u8>>;
+
+	template class TileView<Pixels::R<f32>>;
+	template class TileView<Pixels::RA<f32>>;
+	template class TileView<Pixels::RGB<f32>>;
+	template class TileView<Pixels::RGBA<f32>>;
 }

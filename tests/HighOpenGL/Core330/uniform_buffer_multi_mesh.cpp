@@ -139,7 +139,7 @@ int main(int argc, char** argv)
 	HOGL::CommandBuffer cmd_buf(surface, context);
 	cmd_buf.clear_config({
 		.flags = HOGL::CommandBuffer::Clear::Flags::color,
-		.color = Asset::Colors<Asset::Pixels::RGBA>::dark_gray,
+		.color = Asset::Colors<Asset::Pixels::RGB<u8>>::dark_gray,
 	});
 
 	while (!window->should_close())
@@ -165,15 +165,13 @@ int main(int argc, char** argv)
 
 		cmd_buf->set("model",
 					 translate(Matrix4<f32>(1.f), vec3<f32>(-1.f, 0.f, 0.f)));
-		cmd_buf->set("color", static_cast<vec3<f32>>(
-								  Asset::Colors<Asset::Pixels::RGB>::blue));
+		cmd_buf->set("color", Asset::Colors<Asset::Pixels::RGB<f32>>::blue);
 		cmd_buf.bind_mesh(triangle);
 		cmd_buf.draw();
 
 		cmd_buf->set("model",
 					 translate(Matrix4<f32>(1.f), vec3<f32>(1.f, 0.f, 0.f)));
-		cmd_buf->set("color", static_cast<vec3<f32>>(
-								  Asset::Colors<Asset::Pixels::RGB>::yellow));
+		cmd_buf->set("color", Asset::Colors<Asset::Pixels::RGB<f32>>::yellow);
 		cmd_buf.bind_mesh(square);
 		cmd_buf.draw();
 

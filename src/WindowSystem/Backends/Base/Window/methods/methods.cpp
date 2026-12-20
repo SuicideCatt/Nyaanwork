@@ -31,13 +31,13 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 	}
 
 #ifdef NYAANWORK_ASSET_IMAGE
-	Asset::Image<Asset::Pixels::RGBA> Window::icon() const
+	Asset::Image<Asset::Pixels::RGBA<u8>> Window::icon() const
 	{
 		auto l = shared_lock();
 		return p_icon;
 	}
 
-	void Window::icon(Asset::Image<Asset::Pixels::RGBA> icon)
+	void Window::icon(Asset::Image<Asset::Pixels::RGBA<u8>> icon)
 	{
 		auto l = unique_lock();
 		icon_impl(p_icon = std::move(icon));

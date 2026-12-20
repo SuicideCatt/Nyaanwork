@@ -566,16 +566,16 @@ int main(int argc, char** argv)
 
 		// clang-format off
 		Nyaanwork::Asset::Image image(vec2<u16>(2), {
-			RGBA(0xFF0000FF), RGBA(0x00FF00FF),
-			RGBA(0x0000FFFF), RGBA(0x00000000),
+			RGBA<u8>(0xFF0000FF), RGBA<u8>(0x00FF00FF),
+			RGBA<u8>(0x0000FFFF), RGBA<u8>(0x00000000),
 		});
 		// clang-format on
 
 	#ifdef NYAANWORK_ASSET_TILE
 		{
 			static constexpr vec2<u16> scale(8);
-			Nyaanwork::Asset::Image<RGBA> scaled(image.resolution() * scale);
-			Nyaanwork::Asset::TileSet<RGBA> set(scaled, scale);
+			Nyaanwork::Asset::Image<RGBA<u8>> scaled(image.resolution() * scale);
+			Nyaanwork::Asset::TileSet<RGBA<u8>> set(scaled, scale);
 			for (usize i = 0; i < image.size(); ++i)
 				std::ranges::fill(set[i], image[i]);
 

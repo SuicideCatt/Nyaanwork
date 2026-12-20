@@ -162,8 +162,13 @@ export namespace Nyaanwork::Asset
 		CacheTiles m_tiles;
 	};
 
-	template class TileSet<Pixels::R>;
-	template class TileSet<Pixels::RA>;
-	template class TileSet<Pixels::RGB>;
-	template class TileSet<Pixels::RGBA>;
+	template class TileSet<Pixels::R<u8>>;
+	template class TileSet<Pixels::RA<u8>>;
+	template class TileSet<Pixels::RGB<u8>>;
+	template class TileSet<Pixels::RGBA<u8>>;
+
+	template class TileSet<Pixels::R<f32>>;
+	template class TileSet<Pixels::RA<f32>>;
+	template class TileSet<Pixels::RGB<f32>>;
+	template class TileSet<Pixels::RGBA<f32>>;
 }

@@ -16,11 +16,12 @@ using namespace Nyaanwork;
 namespace HOGL = HighOpenGL::Core330;
 
 using Asset::Pixels::RGB;
+using Asset::Pixels::RGBA;
 
 struct Vertex
 {
 	vec3<f32> position;
-	vec3<f32> color;
+	RGB<f32> color;
 };
 
 struct ScreenVertex
@@ -154,14 +155,14 @@ void main()
 	struct Cube
 	{
 		static constexpr std::array vertices = {
-			Vertex({0.5f, 0.5f, -0.5f}, vec3<f32>(9.f, 0.f, 0.f)),
-			Vertex({0.5f, -0.5f, -0.5f}, static_cast<vec3<f32>>(RGB(0x00FF00))),
-			Vertex({0.5f, 0.5f, 0.5f}, static_cast<vec3<f32>>(RGB(0x0000FF))),
-			Vertex({0.5f, -0.5f, 0.5f}, static_cast<vec3<f32>>(RGB(0xFFFF00))),
-			Vertex({-0.5f, 0.5f, -0.5f}, static_cast<vec3<f32>>(RGB(0x00FFFF))),
-			Vertex({-0.5f, -0.5f, -0.5f}, static_cast<vec3<f32>>(RGB(0xFF00FF))),
-			Vertex({-0.5f, 0.5f, 0.5f}, static_cast<vec3<f32>>(RGB(0xFFFFFF))),
-			Vertex({-0.5f, -0.5f, 0.5f}, static_cast<vec3<f32>>(RGB(0x000000))),
+			Vertex({0.5f, 0.5f, -0.5f}, RGB<f32>(9.f, 0.f, 0.f)),
+			Vertex({0.5f, -0.5f, -0.5f}, RGB<u8>(0x00FF00)),
+			Vertex({0.5f, 0.5f, 0.5f}, RGB<u8>(0x0000FF)),
+			Vertex({0.5f, -0.5f, 0.5f}, RGB<u8>(0xFFFF00)),
+			Vertex({-0.5f, 0.5f, -0.5f}, RGB<u8>(0x00FFFF)),
+			Vertex({-0.5f, -0.5f, -0.5f}, RGB<u8>(0xFF00FF)),
+			Vertex({-0.5f, 0.5f, 0.5f}, RGB<u8>(0xFFFFFF)),
+			Vertex({-0.5f, -0.5f, 0.5f}, RGB<u8>(0x000000)),
 		};
 
 		static constexpr std::array indices = {
@@ -223,8 +224,8 @@ int main(int argc, char** argv)
 
 	using W = WindowSystem::Window;
 
-	using FramebufferInfo = HOGL::Framebuffer::Info<vec4<f32>>;
-	static constexpr HOGL::Texture2D<vec4<f32>>::Info texture_info
+	using FramebufferInfo = HOGL::Framebuffer::Info<RGBA<f32>>;
+	static constexpr HOGL::Texture2D<RGBA<f32>>::Info texture_info
 	{
 		.filter = {
 			.mag = HOGL::Filter::Type::nearest,
@@ -274,7 +275,7 @@ int main(int argc, char** argv)
 		W::Resolution resolution;
 		std::mutex mutex;
 
-		HOGL::Texture2D<vec4<f32>> color;
+		HOGL::Texture2D<RGBA<f32>> color;
 		HOGL::Texture2D<HOGL::DepthStencil> depth;
 		HOGL::Framebuffer framebuffer;
 

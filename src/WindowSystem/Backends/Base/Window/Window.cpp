@@ -195,8 +195,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		void title(Str title);
 
 #ifdef NYAANWORK_ASSET_IMAGE
-		Asset::Image<Asset::Pixels::RGBA> icon() const;
-		void icon(Asset::Image<Asset::Pixels::RGBA> icon);
+		Asset::Image<Asset::Pixels::RGBA<u8>> icon() const;
+		void icon(Asset::Image<Asset::Pixels::RGBA<u8>> icon);
 #endif
 
 		Position position() const;
@@ -313,7 +313,8 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 		virtual void title_impl(const Str& title) = 0;
 
 #ifdef NYAANWORK_ASSET_IMAGE
-		virtual void icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon) = 0;
+		virtual void icon_impl(const Asset::Image<Asset::Pixels::RGBA<u8>>& icon)
+			= 0;
 #endif
 
 		virtual void position_impl(Position position) = 0;
@@ -336,7 +337,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Base
 
 		Str p_title;
 #ifdef NYAANWORK_ASSET_IMAGE
-		Asset::Image<Asset::Pixels::RGBA> p_icon;
+		Asset::Image<Asset::Pixels::RGBA<u8>> p_icon;
 #endif
 
 		InputState p_input;

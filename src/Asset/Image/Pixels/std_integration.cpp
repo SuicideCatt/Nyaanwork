@@ -8,7 +8,7 @@ import :Pixel;
 
 namespace Nyaanwork::Asset::Pixels
 {
-	template<typename T>
+	template<typename PT, typename T>
 	Str get_pixel_fd_format(auto&& ch, u8 i, char spliter, auto& id)
 	{
 		auto fmt = [spliter](auto vec)
@@ -23,23 +23,24 @@ namespace Nyaanwork::Asset::Pixels
 		{
 		case 1:
 		{
-			auto vec = static_cast<T>(R(ch(id[0])));
+			auto vec = static_cast<T>(R<PT>(ch(id[0])));
 			return std::format("{}", vec);
 		}
 		case 2:
 		{
-			auto vec = static_cast<vec2<T>>(RA(ch(id[0]), ch(id[1])));
+			auto vec = static_cast<vec2<T>>(RA<PT>(ch(id[0]), ch(id[1])));
 			return fmt(vec);
 		}
 		case 3:
 		{
-			auto vec = static_cast<vec3<T>>(RGB(ch(id[0]), ch(id[1]), ch(id[2])));
+			auto vec
+				= static_cast<vec3<T>>(RGB<PT>(ch(id[0]), ch(id[1]), ch(id[2])));
 			return fmt(vec);
 		}
 		case 4:
 		{
 			auto vec = static_cast<vec4<T>>(
-				RGBA(ch(id[0]), ch(id[1]), ch(id[2]), ch(id[3])));
+				RGBA<PT>(ch(id[0]), ch(id[1]), ch(id[2]), ch(id[3])));
 			return fmt(vec);
 		}
 
@@ -165,7 +166,7 @@ struct std::formatter<Pixel, Char>
 		if (i == 0)
 			i = static_cast<u8>(pixel.channels) + 1;
 
-		auto ch = [&pixel](u8 i) -> u8
+		auto ch = [&pixel](u8 i)
 		{
 			if constexpr (is_single_color<Pixel>)
 			{
@@ -194,6 +195,7 @@ struct std::formatter<Pixel, Char>
 			return pixel.r;
 		};
 
+		using T = Pixel::Type;
 		switch (type)
 		{
 		case 'h':
@@ -201,23 +203,20 @@ struct std::formatter<Pixel, Char>
 			switch (i)
 			{
 			case 1:
-				str = std::format("{:0>2x}", ch(id[0]));
+				str = std::format("{:0>2x}", R<T>(ch(id[0])).hex());
 				break;
 			case 2:
-			{
-				RA ra(ch(id[0]), ch(id[1]));
-				str = std::format("{:0>4x}", ra.hex());
-			}
-			break;
+				str = std::format("{:0>4x}", RA<T>(ch(id[0]), ch(id[1])).hex());
+				break;
 			case 3:
 			{
-				RGB rgb(ch(id[0]), ch(id[1]), ch(id[2]));
+				RGB<T> rgb(ch(id[0]), ch(id[1]), ch(id[2]));
 				str = std::format("{:0>6x}", rgb.hex());
 			}
 			break;
 			case 4:
 			{
-				RGBA rgba(ch(id[0]), ch(id[1]), ch(id[2]), ch(id[3]));
+				RGBA<T> rgba(ch(id[0]), ch(id[1]), ch(id[2]), ch(id[3]));
 				str = std::format("{:0>8x}", rgba.hex());
 			}
 			break;
@@ -225,10 +224,10 @@ struct std::formatter<Pixel, Char>
 		}
 		break;
 		case 'f':
-			str = get_pixel_fd_format<f32>(ch, i, spliter, id);
+			str = get_pixel_fd_format<T, f32>(ch, i, spliter, id);
 			break;
 		case 'd':
-			str = get_pixel_fd_format<u8>(ch, i, spliter, id);
+			str = get_pixel_fd_format<T, u8>(ch, i, spliter, id);
 			break;
 		}
 

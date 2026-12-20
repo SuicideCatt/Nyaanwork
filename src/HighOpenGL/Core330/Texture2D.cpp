@@ -180,10 +180,23 @@ namespace Nyaanwork::HighOpenGL::Core330
 
 #ifdef NYAANWORK_ASSET_IMAGE
 	template<Asset::Pixels::is_pixel Pixel>
-	constexpr GLenum to_gl()
+	constexpr PairOf<GLenum> to_gl()
 	{
+		static constexpr auto i = static_cast<u8>(Pixel::channels);
+
 		static constexpr std::array formats = {GL_RED, GL_RG, GL_RGB, GL_RGBA};
-		return formats[static_cast<u8>(Pixel::channels)];
+		if constexpr (Asset::Pixels::is_u8_pixel<Pixel>)
+		{
+			static constexpr std::array pixel_formats
+				= {GL_RED, GL_RG, GL_RGB, GL_RGBA};
+			return {pixel_formats[i], formats[i]};
+		}
+		else if constexpr (Asset::Pixels::is_f32_pixel<Pixel>)
+		{
+			static constexpr std::array pixel_formats
+				= {GL_R32F, GL_RG32F, GL_RGB32F, GL_RGBA32F};
+			return {pixel_formats[i], formats[i]};
+		}
 	}
 #endif
 
@@ -496,6 +509,30 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 			return image;
 		}
+
+#ifdef NYAANWORK_ASSET_IMAGE
+		template<bool bind = true, bool unbind = true>
+		Asset::Image<Asset::Pixels::R<f32>> read_depth_image() noexcept(!is_debug)
+		{
+			Asset::Image<Asset::Pixels::R<f32>> image(p_resolution);
+
+			Texture2D_Impl::read<bind, unbind>(GL_DEPTH_COMPONENT, GL_FLOAT,
+											   image.data());
+
+			return image;
+		}
+
+		template<bool bind = true, bool unbind = true>
+		Asset::Image<Asset::Pixels::R<u8>> read_stencil() noexcept(!is_debug)
+		{
+			Asset::Image<Asset::Pixels::R<u8>> image(p_resolution);
+
+			Texture2D_Impl::read<bind, unbind>(GL_STENCIL_INDEX, GL_UNSIGNED_BYTE,
+											   image.data());
+
+			return image;
+		}
+#endif
 	};
 
 	template<typename _Type>
@@ -575,6 +612,26 @@ export namespace Nyaanwork::HighOpenGL::Core330
 
 			return image;
 		}
+
+#ifdef NYAANWORK_ASSET_IMAGE
+		template<bool bind = true, bool unbind = true>
+		auto read_image() noexcept(!is_debug)
+		{
+			static constexpr u8 channels
+				= std::same_as<ChannelType, Type> ? 1 : Type::length();
+			static constexpr auto pixel_channels
+				= static_cast<Asset::Pixels::Channels>(channels - 1);
+
+			using Pixel = Asset::Pixels::Pixel<pixel_channels, _Type>;
+
+			Asset::Image<Pixel> image(p_resolution);
+
+			Texture2D_Impl::read<bind, unbind>(format.second, channel_type,
+											   image.data());
+
+			return image;
+		}
+#endif
 	};
 
 	template class Texture2D<u8>;
@@ -593,10 +650,11 @@ export namespace Nyaanwork::HighOpenGL::Core330
 	{
 	public:
 		using Type = Pixel;
-		using ChannelType = u8;
+		using ChannelType = Type::Type;
 
 	private:
 		static constexpr auto format = to_gl<Pixel>();
+		static constexpr GLenum channel_type = to_gl_type_id<ChannelType>();
 
 	public:
 		using Info = Texture2D_Impl::Info;
@@ -607,10 +665,10 @@ export namespace Nyaanwork::HighOpenGL::Core330
 				  vec2<u16> resolution, std::span<Pixel const> memory)
 			: Texture2D_Impl(context, info, {
 					.resolution = resolution,
-					.format = format,
+					.format = format.first,
 					.memory = {
-						.format = format,
-						.type = GL_UNSIGNED_BYTE,
+						.format = format.second,
+						.type = channel_type,
 						.data = memory.data(),
 					},
 				})
@@ -643,10 +701,10 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		{
 			Texture2D_Impl::update<bind, unbind>({
 				.resolution = resolution,
-				.format = format,
+				.format = format.first,
 				.memory = {
-					.format = format,
-					.type = GL_UNSIGNED_BYTE,
+					.format = format.second,
+					.type = channel_type,
 					.data = memory.data(),
 				},
 			});
@@ -670,9 +728,14 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 	};
 
-	template class Texture2D<Asset::Pixels::R>;
-	template class Texture2D<Asset::Pixels::RA>;
-	template class Texture2D<Asset::Pixels::RGB>;
-	template class Texture2D<Asset::Pixels::RGBA>;
+	template class Texture2D<Asset::Pixels::R<u8>>;
+	template class Texture2D<Asset::Pixels::RA<u8>>;
+	template class Texture2D<Asset::Pixels::RGB<u8>>;
+	template class Texture2D<Asset::Pixels::RGBA<u8>>;
+
+	template class Texture2D<Asset::Pixels::R<f32>>;
+	template class Texture2D<Asset::Pixels::RA<f32>>;
+	template class Texture2D<Asset::Pixels::RGB<f32>>;
+	template class Texture2D<Asset::Pixels::RGBA<f32>>;
 #endif
 }

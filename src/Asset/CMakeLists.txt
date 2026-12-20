@@ -4,6 +4,8 @@ set(NYAANWORK_ASSET FALSE CACHE BOOL "Enable Asset module" FORCE)
 
 set(NYAANWORK_ASSET_IMAGE FALSE CACHE BOOL "Enable Asset.Image submodule" FORCE)
 set(NYAANWORK_ASSET_IMAGE_ITU_R CACHE INTERNAL "Default ITU recommendation" FORCE)
+set(NYAANWORK_ASSET_IMAGE_TONEMAPPER CACHE INTERNAL "Default tonemapper" FORCE)
+set(NYAANWORK_ASSET_IMAGE_TONEMAPPER_CONFIG CACHE INTERNAL "Default tonemapper config" FORCE)
 
 set(NYAANWORK_ASSET_TILE FALSE CACHE BOOL "Enable Asset.Tile submodule" FORCE)
 
@@ -24,6 +26,22 @@ if (CONFIG_NYAANWORK_ASSET)
 			endif()
 		endforeach()
 
+		set(TONEMAPPERs Hable None)
+		set(TONEMAPPERs_CONFIGS_None none)
+		set(TONEMAPPERs_CONFIGS_Hable Uncharted2_filmic)
+		foreach(tonemapper ${TONEMAPPERs})
+			foreach(config ${TONEMAPPERs_CONFIGS_${tonemapper}})
+				if(${CONFIG_NYAANWORK_ASSET_IMAGE_TONEMAPPER_${tonemapper}_${config}})
+					set(NYAANWORK_ASSET_IMAGE_TONEMAPPER "${tonemapper}"
+						CACHE INTERNAL "Default tonemapper" FORCE)
+
+					string(TOLOWER "${config}" config)
+					set(NYAANWORK_ASSET_IMAGE_TONEMAPPER_CONFIG "${config}"
+						CACHE INTERNAL "Default tonemapper config" FORCE)
+					break()
+				endif()
+			endforeach()
+		endforeach()
 	endif()
 
 	if (CONFIG_NYAANWORK_ASSET_TILE)

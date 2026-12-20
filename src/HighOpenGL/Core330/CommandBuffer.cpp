@@ -91,8 +91,8 @@ export namespace Nyaanwork::HighOpenGL::Core330
 			Opt<Utils::Flags<Flags>> flags = nullopt;
 
 #ifdef NYAANWORK_ASSET_IMAGE
-			std::variant<NullOpt, vec4<u8>, vec4<GLfloat>, Asset::Pixels::RGBA> color
-				= nullopt;
+			std::variant<NullOpt, vec4<u8>, vec4<GLfloat>, Asset::Pixels::RGBA<f32>>
+				color = nullopt;
 #else
 			std::variant<NullOpt, vec4<u8>, vec4<GLfloat>> color = nullopt;
 #endif
@@ -417,7 +417,7 @@ export namespace Nyaanwork::HighOpenGL::Core330
 		}
 
 #ifdef NYAANWORK_ASSET_IMAGE
-		void blend_constant(Asset::Pixels::RGBA color)
+		void blend_constant(Asset::Pixels::RGBA<f32> color)
 		{ blend_constant(static_cast<vec4<GLfloat>>(color)); }
 #endif
 

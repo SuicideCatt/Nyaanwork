@@ -299,10 +299,15 @@ export namespace Nyaanwork::Asset
 	template<Pixels::is_pixel Pixel>
 	ImageView(Image<Pixel>&) -> ImageView<Pixel>;
 
-	template class ImageView<Pixels::R>;
-	template class ImageView<Pixels::RA>;
-	template class ImageView<Pixels::RGB>;
-	template class ImageView<Pixels::RGBA>;
+	template class ImageView<Pixels::R<u8>>;
+	template class ImageView<Pixels::RA<u8>>;
+	template class ImageView<Pixels::RGB<u8>>;
+	template class ImageView<Pixels::RGBA<u8>>;
+
+	template class ImageView<Pixels::R<f32>>;
+	template class ImageView<Pixels::RA<f32>>;
+	template class ImageView<Pixels::RGB<f32>>;
+	template class ImageView<Pixels::RGBA<f32>>;
 
 	template<Pixels::is_pixel _Pixel>
 	class ImageView<const _Pixel> final
@@ -490,10 +495,15 @@ export namespace Nyaanwork::Asset
 	template<Pixels::is_pixel Pixel>
 	ImageView(const Image<Pixel>&) -> ImageView<const Pixel>;
 
-	template class ImageView<const Pixels::R>;
-	template class ImageView<const Pixels::RA>;
-	template class ImageView<const Pixels::RGB>;
-	template class ImageView<const Pixels::RGBA>;
+	template class ImageView<const Pixels::R<u8>>;
+	template class ImageView<const Pixels::RA<u8>>;
+	template class ImageView<const Pixels::RGB<u8>>;
+	template class ImageView<const Pixels::RGBA<u8>>;
+
+	template class ImageView<const Pixels::R<f32>>;
+	template class ImageView<const Pixels::RA<f32>>;
+	template class ImageView<const Pixels::RGB<f32>>;
+	template class ImageView<const Pixels::RGBA<f32>>;
 
 	template<Pixels::is_pixel Pixel>
 	ImageView<const Pixel> ImageView<Pixel>::to_const() NYAAN_CNOEX

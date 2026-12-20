@@ -44,7 +44,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 #endif
 
 #ifdef NYAANWORK_ASSET_IMAGE
-	void Window::icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon)
+	void Window::icon_impl(const Asset::Image<Asset::Pixels::RGBA<u8>>& icon)
 	{
 		auto [w, h] = icon.resolution();
 		auto mask_len = h * (w + 7) / 8;

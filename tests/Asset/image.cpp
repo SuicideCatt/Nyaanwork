@@ -62,32 +62,32 @@ int main(int argc, char** argv)
 #define print_const_image_view(var) print_const_image_view(#var, var)
 
 	// clang-format off
-	Image<R> r({2, 2}, {
-		R(255), R(255),
-		R(255), R(0)
+	Image<R<u8>> r({2, 2}, {
+		R<u8>(255), R<u8>(255),
+		R<u8>(255), R<u8>(0)
 	});
 	// clang-format on
 
 	// clang-format off
-	Image<RA> ra({2, 2}, std::vector({
-		RA(255, 255), RA(255, 168),
-		RA(255, 84), RA(0, 0)
+	Image<RA<u8>> ra({2, 2}, std::vector({
+		RA<u8>(255, 255), RA<u8>(255, 168),
+		RA<u8>(255, 84), RA<u8>(0, 0)
 	}));
 	// clang-format on
 
 	// clang-format off
-	Image<RGB> rgb({2, 3}, {
-		RGB(0xFF0000), RGB(0x00FF00),
-		RGB(0x0000FF), RGB(0xFFFFFF),
-		RGB(0xF0F1F2), RGB(0x000000),
+	Image<RGB<u8>> rgb({2, 3}, {
+		RGB<u8>(0xFF0000), RGB<u8>(0x00FF00),
+		RGB<u8>(0x0000FF), RGB<u8>(0xFFFFFF),
+		RGB<u8>(0xF0F1F2), RGB<u8>(0x000000),
 	});
 	// clang-format on
 
 	// clang-format off
-	Image<RGBA> rgba({2, 3}, {
-		RGBA(0xFF0000FF), RGBA(0x00FF00FF),
-		RGBA(0x0000FFFF), RGBA(0xFFFFFFFF),
-		RGBA(0xF0F1F2AA), RGBA(0x00000000),
+	Image<RGBA<u8>> rgba({2, 3}, {
+		RGBA<u8>(0xFF0000FF), RGBA<u8>(0x00FF00FF),
+		RGBA<u8>(0x0000FFFF), RGBA<u8>(0xFFFFFFFF),
+		RGBA<u8>(0xF0F1F2AA), RGBA<u8>(0x00000000),
 	});
 	// clang-format on
 
@@ -96,35 +96,35 @@ int main(int argc, char** argv)
 	print_image(rgb);
 	print_image(rgba);
 
-	Image<R> r_from_rgba = rgba;
-	Image<RA> ra_from_rgba = rgba;
+	Image<R<u8>> r_from_rgba = rgba;
+	Image<RA<u8>> ra_from_rgba = rgba;
 	print_image(r_from_rgba);
 	print_image(ra_from_rgba);
 
-	Image<RGB> rgb_from_ra = ra;
-	Image<RGBA> rgba_from_r = r;
+	Image<RGB<u8>> rgb_from_ra = ra;
+	Image<RGBA<u8>> rgba_from_r = r;
 	print_image(rgb_from_ra);
 	print_image(rgba_from_r);
 
-	RGB prgb;
-	Image<RGB>::iterator itr(&prgb);
+	RGB<u8> prgb;
+	Image<RGB<u8>>::iterator itr(&prgb);
 
-	ImageView<R> view;
+	ImageView<R<u8>> view;
 	ImageView view_r(r);
 	ImageView view_ra(ra);
 	ImageView view_rgb(rgb);
 	ImageView view_rgba(rgba);
 
-	ImageView<const R> const_view;
+	ImageView<const R<u8>> const_view;
 	ImageView const_view_r = view_r.to_const();
 	ImageView const_view_ra = view_ra.to_const();
 	ImageView const_view_rgb = view_rgb.to_const();
 	ImageView const_view_rgba = view_rgba.to_const();
 
-	ImageView<const R> const_view_r_from_image = r;
-	ImageView<const RA> const_view_ra_from_image = ra;
-	ImageView<const RGB> const_view_rgb_from_image = rgb;
-	ImageView<const RGBA> const_view_rgba_from_image = rgba;
+	ImageView<const R<u8>> const_view_r_from_image = r;
+	ImageView<const RA<u8>> const_view_ra_from_image = ra;
+	ImageView<const RGB<u8>> const_view_rgb_from_image = rgb;
+	ImageView<const RGBA<u8>> const_view_rgba_from_image = rgba;
 
 	print_image_view(view);
 	print_image_view(view_r);

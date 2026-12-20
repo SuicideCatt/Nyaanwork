@@ -116,10 +116,15 @@ export namespace Nyaanwork::Asset
 		TileView m_view;
 	};
 
-	template class Tile<Pixels::R>;
-	template class Tile<Pixels::RA>;
-	template class Tile<Pixels::RGB>;
-	template class Tile<Pixels::RGBA>;
+	template class Tile<Pixels::R<u8>>;
+	template class Tile<Pixels::RA<u8>>;
+	template class Tile<Pixels::RGB<u8>>;
+	template class Tile<Pixels::RGBA<u8>>;
+
+	template class Tile<Pixels::R<f32>>;
+	template class Tile<Pixels::RA<f32>>;
+	template class Tile<Pixels::RGB<f32>>;
+	template class Tile<Pixels::RGBA<f32>>;
 }
 
 export namespace std
