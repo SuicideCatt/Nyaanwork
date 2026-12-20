@@ -24,7 +24,7 @@ endchoice
 
 choice NYAANWORK_ASSET_IMAGE_TONEMAPPER
 	prompt "Default tonemapper"
-	default NYAANWORK_ASSET_IMAGE_TONEMAPPER_none_none
+	default NYAANWORK_ASSET_IMAGE_TONEMAPPER_None_none
 	depends on NYAANWORK_ASSET_IMAGE
 
 	config NYAANWORK_ASSET_IMAGE_TONEMAPPER_None_none
