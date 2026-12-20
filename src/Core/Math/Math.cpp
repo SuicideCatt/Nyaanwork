@@ -8,7 +8,10 @@ module;
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/matrix_decompose.hpp>
 
+#include <bit>
+
 export module Nyaanwork.Core.Math;
+export import :libm_pow;
 
 import Nyaanwork.Core.Types;
 
@@ -88,19 +91,29 @@ export namespace Nyaanwork::Math
 	using glm::pow;
 	using glm::sqrt;
 
-	NYAAN_ND f32 q_rsqrt(f32 x) noexcept
+	NYAAN_ND constexpr f32 q_rsqrt(f32 x) noexcept
 	{
 		f32 x2 = x * 0.5;
 		static constexpr f32 threehalfs = 1.5;
 
-		auto& i = reinterpret_cast<u32&>(x);
-		i = 0x5f3759df - (i >> 1);
+		if consteval
+		{
+			auto i = std::bit_cast<u32>(x);
+			i = 0x5f3759df - (i >> 1);
+			x = std::bit_cast<f32>(i);
+		}
+		else
+		{
+			auto& i = reinterpret_cast<u32&>(x);
+			i = 0x5f3759df - (i >> 1);
+		}
 
 		return x * (threehalfs - (x2 * x * x));
 	}
 
 	template<glm::length_t l, glm::qualifier q>
-	NYAAN_ND glm::vec<l, f32, q> q_rsqrt(const glm::vec<l, f32, q>& vec) noexcept
+	NYAAN_ND constexpr glm::vec<l, f32, q>
+	q_rsqrt(const glm::vec<l, f32, q>& vec) noexcept
 	{ return glm::detail::functor1<glm::vec, l, f32, f32, q>::call(q_rsqrt, vec); }
 
 	template<glm::length_t c, glm::length_t r, is_floating T, glm::qualifier q>

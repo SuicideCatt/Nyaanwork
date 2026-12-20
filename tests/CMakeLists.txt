@@ -19,6 +19,7 @@ if (CONFIG_NYAANWORK_TESTS_CORE)
 	nyaanwork_add_texec(Core glm_print)
 	nyaanwork_add_texec(Core system)
 	nyaanwork_add_texec(Core string_convertor)
+	nyaanwork_add_texec(Core math)
 endif()
 
 if (CONFIG_NYAANWORK_TESTS_ASSET)
