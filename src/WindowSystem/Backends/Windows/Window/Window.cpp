@@ -141,7 +141,7 @@ export namespace Nyaanwork::WindowSystem::Backends::Windows
 		{ PostMessage(handle(), WM::title, 0, 0); }
 
 #ifdef NYAANWORK_ASSET_IMAGE
-		void icon_impl(const Asset::Image<Asset::Pixels::RGBA>& icon) override;
+		void icon_impl(const Asset::Image<Asset::Pixels::RGBA<u8>>& icon) override;
 #endif
 
 		void position_impl(Position position) override
