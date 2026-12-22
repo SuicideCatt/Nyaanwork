@@ -7,9 +7,6 @@ if (LINUX)
 		set(CMAKE_CXX_COMPILER_TARGET x86_64-w64-mingw32 CACHE STRING "" FORCE)
 		file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/CrossCompile/include")
 
-		target_link_options(Nyaanwork INTERFACE "-pthread")
-		target_link_libraries(Nyaanwork INTERFACE stdc++exp pthread)
-
 		function(cross_compile_parse_path path out_path)
 			string(SUBSTRING "${path}" 0 6 begin_build)
 			string(SUBSTRING "${path}" 0 7 begin_source)
@@ -29,7 +26,7 @@ if (LINUX)
 			"${CONFIG_NYAANWORK_CROSS_COMPILE_FROM_LINUX_LIBRARIES}"
 			libs
 		)
-		target_link_directories(Nyaanwork INTERFACE "${libs}")
+		target_link_directories(Nyaanwork-SystemLibraries INTERFACE "${libs}")
 
 		function(cross_compile_include path name)
 			file(CREATE_LINK

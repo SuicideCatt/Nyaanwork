@@ -11,19 +11,24 @@ add_subdirectory(third_party/module/cmake-kconfig)
 include(cmake/list_directory.cmake)
 include(cmake/module.cmake)
 
-add_library(${PROJECT_NAME} INTERFACE)
+add_library(Nyaanwork INTERFACE)
+kconfig_add_menu(Nyaanwork Kconfig)
 
-kconfig_add_menu(${PROJECT_NAME} Kconfig)
-add_subdirectory(cross)
-
-target_compile_features(${PROJECT_NAME} INTERFACE cxx_std_23)
-target_include_directories(${PROJECT_NAME}
+target_compile_features(Nyaanwork INTERFACE cxx_std_23)
+target_include_directories(Nyaanwork
 	INTERFACE "${CMAKE_BINARY_DIR}/Nyaanwork/include"
 )
 
+add_library(Nyaanwork-SystemLibraries INTERFACE)
+add_subdirectory(cross)
+if (MINGW OR CONFIG_NYAANWORK_CROSS_COMPILE_FROM_LINUX)
+	target_link_options(Nyaanwork-SystemLibraries INTERFACE "-pthread")
+	target_link_libraries(Nyaanwork-SystemLibraries INTERFACE stdc++exp pthread)
+endif()
+
 add_subdirectory(third_party)
 
-nyaanwork_add_module(Core)
+nyaanwork_add_module(Core DEPENDS SystemLibraries)
 nyaanwork_add_module_with_config(Asset NYAANWORK_ASSET DEPENDS Core)
 nyaanwork_add_module_with_config(WindowSystem NYAANWORK_WINDOW_SYSTEM
 								 DEPENDS Core OPTIONAL Asset)
