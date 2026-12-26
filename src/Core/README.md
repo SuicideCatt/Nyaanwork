@@ -11,10 +11,7 @@ Core module for Nyaanwork (**MODULE ALWAYS ENABLED**)
 - ``Nyaanwork.Core.StringConvertor``
 - ``Nyaanwork.Core.System``
 - ``Nyaanwork.Core.Types``
-- ``Nyaanwork.Core.Utils.ClearType``
 - ``Nyaanwork.Core.Utils.Flags``
-- ``Nyaanwork.Core.Utils.FunctionTraits``
-- ``Nyaanwork.Core.Utils.MemberTraits``
-- ``Nyaanwork.Core.Utils.PtrContainer``
+- ``Nyaanwork.Core.Utils.Ptr``
 - ``Nyaanwork.Core.Utils.Signals``
-- ``Nyaanwork.Core.Utils.UPtr``
+- ``Nyaanwork.Core.Utils.Types``
