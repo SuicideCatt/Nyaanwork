@@ -31,3 +31,8 @@ config NYAANWORK_TESTS_HIGH_OPENGL
 	bool "HighOpenGL"
 	default y
 	depends on NYAANWORK_TESTS && NYAANWORK_HIGH_OPENGL
+
+config NYAANWORK_TESTS_OBJECT
+	bool "Object"
+	default y
+	depends on NYAANWORK_TESTS && NYAANWORK_OBJECT

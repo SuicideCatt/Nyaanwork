@@ -1,0 +1,3 @@
+#cmakedefine NYAANWORK_OBJECT
+#cmakedefine NYAANWORK_OBJECT_2D
+#cmakedefine NYAANWORK_OBJECT_3D

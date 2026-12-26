@@ -1,0 +1,13 @@
+config NYAANWORK_OBJECT
+	bool "Enable Object module"
+	default n
+
+config NYAANWORK_OBJECT_2D
+	bool "2D objects"
+	default y
+	depends on NYAANWORK_OBJECT
+
+config NYAANWORK_OBJECT_3D
+	bool "3D objects"
+	default y
+	depends on NYAANWORK_OBJECT

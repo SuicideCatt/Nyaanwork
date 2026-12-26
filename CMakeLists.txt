@@ -41,6 +41,8 @@ nyaanwork_add_module_with_config(HighOpenGL NYAANWORK_HIGH_OPENGL
 								 DEPENDS Core WindowSystem
 								 OPTIONAL Asset
 								 BINARY glad_core330)
+nyaanwork_add_module_with_config(Object NYAANWORK_OBJECT
+								 DEPENDS Core)
 
 include(cmake/scan.cmake)
 include(cmake/run.cmake)

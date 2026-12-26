@@ -88,3 +88,20 @@ if (CONFIG_NYAANWORK_TESTS_HIGH_OPENGL AND CONFIG_NYAANWORK_HIGH_OPENGL_CORE330)
 		nyaanwork_add_texec(HighOpenGL/Core330 texture_no_asset)
 	endif()
 endif()
+
+if (CONFIG_NYAANWORK_TESTS_OBJECT)
+	if (CONFIG_NYAANWORK_OBJECT_2D OR CONFIG_NYAANWORK_OBJECT_3D)
+		nyaanwork_add_texec(Object decompose)
+	endif()
+
+	if (CONFIG_NYAANWORK_HIGH_OPENGL_CORE330 AND
+		NYAANWORK_INPUT_COMBINATION_SIZE GREATER_EQUAL 4)
+		if (CONFIG_NYAANWORK_OBJECT_2D)
+			nyaanwork_add_texec(Object hogl2d)
+		endif()
+
+		if (CONFIG_NYAANWORK_OBJECT_3D)
+			nyaanwork_add_texec(Object hogl3d)
+		endif()
+	endif()
+endif()
