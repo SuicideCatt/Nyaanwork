@@ -27,22 +27,16 @@ export namespace Nyaanwork
 		vec3<f32> screen_to_camera(vec2<f32> position, vec2<f32> screen_center,
 								   const Matrix4<f32>& parent_matrix) const
 		{
-			auto [pos, add_pos] = screen_to_camera3d(position, screen_center,
-													 view_matrix(parent_matrix));
-			if (add_pos)
-				pos += vec3<f32>(parent_matrix[3]) + this->position();
-
-			return pos;
+			auto mat = parent_matrix * matrix();
+			return screen_to_camera3d(position, screen_center, mat,
+									  matrix_to_view(mat));
 		}
 
 		vec3<f32> screen_to_camera(vec2<f32> position, vec2<f32> screen_center) const
 		{
-			auto [pos, add_pos]
-				= screen_to_camera3d(position, screen_center, view_matrix());
-			if (add_pos)
-				pos += this->position();
-
-			return pos;
+			auto mat = matrix();
+			return screen_to_camera3d(position, screen_center, mat,
+									  matrix_to_view(mat));
 		}
 
 		static Matrix4<f32> matrix_to_view(Matrix4<f32> matrix) noexcept

@@ -115,10 +115,9 @@ export namespace Nyaanwork::Components
 			return matrix * vec4<f32>(position, 0.f, 1.f);
 		}
 
-		Pair<vec3<f32>, bool> screen_to_camera3d(vec2<f32> position,
-												 vec2<f32> screen_center,
-												 const Matrix4<f32>& view)
-			NYAAN_CNOEX
+		vec3<f32> screen_to_camera3d(vec2<f32> position, vec2<f32> screen_center,
+									 const Matrix4<f32>& matrix,
+									 const Matrix4<f32>& view) NYAAN_CNOEX
 		{
 			auto p = projection_matrix();
 
@@ -133,10 +132,10 @@ export namespace Nyaanwork::Components
 				auto near = unproject(viewport_pos, view, p, viewport);
 				viewport_pos.z = 1.f;
 				auto far = unproject(viewport_pos, view, p, viewport);
-				return {normalize(far - near), true};
+				return normalize(far - near) + vec3<f32>(matrix[3]);
 			}
 			case Type::ortho:
-				return {unproject(viewport_pos, view, p, viewport), false};
+				return unproject(viewport_pos, view, p, viewport);
 			}
 		}
 

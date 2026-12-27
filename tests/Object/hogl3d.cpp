@@ -162,6 +162,7 @@ int main(int argc, char** argv)
 		"up_down",
 		Input::Axis1D(Input::Axis1D::Param(Input::Codes::Key::space, 1.f),
 					  Input::Axis1D::Param(Input::Codes::Key::ctrl_left, -1.f)));
+	hli.action_add("offset", Input::Action(Input::Codes::Key::x));
 
 	hli.action_add("enable_look", Input::Action(Input::Codes::Key::alt_left));
 	hli.axis_add<vec2<f32>>(
@@ -362,7 +363,11 @@ int main(int argc, char** argv)
 				// dirs.right = move.x * dirs.right;
 				// dirs.up = move.y * dirs.up;
 
-				auto mat = obj_body.matrix() * obj.matrix();
+				Matrix4<f32> mat = obj.matrix();
+
+				if (!hli.action("offset").hold)
+					mat = obj_body.matrix() * mat;
+
 				dirs.front = -move.z * vec3<f32>(mat[2]);
 				dirs.right = move.x * vec3<f32>(mat[0]);
 				dirs.up = move.y * vec3<f32>(mat[1]);
@@ -370,7 +375,10 @@ int main(int argc, char** argv)
 
 			move = dirs.front + dirs.right + dirs.up;
 
-			obj_body.move(move);
+			if (hli.action("offset").hold) [[unlikely]]
+				obj.move(move);
+			else
+				obj_body.move(move);
 		}
 
 		{
