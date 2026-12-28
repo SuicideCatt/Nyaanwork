@@ -75,6 +75,11 @@ int main(int argc, char** argv)
 			"mouse", Axis2D(P2D(Mouse::x, {1.f, 0.f}), P2D(Mouse::y, {0.f, -1.f})));
 
 		hli->axis_add<f32>("mouse_wheel", Axis1D(P1D(Mouse::wheel_y, 1.f)));
+
+		hli->action_add("mouse_action_move_x", Action(Mouse::x));
+		hli->action_add("mouse_action_move_y", Action(Mouse::y));
+		hli->action_add("mouse_action_wheel_x", Action(Mouse::wheel_x));
+		hli->action_add("mouse_action_wheel_y", Action(Mouse::wheel_y));
 	}
 
 	Input::HLI::Action old_action;
@@ -125,6 +130,21 @@ int main(int argc, char** argv)
 		if (mouse_wheel != old_mouse_wheel)
 			std::println("mouse_wheel: {}", mouse_wheel);
 		old_mouse_wheel = mouse_wheel;
+
+		auto action_check = [&hli = *hli](StrV name)
+		{
+			if (hli.action(Str(name)).hold)
+				std::println("{}: hold", name);
+			if (hli.action(Str(name)).press)
+				std::println("{}: press", name);
+			if (hli.action(Str(name)).release)
+				std::println("{}: release", name);
+		};
+
+		action_check("mouse_action_move_x");
+		action_check("mouse_action_move_y");
+		action_check("mouse_action_wheel_x");
+		action_check("mouse_action_wheel_y");
 
 		std::this_thread::sleep_until(std::chrono::steady_clock::now()
 									  + std::chrono::milliseconds(16));

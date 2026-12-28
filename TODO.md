@@ -145,6 +145,8 @@ because my test PC doesn't support Vulkan
 	- action
 		- [x] keyboard
 		- [x] mouse buttons
+		- [x] mouse move
+		- [x] mouse wheel
 		- [ ] gamepad buttons
 		- [ ] gamepad axises
 	- axis

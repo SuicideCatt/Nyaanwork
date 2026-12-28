@@ -109,8 +109,34 @@ export namespace Nyaanwork::Input
 					std::visit(
 						[this, &combination_state](const auto& code)
 						{
-							combination_state
-								= combination_state && binary_state(code);
+							if constexpr (std::same_as<ClearType<decltype(code)>,
+													   Codes::Mouse>)
+							{
+								auto v = 0.f;
+								switch (code)
+								{
+								case Codes::Mouse::x:
+									v = motion().x;
+									break;
+								case Codes::Mouse::y:
+									v = motion().y;
+									break;
+
+								case Codes::Mouse::wheel_x:
+									v = wheel().x;
+									break;
+								case Codes::Mouse::wheel_y:
+									v = wheel().y;
+									break;
+								}
+								combination_state
+									= combination_state && (v > 0 || v < 0);
+							}
+							else
+							{
+								combination_state
+									= combination_state && binary_state(code);
+							}
 						},
 						combination[i]);
 				}

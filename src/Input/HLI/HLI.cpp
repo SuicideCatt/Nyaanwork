@@ -31,10 +31,8 @@ export namespace Nyaanwork::Input::Codes
 	};
 
 	template<typename C>
-	concept is_code = std::same_as<Key, C> || std::same_as<Button, C>;
-
-	template<typename C>
-	concept is_axis_code = is_code<C> || std::same_as<Mouse, C>;
+	concept is_code
+		= std::same_as<Key, C> || std::same_as<Button, C> || std::same_as<Mouse, C>;
 }
 
 export namespace Nyaanwork::Input
@@ -53,6 +51,8 @@ namespace Nyaanwork::Input
 
 	template<typename AxisType, typename... AxisTypes>
 	concept is_axis_type = (std::same_as<AxisType, AxisTypes> || ...);
+
+	using CodeVariant = std::variant<Codes::Key, Codes::Button, Codes::Mouse>;
 }
 
 export namespace Nyaanwork::Input
@@ -71,7 +71,7 @@ export namespace Nyaanwork::Input
 		constexpr Action(const Action&) = default;
 		constexpr Action& operator=(const Action&) = default;
 
-		Combination<std::variant<Codes::Key, Codes::Button>> combination;
+		Combination<CodeVariant> combination;
 		u8 size = 0;
 	};
 
@@ -82,7 +82,7 @@ export namespace Nyaanwork::Input
 
 		constexpr AxisParam() = default;
 
-		template<Codes::is_axis_code Codes>
+		template<Codes::is_code Codes>
 		constexpr AxisParam(Codes code, _Type value) : value(value), code(code)
 		{}
 
@@ -90,7 +90,7 @@ export namespace Nyaanwork::Input
 		constexpr AxisParam& operator=(const AxisParam&) = default;
 
 		_Type value;
-		std::variant<Codes::Key, Codes::Button, Codes::Mouse> code;
+		CodeVariant code;
 	};
 
 	template<typename _Type>
