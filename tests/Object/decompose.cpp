@@ -77,7 +77,7 @@ int main(int argc, char** argv)
 		Obj obj1 = init(transform);
 		print_object("original", obj1);
 
-		Obj obj2 = init();
+		Obj obj2 = init(typename Obj::Transform());
 		decompose(obj2, gen(obj1));
 		print_object("decomposed", obj2);
 
@@ -106,7 +106,7 @@ int main(int argc, char** argv)
 						TestType<Obj> t, const Obj::Transform& transform)
 	{
 		test_orig(
-			t, transform, [](const Obj::Transform& transform = {}) -> Obj
+			t, transform, [](const Obj::Transform& transform) -> Obj
 			{ return {transform}; }, normal_gen, normal_decompose);
 	};
 
@@ -127,12 +127,15 @@ int main(int argc, char** argv)
 	{
 		test_orig(
 			t, transform,
-			[](const Obj::Transform& transform = {}) -> Obj
-			{
-				if constexpr (std::same_as<Obj, Camera2D>)
-					return {0, {0, 0}, transform};
-				else if constexpr (std::same_as<Obj, Camera3D>)
-					return {Camera3D::Type::perspective, 0, {0, 0}, transform};
+			Overloaded{
+#ifdef NYAANWORK_OBJECT_2D
+				[](const Camera2D::Transform& transform) -> Camera2D
+				{ return {0, {0, 0}, transform}; },
+#endif
+#ifdef NYAANWORK_OBJECT_3D
+				[](const Camera3D::Transform& transform) -> Camera3D
+				{ return {Camera3D::Type::perspective, 0, {0, 0}, transform}; },
+#endif
 			},
 			normal_gen, normal_decompose);
 	};
@@ -154,21 +157,29 @@ int main(int argc, char** argv)
 	{
 		test_orig(
 			t, transform,
-			[](const Obj::Transform& transform = {}) -> Obj
-			{
-				if constexpr (std::same_as<Obj, Camera2D>)
-					return {0, {0, 0}, transform};
-				else if constexpr (std::same_as<Obj, Camera3D>)
-					return {Camera3D::Type::perspective, 0, {0, 0}, transform};
+			Overloaded{
+#ifdef NYAANWORK_OBJECT_2D
+				[](const Camera2D::Transform& transform) -> Camera2D
+				{ return {0, {0, 0}, transform}; },
+#endif
+#ifdef NYAANWORK_OBJECT_3D
+				[](const Camera3D::Transform& transform) -> Camera3D
+				{ return {Camera3D::Type::perspective, 0, {0, 0}, transform}; },
+#endif
 			},
 			[](const auto& obj) { return obj.matrix_to_view(obj.matrix()); },
-			[](auto& obj, const auto& mat)
-			{
-				if constexpr (std::same_as<ClearType<decltype(obj)>, Camera2D>)
-					return obj.transform(obj.view_to_transform(mat));
-				else
+			Overloaded{
+#ifdef NYAANWORK_OBJECT_2D
+				[](Camera2D& obj, const auto& mat)
+				{ return obj.transform(obj.view_to_transform(mat)); },
+#endif
+#ifdef NYAANWORK_OBJECT_3D
+				[](Camera3D& obj, const auto& mat)
+				{
 					return obj.transform(
 						obj.view_to_transform_and_orientation(mat).first);
+				},
+#endif
 			});
 	};
 
